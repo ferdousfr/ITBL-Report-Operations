@@ -1,37 +1,21 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Report Operation - ITBL Report Regenerator</title>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
 <style>
-:root {
-    --primary:#e3b400;
-    --primary-dark:#b58b00;
-    --dark:#202b45;
-    --muted:#718096;
-    --border:#e1e7f0;
-    --background:#f7f8fc;
-    --success:#16834a;
-    --danger:#d04444;
-    --warning:#c58a00;
-    --yellow-light:#fff8d9;
-}
+:root{--primary:#e3b400;--primary-dark:#b58b00;--dark:#202b45;--muted:#718096;--border:#e1e7f0;--background:#f7f8fc;--success:#16834a;--danger:#d04444;--warning:#c58a00;--yellow-light:#fff8d9;color-scheme:light}
 *{box-sizing:border-box;font-family:'Times New Roman',Times,serif!important}
-body{margin:0;background:var(--background);color:var(--dark);font-family:Arial,sans-serif;font-size:15px}
-button,input,select{font:inherit}
+body{margin:0;background:var(--background);color:var(--dark);font-size:15px}
+button,input,select,textarea{font:inherit}
 .app{display:flex;min-height:100vh}
 .sidebar{width:220px;background:#fff;border-right:1px solid var(--border);padding:24px 14px;flex-shrink:0}
 .brand{color:#202b45;font-size:19px;font-weight:800;line-height:1.4;margin:0 10px 35px;border-left:5px solid var(--primary);padding-left:10px}
-.nav{padding:13px 12px;border-radius:8px;margin-bottom:5px;color:#586780}
+.nav{padding:13px 12px;border-radius:8px;margin-bottom:5px;color:#586780;cursor:pointer}
 .nav.active{background:var(--yellow-light);color:#8c6a00;font-weight:bold;border-left:3px solid var(--primary)}
 .main{flex:1;min-width:0}
-.nav{cursor:pointer}
 .home-dashboard{min-height:calc(100vh - 78px);padding:clamp(24px,5vw,70px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#fffdf2 0%,#f4f7fc 55%,#fff8d9 100%)}
 .home-branding{width:min(100%,1000px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
 .home-logo{width:min(300px,80vw);max-height:125px;object-fit:contain;display:block}
@@ -47,13 +31,14 @@ button,input,select{font:inherit}
 .clock-main{font-size:20px;font-weight:bold;letter-spacing:1px}
 .clock-sub{display:block;color:#dce2ed;font-size:11px;margin-top:4px}
 .tabs{background:white;border-bottom:1px solid var(--border);display:flex;gap:25px;padding:15px 25px;overflow-x:auto}
-.tabs span{white-space:nowrap;color:#65728a}
+.tabs span{white-space:nowrap;color:#65728a;cursor:pointer}
 .tabs .active{color:#927000;font-weight:bold;border-bottom:3px solid var(--primary);padding-bottom:10px}
 .content{max-width:1350px;margin:auto;padding:25px}
 .page-title{font-size:25px;margin:0 0 22px}
 .card{background:white;border:1px solid var(--border);border-radius:12px;margin-bottom:20px;overflow:hidden;box-shadow:0 3px 12px rgba(30,50,90,.035)}
 .card-title{padding:17px 22px;border-bottom:1px solid #edf0f5;border-left:4px solid var(--primary);font-weight:bold;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .card-body{padding:22px}
+.card-body.compact{padding:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .field label{display:block;margin-bottom:8px;color:var(--muted);font-size:12px;font-weight:bold}
 .field input,.field select{width:100%;padding:12px;border:1px solid #ccd5e4;border-radius:7px;background:white;color:var(--dark)}
@@ -63,10 +48,12 @@ button,input,select{font:inherit}
 .upload-box h3{margin:0 0 10px}
 .upload-box input{width:100%;margin-top:12px}
 .file-status{color:var(--muted);font-size:12px;margin-top:12px;overflow-wrap:anywhere}
+.file-status.ok{color:var(--success);font-weight:bold}
 .btn{padding:11px 16px;border:none;border-radius:7px;background:var(--primary);color:#202b45;font-weight:bold;cursor:pointer;transition:.2s}
 .btn:hover{background:#f0c72c;transform:translateY(-1px)}
 .btn.secondary{background:#edf0f7;color:#34425e}
 .btn.secondary:hover{background:#fff0b8}
+.btn.secondary.done{background:#e4f5eb;color:var(--success)}
 .btn.small{padding:8px 12px;font-size:11px}
 .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
 .status-message{color:var(--muted);margin:15px 0 0;line-height:1.5}
@@ -86,11 +73,9 @@ button,input,select{font:inherit}
 .report td:nth-child(4){color:#927000;font-weight:bold}
 .report-meta{margin-top:28px;padding-top:15px;border-top:2px solid #e7c54e;font-family:monospace;font-weight:bold;line-height:2;overflow-wrap:anywhere}
 .report-status{color:var(--success)}
-/* HTTP 4xx/5xx report text - Times New Roman, clean serial layout */
-.http-report-text{font-family:'Times New Roman',Times,serif!important;font-size:14px;line-height:1.9;white-space:pre-wrap;background:#fffdf4;color:#1c2433;padding:28px;border:1px solid #e0e5ed;border-radius:8px;overflow-wrap:anywhere}
+/* 4xx/5xx report text: monospace + white-space:pre keeps ":" aligned, format never breaks */
+.http-report-text{font-family:'Courier New',Consolas,monospace!important;font-size:14px;line-height:1.7;white-space:pre;overflow-x:auto;background:#fffdf4;color:#1c2433;padding:28px;border:1px solid #e0e5ed;border-radius:8px;margin:0}
 .empty-row{text-align:center!important;color:#8993a5}
-.company-edit{display:flex;gap:9px;align-items:end;flex-wrap:wrap}
-.company-edit .field{flex:1;min-width:200px}
 .reporter-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .reporter-item{display:flex;align-items:center;gap:5px;padding:5px;border:1px solid var(--border);border-radius:8px;background:#fff}
 .reporter-item.selected{background:var(--yellow-light);border-color:var(--primary-dark)}
@@ -103,18 +88,6 @@ button,input,select{font:inherit}
 .stat-card.success{border-top-color:var(--success)}
 .stat-card.error{border-top-color:var(--danger)}
 .stat-card.warning{border-top-color:var(--warning)}
-.dashboard-status{display:grid;grid-template-columns:180px 1fr;gap:15px;margin-top:15px;padding:15px;border:1px solid var(--border);border-radius:9px;background:#fffdf4}
-.status-pill{display:inline-block;padding:7px 14px;border-radius:20px;background:#e4f5eb;color:var(--success);font-size:12px;font-weight:bold}
-.status-pill.warning{background:#fff1d5;color:#a66c00}
-.status-pill.critical{background:#ffe6e6;color:var(--danger)}
-.status-detail{font-size:12px;line-height:1.8}
-.status-edit{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
-.status-edit input,.status-edit select{width:100%;padding:9px;border:1px solid #ccd5e4;border-radius:7px}
-.status-edit label{display:block;font-size:11px;color:var(--muted);font-weight:bold;margin-bottom:6px}
-.field input.mini{width:100%}
-.btn.secondary.done{background:#e4f5eb;color:var(--success)}
-.file-status.ok{color:var(--success);font-weight:bold}
-.card-body.compact{padding:12px}
 .flow-wrap{display:flex;flex-direction:column;gap:8px;width:100%}
 .frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:12px;text-align:left}
 .fname{font-weight:bold;min-width:84px}
@@ -139,12 +112,121 @@ button,input,select{font:inherit}
 .gleg{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;margin-top:5px;font-weight:bold}
 .gempty{font-size:11px;color:#8993a5}
 .home-flow{margin-top:26px;max-width:900px}
-@media(max-width:950px){.reporter-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:950px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px){.sidebar{display:none}.content{padding:14px}.grid,.upload-grid{grid-template-columns:1fr}.report{padding:18px}.report h2{font-size:25px}.report th,.report td{padding:8px 5px;font-size:11px}.summary{gap:13px;font-size:13px}.clock-wrap{min-width:200px}}
-@media(max-width:560px){.reporter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-status{grid-template-columns:1fr}.status-edit{grid-template-columns:1fr}}
+@media(max-width:560px){.reporter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== compact size ===== */
+body{font-size:13px}
+.content{padding:14px}
+.page-title{font-size:20px;margin:0 0 12px}
+.card{margin-bottom:12px}
+.card-title{padding:9px 14px;font-size:13px}
+.card-body{padding:12px 14px}
+.btn{padding:7px 12px;font-size:12px}
+.btn.small{padding:5px 9px;font-size:11px}
+.actions{margin-top:9px}
+.field label{font-size:11px;margin-bottom:5px}
+.field input,.field select{padding:7px 9px;font-size:12px}
+.upload-box{padding:12px}
+.upload-box h3{font-size:14px;margin:0 0 6px}
+.status-message{margin:9px 0 0}
+.tabs{padding:9px 20px;gap:18px}
+.topbar{padding:8px 20px}
+.clock-wrap{padding:5px 12px;min-width:190px}.clock-main{font-size:16px}
+.stat-card{padding:10px}.stat-card strong{font-size:20px;margin-top:4px}
+.http-report-text{font-size:12px;padding:14px;line-height:1.5}
+.reporter-item input[type=text]{font-size:11px;padding:4px}
+.home-dashboard{padding:clamp(14px,3vw,36px)}
+.home-branding h1{font-size:clamp(20px,2.2vw,30px)}
+.home-welcome{font-size:clamp(16px,1.8vw,22px);margin:20px 0 0}
+/* ===== OFF-WHITE THEME: off-white background, black text, green = OK, red = error ===== */
+:root{--primary:#15803d;--primary-dark:#166534;--dark:#111111;--muted:#555555;--border:#d6d3c8;--background:#f5f3ec;--yellow-light:#e6efe3;--success:#15803d;--danger:#dc2626;--warning:#111111;color-scheme:light}
+body{background:#f5f3ec;color:#111}
+.sidebar{background:#fbfaf6;border-color:#d6d3c8}
+.brand{color:#111;border-left-color:#15803d}
+.nav{color:#222}.nav:hover{background:#ecebe3}
+.nav.active{background:#e6efe3;color:#111;border-left-color:#15803d}
+.topbar,.tabs{background:#fbfaf6;border-color:#d6d3c8;color:#111}
+.tabs span{color:#555}.tabs .active{color:#15803d;border-bottom-color:#15803d}
+.page-title{color:#111}.page-title span{color:#15803d!important}
+.card{background:#fbfaf6;border-color:#d6d3c8;box-shadow:none}
+.card-title{border-bottom-color:#e2dfd3;border-left-color:#15803d;color:#111}
+.card-body{color:#111}
+input[type=text],input:not([type]),select,textarea{background:#fff!important;color:#111!important;border-color:#bdb9aa!important}
+input:focus,select:focus,textarea:focus{border-color:#15803d!important;box-shadow:0 0 0 3px rgba(21,128,61,.18)!important;outline:none}
+input::placeholder,textarea::placeholder{color:#888}
+.field label{color:#444}
+.upload-box{background:#fff;border-color:#a9a595}
+.upload-box h3{color:#111}
+.btn{background:#111;color:#fff}.btn:hover{background:#15803d}
+.btn.secondary{background:#e8e6dc;color:#111}.btn.secondary:hover{background:#d9d6c8}
+.btn.secondary.done{background:#dcfce7;color:#15803d}
+.small-note,.status-message,.file-status{color:#555}
+.file-status.ok{color:#15803d}
+.reporter-item{background:#fff;border-color:#d6d3c8}
+.reporter-item.selected{background:#e6efe3;border-color:#15803d}
+.reporter-item input[type=checkbox]{accent-color:#15803d}
+.report{background:#faf8f2;color:#111;border-color:#d6d3c8}
+.report h2{color:#111}.report-company,.period{color:#444}
+.summary strong{color:#111}
+.report th{background:#e6e3d6;color:#111}
+.report th,.report td{border-color:#cfcbbd}
+.report td:nth-child(4){color:#15803d}
+.report-meta{border-top-color:#15803d;color:#111}
+.http-report-text{background:#faf8f2;color:#111;border-color:#d6d3c8}
+.frow,.gcard,.stat-card{background:#fff;border-color:#d6d3c8;color:#111}
+.gcard h4,.stat-card small{color:#111}
+.stat-card{border-top-color:#111}
+.stat-card.error{border-top-color:#15803d}
+.stat-card.warning{border-top-color:#dc2626}
+.stat-card.success{border-top-color:#111}
+.fnode{background:#ecebe4;color:#555}.fnode.on{background:#dcfce7;color:#15803d}
+.fchip{background:#f0eee6;color:#111}.fchip small,.ffile{color:#555}
+.fchip.good b{color:#15803d}.fchip.warn b{color:#111}.fchip.bad b{color:#dc2626}
+.gt,.gs{background:#e7e5dc}
+.clock-wrap{background:#fff;color:#111;border-color:#15803d}
+.clock-label,.home-time .clock-label{color:#15803d}
+.clock-sub{color:#555}
+.home-dashboard{background:#f5f3ec;color:#111}
+.home-branding h1{color:#111}
+.home-welcome{color:#15803d}
+.home-time{background:#fff;color:#111;border-color:#15803d}
+.home-time span{color:#555}
+.dark-dash{background:#fbfaf6;border-color:#d6d3c8}
+.dark-dash .card-title{background:#f0eee6;color:#111;border-left-color:#15803d;border-bottom-color:#d6d3c8}
+.dark-dash .card-body{background:#fbfaf6;color:#111}
+.dark-dash #httpChart div[style*="color:#64748b"]{color:#555!important}
+.dark-dash #httpChart div[style*="background:#edf0f7"]{background:#e7e5dc!important}
+.dark-dash #httpChart strong,.dark-dash #httpChart span{color:#111}
+/* ---- clearer / brighter text inside report boxes (also appears in copied image) ---- */
+.report{background:#fff!important;color:#000!important;border:2px solid #9a9686!important}
+.report h2{color:#000!important;font-weight:bold!important}
+.report-company{color:#000!important;font-weight:800!important}
+.period{color:#000!important;font-weight:700!important;font-size:15px!important}
+.report .summary,.report .summary *{color:#000!important}
+.report .summary{font-size:16px!important;font-weight:600}
+.report .summary strong{color:#000!important;font-weight:900!important}
+.report table{font-size:15px}
+.report th{background:#ffe680!important;color:#000!important;font-weight:900!important;border:1.5px solid #6b6757!important}
+.report td{color:#000!important;font-weight:700!important;border:1.5px solid #6b6757!important;background:#fff}
+.report td:nth-child(4){color:#0b6b2f!important;font-weight:900!important}
+.report-meta{color:#000!important;font-size:15px!important;font-weight:800!important;border-top:3px solid #15803d!important}
+.report-status{color:#0b6b2f!important;font-weight:900!important}
+.empty-row{color:#333!important}
+.stat-card{background:#fff!important;border-color:#9a9686!important}
+.stat-card small{color:#000!important;font-size:12px!important;font-weight:800!important}
+.stat-card strong{color:#000!important;font-weight:900!important}
+.http-report-text{background:#fff!important;color:#000!important;font-weight:700;border:2px solid #9a9686!important}
+.small-note,.status-message,.file-status{color:#222!important}
+/* ---- DLR report table: box fits the content instead of stretching ---- */
+.report{width:fit-content;min-width:min(100%,640px);max-width:100%}
+.report table{width:auto;margin-right:auto}
+.report td:nth-child(2),.report th:nth-child(2){white-space:nowrap}
+.report.no-desc th:nth-child(2),.report.no-desc td:nth-child(2){display:none}
+@media(max-width:850px){.report{width:100%;min-width:0}.report table{width:100%}.report td:nth-child(2),.report th:nth-child(2){white-space:normal}}
 </style>
 </head>
-
 <body>
 <div class="app">
 
@@ -180,7 +262,7 @@ button,input,select{font:inherit}
 
 <section id="homeDashboard" class="home-dashboard">
   <div class="home-branding">
-    <img class="home-logo" src="data:image/webp;base64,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" alt="Infozillion Teletech BD logo">
+    <img class="home-logo" data-logo alt="Infozillion Teletech BD logo">
     <h1>Infozillion Teletech BD Ltd.</h1>
     <div class="home-time"><span class="clock-label">BANGLADESH TIME · UTC+6</span><strong id="homeClock12">--:--:-- --</strong><span id="homeClock24">--:--:--</span><span id="homeClockDate"></span></div>
   </div>
@@ -192,7 +274,7 @@ button,input,select{font:inherit}
 <main class="content" id="reportContent" style="display:none">
 <h1 class="page-title" id="pageTitle">DLR <span style="color:#c49a00">Report Generator</span></h1>
 
-<!-- REPORTER NAMES (right after status) -->
+<!-- REPORTER NAMES -->
 <section class="card" id="reporterSection">
     <div class="card-title"><span>Report Prepared By – 11 Persons</span><button class="btn small" onclick="saveSettings()">Save Names</button></div>
     <div class="card-body">
@@ -201,7 +283,7 @@ button,input,select{font:inherit}
     </div>
 </section>
 
-<!-- REPORT STATUS (MNO & IPTSP separate, one line) -->
+<!-- DLR REPORT STATUS -->
 <section class="card" id="statusSection">
     <div class="card-title"><span>Report Status</span><button class="btn small" onclick="saveSettings()">Save</button></div>
     <div class="card-body">
@@ -212,7 +294,7 @@ button,input,select{font:inherit}
     </div>
 </section>
 
-<!-- STATISTICS FLOW (replaces Monitoring Window) -->
+<!-- STATISTICS FLOW -->
 <section class="card" id="statsSection">
     <div class="card-title">Statistics — Live Flow</div>
     <div class="card-body compact"><div class="flow-wrap" id="flowDlr"></div></div>
@@ -233,6 +315,35 @@ button,input,select{font:inherit}
             <p class="small-note">Upload IPTSP CSV file</p>
             <input type="file" id="iptspFile" accept=".csv">
             <div class="file-status" id="iptspFileStatus">No file selected</div>
+        </div>
+    </div>
+    <div class="card-body" style="padding-top:0">
+        <div class="actions" style="margin:0 0 10px"><button class="btn small secondary" id="dlrAdvBtn" onclick="toggleDlrAdv()">⚙ View Settings (Report Type / CSV Columns / Mapping)</button></div>
+        <div id="dlrAdvanced" style="display:none">
+            <div class="field" style="max-width:420px;margin-bottom:14px">
+                <label for="dlrDetailMode">Report Type (optional)</label>
+                <select id="dlrDetailMode">
+                    <option value="with">With error description (default)</option>
+                    <option value="without">Without error description</option>
+                </select>
+            </div>
+            <div class="card" style="margin-bottom:14px"><div class="card-title">CSV Columns Used (editable)</div>
+                <div class="card-body">
+                    <p class="small-note">The report reads data from these CSV columns. If a column name changes in future, add/edit it here (comma separated, case does not matter).</p>
+                    <div class="grid">
+                        <div class="field"><label>Time column(s) → Start/End time</label><input id="dlrColTime" type="text"></div>
+                        <div class="field"><label>Status code column(s)</label><input id="dlrColStatus" type="text"></div>
+                    </div>
+                    <div class="field" style="margin-top:12px"><label>Message column(s) → used when no status column exists (code is read from the message)</label><input id="dlrColMsg" type="text"></div>
+                </div>
+            </div>
+            <div class="card" style="margin-bottom:14px"><div class="card-title"><span>DLR Error Mapping (editable)</span>
+                <span><button class="btn small" onclick="saveDlrSettings()">Save Mapping</button> <button class="btn small secondary" onclick="resetDlrMapping()">Reset Default</button> <button class="btn small secondary" onclick="copyDlrMappingCode()">Copy as Code (Admin)</button></span></div>
+                <div class="card-body">
+                    <p class="small-note">Format: <b>code=description</b> (one per line). Changes are saved in this browser and the report updates immediately. <b>Admin:</b> to change the default for everyone, click <i>Copy as Code</i> and paste it over <code>DLR_ERROR_DESCRIPTIONS</code> in the file on GitHub.</p>
+                    <textarea id="dlrMapping" rows="10" style="width:100%;padding:10px;border:1px solid #ccd5e4;border-radius:7px;font-family:'Courier New',monospace!important;font-size:12px"></textarea>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -262,12 +373,55 @@ button,input,select{font:inherit}
 <section class="card" id="httpReportSection" style="display:none">
  <div class="card-title">HTTP 4xx / 5xx Report</div>
  <div class="card-body">
-  <p class="small-note">Upload the HTTP 4xx/5xx CSV. Start/end time are read from @timestamp. Operator with the highest hit count is shown automatically.</p>
+  <p class="small-note">Upload the HTTP 4xx/5xx CSV. Start/end time are read from the time column. Settings below are saved automatically.</p>
+
+  <div class="actions" style="margin:0 0 10px"><button class="btn small secondary" id="httpAdvBtn" onclick="toggleHttpAdv()">⚙ View Settings (Report Type / CSV Columns / Mapping)</button></div>
+  <div id="httpAdvanced" style="display:none">
+  <!-- FIELD 1: Report type -->
+  <div class="field" style="max-width:420px;margin-bottom:14px">
+    <label for="httpDetailMode">Report Type (optional)</label>
+    <select id="httpDetailMode">
+      <option value="with">With HTTP code status details (default)</option>
+      <option value="without">Without HTTP code status details</option>
+    </select>
+  </div>
+
+  <!-- FIELD 2: CSV columns (edit here when the CSV column names change) -->
+  <div class="card" style="margin-bottom:14px"><div class="card-title">CSV Columns Used (editable)</div>
+   <div class="card-body">
+    <p class="small-note">The report reads data from these CSV columns. If a column name changes in future, add/edit it here (comma separated, case does not matter).</p>
+    <div class="grid">
+     <div class="field"><label>Time column(s) → Start/End time</label><input id="httpColTime" type="text"></div>
+     <div class="field"><label>Status column(s) → HTTP code (4xx/5xx only)</label><input id="httpColStatus" type="text"></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+     <div class="field"><label>Operator column(s) → GP, RB, BL...</label><input id="httpColOp" type="text"></div>
+     <div class="field"><label>Log/message column(s) → used when no status column exists (HTTP code is read from the log line)</label><input id="httpColMsg" type="text"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>Operators in report (comma separated, report order) – add new operator here</label><input id="httpOperators" type="text"></div>
+    <div class="grid" style="margin-top:12px">
+     <div class="field"><label>Start time override (optional, e.g. Dec 1, 2026 @ 15:50:00.000)</label><input id="httpStartOv" type="text" placeholder="auto: first log time, seconds = 00"></div>
+     <div class="field"><label>End time override (optional)</label><input id="httpEndOv" type="text" placeholder="auto: last log time, seconds = 00"></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- FIELD 3: 4xx/5xx mapping -->
+  <div class="card" style="margin-bottom:14px"><div class="card-title"><span>4xx/5xx Mapping (editable)</span>
+   <span><button class="btn small" onclick="saveHttpSettings()">Save Mapping</button> <button class="btn small secondary" onclick="resetHttpMapping()">Reset Default</button></span></div>
+   <div class="card-body">
+    <p class="small-note">Format: <b>code=description</b> (one per line). Description shows in chart/dashboard. Report text shows only the code.</p>
+    <textarea id="httpMapping" rows="8" style="width:100%;padding:10px;border:1px solid #ccd5e4;border-radius:7px;font-family:'Courier New',monospace!important;font-size:12px"></textarea>
+   </div>
+  </div>
+
+  </div>
+
   <div class="upload-box"><h3>📁 HTTP 4xx / 5xx CSV</h3><input type="file" id="httpFile" accept=".csv"><div class="file-status" id="httpFileStatus">No file selected</div><div class="small-note" id="httpFields" style="margin-top:6px"></div></div>
-  <label for="httpReportStatus"><strong>Report Status</strong> (default: Normal; editable):</label><input id="httpReportStatus" type="text" value="Normal" placeholder="Normal" style="max-width:420px;margin:8px 0 14px;width:100%">
+  <label for="httpReportStatus"><strong>Report Status</strong> (default: Normal; editable):</label><input id="httpReportStatus" type="text" value="Normal" placeholder="Normal" style="max-width:420px;margin:8px 0 14px;width:100%;padding:10px;border:1px solid #ccd5e4;border-radius:7px;display:block">
   <div class="actions"><button class="btn" onclick="generateHTTPReport()">Generate 4xx/5xx Report</button></div>
   <p id="httpMessage" class="status-message">Upload the CSV and click Generate.</p>
-  <section class="card" style="margin-top:20px"><div class="card-title">4xx/5xx Dashboard — Chart</div><div class="card-body"><div class="dashboard-grid"><div class="stat-card"><small>TOTAL 4xx/5xx HITS</small><strong id="httpTotal">0</strong></div><div class="stat-card error"><small>4xx HITS</small><strong id="http4xx">0</strong></div><div class="stat-card warning"><small>5xx HITS</small><strong id="http5xx">0</strong></div><div class="stat-card success"><small>OPERATORS</small><strong id="httpOperatorsCount">0</strong></div></div><div id="httpChart" style="margin-top:18px;display:grid;gap:10px"></div></div></section>
+  <section class="card dark-dash" style="margin-top:14px"><div class="card-title">4xx/5xx Dashboard — Chart</div><div class="card-body"><div class="dashboard-grid"><div class="stat-card"><small>TOTAL 4xx/5xx HITS</small><strong id="httpTotal">0</strong></div><div class="stat-card error"><small>4xx HITS</small><strong id="http4xx">0</strong></div><div class="stat-card warning"><small>5xx HITS</small><strong id="http5xx">0</strong></div><div class="stat-card success"><small>OPERATORS</small><strong id="httpOperatorsCount">0</strong></div></div><div id="httpChart" style="margin-top:18px;display:grid;gap:10px"></div></div></section>
   <pre id="httpReportPreview" class="http-report-text">Report not generated yet.</pre>
   <div class="actions" id="httpReportExportActions" style="display:none;margin-top:14px"><button class="btn secondary" id="copyHttpBtn" onclick="copyHTTPReport()">Copy Report</button><button class="btn secondary" onclick="downloadHTTPReport()">Download Report TXT</button></div>
  </div>
@@ -279,10 +433,8 @@ button,input,select{font:inherit}
     <div class="card-body">
         <div class="report" id="mnoReport">
             <div class="report-header">
-                <div class="report-company">
-                    <span class="company-report-name">Infozillion Teletech BD Ltd.</span>, Service Assurance Department
-                </div>
-                <img class="report-logo" id="mnoLogo" src="data:image/webp;base64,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" alt="Infozillion Teletech BD logo">
+                <div class="report-company"><span class="company-report-name">Infozillion Teletech BD Ltd.</span>, Service Assurance Department</div>
+                <img class="report-logo" data-logo alt="Infozillion Teletech BD logo">
             </div>
             <h2>DLR Report — MNO</h2>
             <div class="period" id="mnoPeriod">Monitoring Window: Not available</div>
@@ -309,10 +461,8 @@ button,input,select{font:inherit}
     <div class="card-body">
         <div class="report" id="iptspReport">
             <div class="report-header">
-                <div class="report-company">
-                    <span class="company-report-name">Infozillion Teletech BD Ltd.</span>, Service Assurance Department
-                </div>
-                <img class="report-logo" id="iptspLogo" src="data:image/webp;base64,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" alt="Infozillion Teletech BD logo">
+                <div class="report-company"><span class="company-report-name">Infozillion Teletech BD Ltd.</span>, Service Assurance Department</div>
+                <img class="report-logo" data-logo alt="Infozillion Teletech BD logo">
             </div>
             <h2>DLR Report — IPTSP</h2>
             <div class="period" id="iptspPeriod">Monitoring Window: Not available</div>
@@ -339,144 +489,103 @@ button,input,select{font:inherit}
 
 <script>
 /* ============================================================
- * SECTION 1: CONFIGURATION & ERROR CODE MAPPINGS
- * ------------------------------------------------------------
- * Edit these dictionaries to add/change code descriptions.
- *   - DLR_ERROR_DESCRIPTIONS  : used by MNO & IPTSP reports (1000-1429)
- *   - HTTP_STATUS_DESCRIPTIONS: used by the 4xx/5xx report
- *   - HTTP_OPERATORS          : operator codes for 4xx/5xx report
- *   - OPERATOR_ALIASES        : full-name aliases (Grameenphone->GP)
+ * SECTION 0: LOGO
+ * Paste your logo data URI between the quotes below, e.g.
+ *   const LOGO_SRC="data:image/webp;base64,UklGR...";
+ * It is used for the home page and both DLR reports.
+ * If left empty, the logo images are simply hidden.
  * ============================================================ */
+const LOGO_SRC="";
 
-/* Company name shown on every report header (hardcoded - not editable in UI) */
+
+/* ============================================================
+ * SETTINGS PASSWORD (DLR + 4xx/5xx "View Settings")
+ * Password: fr  (small letters). Change SETTINGS_PASSWORD to update.
+ * ============================================================ */
+const SETTINGS_PASSWORD="fr";
+function askSettingsPassword(onOk){
+  if(document.getElementById("pwOverlay"))return;
+  const ov=document.createElement("div");ov.id="pwOverlay";
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center";
+  ov.innerHTML='<div style="background:#fff;border:2px solid #15803d;border-radius:12px;padding:20px 22px;width:min(92vw,340px);box-shadow:0 8px 30px rgba(0,0,0,.3)">'
+   +'<div style="font-weight:bold;font-size:15px;margin-bottom:10px">🔒 Settings Locked</div>'
+   +'<input id="pwInput" type="password" autocomplete="off" placeholder="Enter password" style="width:100%;padding:9px;border:1px solid #bdb9aa;border-radius:7px;font-size:14px">'
+   +'<div id="pwErr" style="color:#dc2626;font-size:12px;margin-top:6px;min-height:16px"></div>'
+   +'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn small secondary" id="pwCancel">Cancel</button><button class="btn small" id="pwOk">Unlock</button></div></div>';
+  document.body.appendChild(ov);
+  const inp=document.getElementById("pwInput");inp.focus();
+  const close=()=>ov.remove();
+  const submit=()=>{
+    if(inp.value===SETTINGS_PASSWORD){close();onOk();}
+    else{document.getElementById("pwErr").textContent="Wrong password.";inp.value="";inp.focus();}
+  };
+  document.getElementById("pwOk").onclick=submit;
+  document.getElementById("pwCancel").onclick=close;
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter")submit();if(e.key==="Escape")close();});
+}
+
+/* ============================================================
+ * SECTION 1: CONFIGURATION & ERROR CODE MAPPINGS
+ * ============================================================ */
 const COMPANY_NAME="Infozillion Teletech BD Ltd.";
 
-/* ---- DLR Error Code Mapping (1000-1429) ----
- * Add or edit entries here when new codes appear. */
-const DLR_ERROR_DESCRIPTIONS = {
-    "1000":"Success",
-    "1001":"IP Blacklist",
-    "1002":"Invalid Username",
-    "1003":"Invalid Password",
-    "1004":"Parameter missing",
-    "1005":"Invalid Parameter",
-    "1006":"CLI/Masking Invalid",
-    "1007":"Account Barred",
-    "1008":"Insufficient Balance",
-    "1009":"DND User",
-    "1010":"Invalid MSISDN",
-    "1011":"Duplicate Transaction ID",
-    "1012":"Message lengths exceed",
-    "1013":"No Request found",
-    "1014":"Delivery pending",
-    "1015":"TPS Limit Exceeded",
-    "1016":"Number Barred",
-    "1017":"API is not allowed for user",
-    "1018":"No Live Campaign",
-    "1019":"Messagebody Invalid",
-    "1020":"Internal Server Error",
-    "1021":"CLI/Masking Already Exists",
-    "1050":"Allowed campaigns limit exceeded",
-    "1051":"Allowed SMS quota is completed",
-    "1052":"Submission record not found",
-    "1053":"Invalid Transaction Id",
-    "1054":"MSISDN Limit Exceeded",
-    "1429":"Too Many Request. Try in a Minute."
+/* DLR error codes (MNO & IPTSP reports) */
+const DLR_ERROR_DESCRIPTIONS={
+"1000":"Success","1001":"IP Blacklist","1002":"Invalid Username","1003":"Invalid Password",
+"1004":"Parameter missing","1005":"Invalid Parameter","1006":"CLI/Masking Invalid","1007":"Account Barred",
+"1008":"Insufficient Balance","1009":"DND User","1010":"Invalid MSISDN","1011":"Duplicate Transaction ID",
+"1012":"Message lengths exceed","1013":"No Request found","1014":"Delivery pending","1015":"TPS Limit Exceeded",
+"1016":"Number Barred","1017":"API is not allowed for user","1018":"No Live Campaign","1019":"Messagebody Invalid",
+"1020":"Internal Server Error","1021":"CLI/Masking Already Exists","1050":"Allowed campaigns limit exceeded",
+"1051":"Allowed SMS quota is completed","1052":"Submission record not found","1053":"Invalid Transaction Id",
+"1054":"MSISDN Limit Exceeded","1429":"Too Many Request. Try in a Minute."
 };
 
-/* ---- HTTP 4xx/5xx Status Code Mapping ----
- * Standard HTTP status descriptions. Add/edit entries here when needed.
- * This mapping is used in the 4xx/5xx chart and report text so that
- * every status code shows its meaning automatically. */
-const HTTP_STATUS_DESCRIPTIONS = {
-    "400":"Bad Request",
-    "401":"Unauthorized",
-    "402":"Payment Required",
-    "403":"Forbidden",
-    "404":"Not Found",
-    "405":"Method Not Allowed",
-    "406":"Not Acceptable",
-    "407":"Proxy Authentication Required",
-    "408":"Request Timeout",
-    "409":"Conflict",
-    "410":"Gone",
-    "411":"Length Required",
-    "412":"Precondition Failed",
-    "413":"Payload Too Large",
-    "414":"URI Too Long",
-    "415":"Unsupported Media Type",
-    "416":"Range Not Satisfiable",
-    "417":"Expectation Failed",
-    "418":"I'm a teapot",
-    "421":"Misdirected Request",
-    "422":"Unprocessable Entity",
-    "423":"Locked",
-    "424":"Failed Dependency",
-    "425":"Too Early",
-    "426":"Upgrade Required",
-    "428":"Precondition Required",
-    "429":"Too Many Requests",
-    "431":"Request Header Fields Too Large",
-    "451":"Unavailable For Legal Reasons",
-    "500":"Internal Server Error",
-    "501":"Not Implemented",
-    "502":"Bad Gateway",
-    "503":"Service Unavailable",
-    "504":"Gateway Timeout",
-    "505":"HTTP Version Not Supported",
-    "506":"Variant Also Negotiates",
-    "507":"Insufficient Storage",
-    "508":"Loop Detected",
-    "510":"Not Extended",
-    "511":"Network Authentication Required"
+/* Default HTTP 4xx/5xx descriptions (editable in the UI mapping field) */
+const HTTP_STATUS_DESCRIPTIONS={
+"400":"Bad Request","401":"Unauthorized","402":"Payment Required","403":"Forbidden","404":"Not Found",
+"405":"Method Not Allowed","406":"Not Acceptable","407":"Proxy Authentication Required","408":"Request Timeout",
+"409":"Conflict","410":"Gone","411":"Length Required","412":"Precondition Failed","413":"Payload Too Large",
+"414":"URI Too Long","415":"Unsupported Media Type","416":"Range Not Satisfiable","417":"Expectation Failed",
+"418":"I'm a teapot","421":"Misdirected Request","422":"Unprocessable Entity","423":"Locked","424":"Failed Dependency",
+"425":"Too Early","426":"Upgrade Required","428":"Precondition Required","429":"Too Many Requests",
+"431":"Request Header Fields Too Large","451":"Unavailable For Legal Reasons","500":"Internal Server Error",
+"501":"Not Implemented","502":"Bad Gateway","503":"Service Unavailable","504":"Gateway Timeout",
+"505":"HTTP Version Not Supported","506":"Variant Also Negotiates","507":"Insufficient Storage",
+"508":"Loop Detected","510":"Not Extended","511":"Network Authentication Required"
 };
 
-/* Operator codes recognised in the HTTP 4xx/5xx report.
- * Values like "rb-proxy" are normalised to "RB". */
-const REPORT_OPERATORS=["GP","RB","BL","TT","ADN","FN","MN","BR","RT","AIT","MTN","PRM","RCO","BN","WBL","RDT","BOS","BTC","LNK","ICO","AGI","ICC","RGI","TIL"];
-const HTTP_OPERATORS=["GP","RB","BL","TT","ADN","FN","MN","BR","RT","AIT","MTN","PRM","RCO","BN","WBL","RDT","BOS","BTC","LNK","ICO","AGI","ICC","RGI","TIL"];
+/* Operators listed (in this order) in the 4xx/5xx report */
+/* >>> NEW OPERATOR? Just add its code to this ONE line (order = report order). Or type it in the "Operators" field in the UI. <<< */
+const REPORT_OPERATORS="GP,RB,BL,TT,ADN,FN,MN,BR,RT,AIT,MTN,PRM,RCO,BN,WBL,RDT,BOS,BTC,LNK,ICO,AGI,ICC,RGI,TIL".split(",");
+function getOperators(){const el=document.getElementById("httpOperators");const v=el?el.value.split(/[,\s]+/).map(x=>x.trim().toUpperCase()).filter(Boolean):[];return [...new Set(v.length?v:REPORT_OPERATORS)];}
 
-/* Full-name aliases so the detector also matches "Grameenphone",
- * "Robi", "Banglalink", etc. - not just short codes. */
+/* Aliases so full names (Grameenphone, Robi...) are also detected */
 const OPERATOR_ALIASES={
-    "GP":["grameenphone","grameen","gp"],
-    "RB":["robi","axiata","rb"],
-    "BL":["banglalink","bl"],
-    "TT":["teletalk","tt"],
-    "MTN":["mtn"],
-    "ADN":["adn"],
-    "FN":["fn"],
-    "MN":["mn"],
-    "BR":["br"],
-    "RT":["rt"],
-    "AIT":["ait"],
-    "PRM":["prm"],
-    "RCO":["rco"],
-    "BN":["bn"],
-    "WBL":["wbl"],
-    "RDT":["rdt"],
-    "BOS":["bos"],
-    "BTC":["btc"],
-    "LNK":["lnk"],
-    "ICO":["ico"],
-    "AGI":["agi"],
-    "ICC":["icc"],
-    "RGI":["rgi"],
-    "TIL":["til"]
+"GP":["grameenphone","grameen","gp"],"RB":["robi","axiata","rb"],"BL":["banglalink","bl"],"TT":["teletalk","tt"],
+"MTN":["mtn"],"ADN":["adn"],"FN":["fn"],"MN":["mn"],"BR":["br"],"RT":["rt"],"AIT":["ait"],"PRM":["prm"],
+"RCO":["rco"],"BN":["bn"],"WBL":["wbl"],"RDT":["rdt"],"BOS":["bos"],"BTC":["btc"],"LNK":["lnk"],"ICO":["ico"],
+"AGI":["agi"],"ICC":["icc"],"RGI":["rgi"],"TIL":["til"]
 };
 
 /* ============================================================
  * SECTION 2: GLOBAL STATE & HELPERS
  * ============================================================ */
-
-/* Shortcut for document.getElementById */
-const $ = id => document.getElementById(id);
-
-/* Holds parsed report data for each report type */
-const reportData = {mno:null,iptsp:null,http:null};
+const $=id=>document.getElementById(id);
+const reportData={mno:null,iptsp:null,http:null};
 const flow={mno:{up:false,gen:false,copied:false,name:""},iptsp:{up:false,gen:false,copied:false,name:""},http:{up:false,gen:false,copied:false,name:""}};
-function statusColor(t){return /resolved|normal|completed|stable/i.test(t)?"#16834a":/fail|error|critical|persist/i.test(t)?"#d04444":"#a07800";}
+
+/* safe localStorage */
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function statusColor(t){return /resolved|normal|completed|stable/i.test(t)?"#16834a":/fail|error|critical|persist/i.test(t)?"#d04444":"#111111";}
 function getStatus(type){const id=type==="mno"?"dlrStatusMno":type==="iptsp"?"dlrStatusIptsp":"httpReportStatus";return ($(id).value||"").trim()||"Normal";}
+
+/* apply logo */
+document.querySelectorAll("img[data-logo]").forEach(i=>{if(LOGO_SRC)i.src=LOGO_SRC;else i.style.display="none";});
+
 function setFileStatus(type){
     const f=flow[type],el=$(type+"FileStatus");
     el.classList.toggle("ok",f.up);
@@ -517,9 +626,9 @@ function renderGraphs(){
     const h=reportData.http,ok=h&&h.counts;
     g.innerHTML=card("DLR MNO — Success vs Error",dl("mno"))+card("DLR IPTSP — Success vs Error",dl("iptsp"))
       +card("MNO — Top Error Codes",top("mno"))+card("IPTSP — Top Error Codes",top("iptsp"))
-      +card("4xx vs 5xx",ok?stack(h.t4,h.t5,"#e3b400","#d04444","4xx","5xx"):stack(0,0))
-      +card("4xx/5xx by Status Code",ok?hbars(Object.entries(h.counts).sort((a,b)=>b[1]-a[1]).map(([c,n])=>({l:c+" "+(HTTP_STATUS_DESCRIPTIONS[c]||""),v:n,c:c[0]==="5"?"#d04444":"#e3b400"})),"#e3b400"):hbars([]))
-      +card("Operator Hits (4xx/5xx)",ok?hbars(Object.entries(h.opHits).sort((a,b)=>b[1]-a[1]).map(([o,n])=>({l:o,v:n})),"#202b45"):hbars([]));
+      +card("4xx vs 5xx",ok?stack(h.t4,h.t5,"#16a34a","#d04444","4xx","5xx"):stack(0,0))
+      +card("4xx/5xx by Status Code",ok?hbars(Object.entries(h.counts).sort((a,b)=>b[1]-a[1]).map(([c,n])=>({l:c+" "+getHttpDesc(c,""),v:n,c:c[0]==="5"?"#d04444":"#16a34a"})),"#16a34a"):hbars([]))
+      +card("Operator Hits (4xx/5xx)",ok?hbars(Object.entries(h.opHits).sort((a,b)=>b[1]-a[1]).map(([o,n])=>({l:o,v:n})),"#111827"):hbars([]));
 }
 function renderFlow(){
     const hb=$("copyHttpBtn");
@@ -534,37 +643,21 @@ function renderFlow(){
     renderGraphs();
 }
 
-/* ---- Bangladesh live clock (top bar) ---- */
+/* Bangladesh live clock */
 function updateClock(){
-    const now=new Date();
-    const options={timeZone:"Asia/Dhaka",hour:"2-digit",minute:"2-digit",second:"2-digit"};
-    $("clock12").textContent=new Intl.DateTimeFormat("en-US",{...options,hour12:true}).format(now);
-    $("clock24").textContent="24-hour: "+new Intl.DateTimeFormat("en-GB",{...options,hour12:false}).format(now);
+    const now=new Date(),o={timeZone:"Asia/Dhaka",hour:"2-digit",minute:"2-digit",second:"2-digit"};
+    $("clock12").textContent=new Intl.DateTimeFormat("en-US",{...o,hour12:true}).format(now);
+    $("clock24").textContent="24-hour: "+new Intl.DateTimeFormat("en-GB",{...o,hour12:false}).format(now);
     $("clockDate").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",weekday:"short",day:"2-digit",month:"short",year:"numeric"}).format(now);
 }
-updateClock();
-setInterval(updateClock,1000);
+updateClock();setInterval(updateClock,1000);
 
-/* SAFE HTML */
-function escapeHTML(value){
-    return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-/* SETTINGS SAVE / LOAD */
-function getSettings(){
-    try{return JSON.parse(localStorage.getItem("opshubDLRSettings")||"{}");}
-    catch(e){return {};}
-}
+/* ---- Settings (DLR) ---- */
+function getSettings(){try{return JSON.parse(lsGet("opshubDLRSettings_v2")||"{}");}catch(e){return {};}}
 function saveSettings(){
     const names=[...document.querySelectorAll(".reporter-name-input")].map(x=>x.value);
     const selected=document.querySelector('input[name="reporterSelect"]:checked');
-    const settings={
-        dlrStatusMno:$("dlrStatusMno").value,
-        dlrStatusIptsp:$("dlrStatusIptsp").value,
-        reporterNames:names,
-        selectedReporter:selected?Number(selected.value):-1
-    };
-    localStorage.setItem("opshubDLRSettings",JSON.stringify(settings));
+    lsSet("opshubDLRSettings_v2",JSON.stringify({dlrStatusMno:$("dlrStatusMno").value,dlrStatusIptsp:$("dlrStatusIptsp").value,reporterNames:names,selectedReporter:selected?Number(selected.value):-1}));
     updateReportInformation();
     $("message").textContent="Settings saved successfully.";
 }
@@ -572,7 +665,7 @@ function loadSettings(){
     const s=getSettings();
     $("dlrStatusMno").value=s.dlrStatusMno||s.dlrReportStatus||"Normal";
     $("dlrStatusIptsp").value=s.dlrStatusIptsp||s.dlrReportStatus||"Normal";
-    renderReporterNames(s.reporterNames&&s.reporterNames.some(Boolean)?s.reporterNames:["Ferdous","Shuvo","Borhan","Apu","Rahim","Nazmul","Mosahid","Mamun","Imtiaj","",""],s.selectedReporter??-1);
+    renderReporterNames(s.reporterNames&&s.reporterNames.some(Boolean)?s.reporterNames:["Ferdous","Shuvo","Borhan","Mamun","Imtiaj","Nazmul","Mosahid","Apu","Rahim","",""],s.selectedReporter??-1);
     updateReportInformation();
 }
 function renderReporterNames(names,selectedIndex){
@@ -580,22 +673,13 @@ function renderReporterNames(names,selectedIndex){
     for(let i=0;i<11;i++){
         const item=document.createElement("div");
         item.className="reporter-item";
-        item.innerHTML=`
-            <input type="checkbox" name="reporterSelect" value="${i}" aria-label="Select reporter">
-            <input type="text" class="reporter-name-input" placeholder="Person ${i+1}" aria-label="Person ${i+1} name">
-        `;
-        const checkbox=item.querySelector('input[type="checkbox"]');
-        const text=item.querySelector('input[type="text"]');
+        item.innerHTML=`<input type="checkbox" name="reporterSelect" value="${i}" aria-label="Select reporter"><input type="text" class="reporter-name-input" placeholder="Person ${i+1}" aria-label="Person ${i+1} name">`;
+        const checkbox=item.querySelector('input[type="checkbox"]'),text=item.querySelector('input[type="text"]');
         text.value=names[i]||"";
         checkbox.checked=selectedIndex===i;
         checkbox.addEventListener("change",()=>{
-            if(checkbox.checked){
-                document.querySelectorAll('input[name="reporterSelect"]').forEach(x=>{
-                    if(x!==checkbox)x.checked=false;
-                });
-            }
-            updateReporterHighlight();
-            saveSettings();
+            if(checkbox.checked)document.querySelectorAll('input[name="reporterSelect"]').forEach(x=>{if(x!==checkbox)x.checked=false;});
+            updateReporterHighlight();saveSettings();
         });
         text.addEventListener("input",saveSettings);
         $("reporterGrid").appendChild(item);
@@ -603,9 +687,7 @@ function renderReporterNames(names,selectedIndex){
     updateReporterHighlight();
 }
 function updateReporterHighlight(){
-    document.querySelectorAll(".reporter-item").forEach(item=>{
-        item.classList.toggle("selected",item.querySelector('input[type="checkbox"]').checked);
-    });
+    document.querySelectorAll(".reporter-item").forEach(item=>item.classList.toggle("selected",item.querySelector('input[type="checkbox"]').checked));
 }
 function getSelectedReporter(){
     const selected=document.querySelector('input[name="reporterSelect"]:checked');
@@ -613,8 +695,6 @@ function getSelectedReporter(){
     const name=selected.closest(".reporter-item").querySelector("input[type=text]").value.trim();
     return name||"Name not entered";
 }
-
-/* REPORT INFORMATION - pushes reporter & status into report preview */
 function updateReportInformation(){
     const reporter=getSelectedReporter();
     document.querySelectorAll(".company-report-name").forEach(x=>x.textContent=COMPANY_NAME);
@@ -623,55 +703,40 @@ function updateReportInformation(){
         const st=getStatus(t);
         document.querySelectorAll("#"+t+"Report .report-status").forEach(x=>{x.textContent=st;x.style.color=statusColor(st);});
     });
-    if(reportData.http&&reportData.http.text){
-        reportData.http.text=reportData.http.text.split("\n").map(l=>l.startsWith("Reporter:")?"Reporter: "+reporter:l).join("\n");
-        $("httpReportPreview").textContent=reportData.http.text;
-    }
+    refreshHttpText();
     renderFlow();
 }
-/* Auto-save when user types a status */
 ["dlrStatusMno","dlrStatusIptsp"].forEach(id=>$(id).addEventListener("input",()=>{updateReportInformation();saveSettings();}));
 
-/* CSV PARSER */
+/* ============================================================
+ * SECTION 3: CSV / TIMESTAMP HELPERS
+ * ============================================================ */
 function parseCSV(text){
     text=text.replace(/^\uFEFF/,"");
     const firstLine=text.split(/\r?\n/)[0]||"";
-    const delimiters=[",",";","\t","|"];
-    const delimiter=delimiters.reduce((best,current)=>firstLine.split(current).length>firstLine.split(best).length?current:best,",");
-    const rows=[];let row=[];let cell="";let quoted=false;
+    const delimiter=[",",";","\t","|"].reduce((b,c)=>firstLine.split(c).length>firstLine.split(b).length?c:b,",");
+    const rows=[];let row=[],cell="",quoted=false;
     for(let i=0;i<text.length;i++){
-        const char=text[i];
-        if(char==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;}
-        else if(char==='"'){quoted=!quoted;}
-        else if(char===delimiter&&!quoted){row.push(cell);cell="";}
-        else if((char==="\n"||char==="\r")&&!quoted){
-            if(char==="\r"&&text[i+1]==="\n")i++;
+        const ch=text[i];
+        if(ch==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;}
+        else if(ch==='"'){quoted=!quoted;}
+        else if(ch===delimiter&&!quoted){row.push(cell);cell="";}
+        else if((ch==="\n"||ch==="\r")&&!quoted){
+            if(ch==="\r"&&text[i+1]==="\n")i++;
             row.push(cell);
             if(row.some(v=>v.trim()!==""))rows.push(row);
             row=[];cell="";
-        }else{cell+=char;}
+        }else cell+=ch;
     }
     row.push(cell);
     if(row.some(v=>v.trim()!==""))rows.push(row);
     return rows;
 }
+function findColumn(headers,names){return headers.findIndex(h=>names.includes(h.toLowerCase().trim()));}
 
-/* COLUMN FINDER */
-function findColumn(headers,possibleNames){
-    return headers.findIndex(header=>possibleNames.includes(header.toLowerCase().trim()));
-}
-
-/* STATUS CODE EXTRACTION */
-function extractStatusCode(row,headers,messageIndex){
-    const statusIndex=findColumn(headers,[
-        "statuscode","status_code","status code","errorcode","error_code",
-        "error code","responsecode","response_code","response code",
-        "ansresponsecode","ans_response_code","ans response code"
-    ]);
-    if(statusIndex>=0){
-        const value=(row[statusIndex]||"").trim();
-        if(/^\d{3,5}$/.test(value))return value;
-    }
+function extractStatusCode(row,headers,messageIndex,statusNames){
+    const si=findColumn(headers,statusNames||["statuscode","status_code","status code","errorcode","error_code","error code","responsecode","response_code","response code","ansresponsecode","ans_response_code","ans response code"]);
+    if(si>=0){const v=(row[si]||"").trim();if(/^\d{3,5}$/.test(v))return v;}
     const message=messageIndex>=0?(row[messageIndex]||"").trim():"";
     if(!message)return "Unknown";
     const patterns=[
@@ -680,63 +745,99 @@ function extractStatusCode(row,headers,messageIndex){
         /^\s*(\d{3,5})(?:\s*[:\-]|$)/,
         /(?:HTTP|http)\s+(\d{3,5})\b/
     ];
-    for(const pattern of patterns){const match=message.match(pattern);if(match)return match[1];}
+    for(const p of patterns){const m=message.match(p);if(m)return m[1];}
     return "Unknown";
 }
-
-/* TIMESTAMP PARSER */
 function parseTimestamp(value){
     if(!value)return null;
     value=value.trim();
-    const match=value.match(/^([A-Za-z]{3})\s+(\d{1,2}),\s*(\d{4})\s*@\s*(\d{1,2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?$/);
-    if(match){
-        const months={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
-        return new Date(Number(match[3]),months[match[1]],Number(match[2]),Number(match[4]),Number(match[5]),Number(match[6]),Number((match[7]||"0").padEnd(3,"0")));
+    const m=value.match(/^([A-Za-z]{3})\s+(\d{1,2}),\s*(\d{4})\s*@\s*(\d{1,2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?$/);
+    if(m){
+        const mo={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+        return new Date(Number(m[3]),mo[m[1]],Number(m[2]),Number(m[4]),Number(m[5]),Number(m[6]),Number((m[7]||"0").padEnd(3,"0")));
     }
-    const parsed=new Date(value);
-    return isNaN(parsed.getTime())?null:parsed;
+    const p=new Date(value);
+    return isNaN(p.getTime())?null:p;
 }
-function formatTimestamp(date){
-    const month=date.toLocaleString("en-US",{month:"short"});
-    const day=String(date.getDate()).padStart(2,"0");
-    const year=date.getFullYear();
-    const hours=String(date.getHours()).padStart(2,"0");
-    const minutes=String(date.getMinutes()).padStart(2,"0");
-    const seconds=String(date.getSeconds()).padStart(2,"0");
-    const milliseconds=String(date.getMilliseconds()).padStart(3,"0");
-    return `${month} ${day}, ${year} @ ${hours}:${minutes}:${seconds}.${milliseconds}`;
+function formatTimestamp(d){
+    const p=(n,l=2)=>String(n).padStart(l,"0");
+    return `${d.toLocaleString("en-US",{month:"short"})} ${p(d.getDate())}, ${d.getFullYear()} @ ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(),3)}`;
 }
 
-/* ANALYZE CSV */
+/* ---- DLR view settings (report type / CSV columns / mapping), saved in this browser ---- */
+const DLR_DEFAULT_COLS={
+  time:"@timestamp, timestamp",
+  status:"statuscode, status_code, status code, errorcode, error_code, error code, responsecode, response_code, response code, ansresponsecode, ans_response_code, ans response code",
+  msg:"message, response, responsemessage, response_message, ansresponsemessage, ans_response_message"
+};
+let dlrMap={...DLR_ERROR_DESCRIPTIONS};
+const dlrMappingToText=o=>Object.entries(o).map(([k,v])=>k+"="+v).join("\n");
+function dlrTextToMapping(t){const o={};t.split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*(\d{3,5})\s*[=:\-]\s*(.+?)\s*$/);if(m)o[m[1]]=m[2];});return o;}
+function dlrCols(k){
+  const el={time:"dlrColTime",status:"dlrColStatus",msg:"dlrColMsg"}[k];
+  const v=($(el)?$(el).value:"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+  return v.length?v:DLR_DEFAULT_COLS[k].split(",").map(x=>x.trim().toLowerCase());
+}
+function toggleDlrAdv(){const d=$("dlrAdvanced"),show=d.style.display==="none";
+  if(show){askSettingsPassword(()=>{d.style.display="block";$("dlrAdvBtn").textContent="✖ Hide Settings";});return;}
+  d.style.display="none";$("dlrAdvBtn").textContent="⚙ View Settings (Report Type / CSV Columns / Mapping)";}
+function applyDlrView(){
+  const without=$("dlrDetailMode").value==="without";
+  ["mnoReport","iptspReport"].forEach(id=>{const r=$(id);if(r)r.classList.toggle("no-desc",without);});
+}
+function saveDlrSettings(){
+  dlrMap=dlrTextToMapping($("dlrMapping").value);
+  lsSet("opshubDlrSettings",JSON.stringify({mode:$("dlrDetailMode").value,time:$("dlrColTime").value,status:$("dlrColStatus").value,msg:$("dlrColMsg").value,mapping:$("dlrMapping").value}));
+  applyDlrView();
+  ["mno","iptsp"].forEach(t=>{const d=reportData[t];if(d){d.counts.forEach(c=>{c.description=dlrMap[c.code]||"Unknown Error Code";});renderReport(t,d);}});
+}
+function resetDlrMapping(){$("dlrMapping").value=dlrMappingToText(DLR_ERROR_DESCRIPTIONS);saveDlrSettings();}
+function loadDlrSettings(){
+  let s={};try{s=JSON.parse(lsGet("opshubDlrSettings")||"{}");}catch(e){}
+  $("dlrDetailMode").value=s.mode==="without"?"without":"with";
+  $("dlrColTime").value=s.time||DLR_DEFAULT_COLS.time;
+  $("dlrColStatus").value=s.status||DLR_DEFAULT_COLS.status;
+  $("dlrColMsg").value=s.msg||DLR_DEFAULT_COLS.msg;
+  $("dlrMapping").value=s.mapping||dlrMappingToText(DLR_ERROR_DESCRIPTIONS);
+  dlrMap=dlrTextToMapping($("dlrMapping").value);
+  applyDlrView();
+}
+function copyDlrMappingCode(){
+  const m=dlrTextToMapping($("dlrMapping").value);
+  const code="const DLR_ERROR_DESCRIPTIONS={\n"+Object.entries(m).map(([k,v])=>JSON.stringify(k)+":"+JSON.stringify(v)).join(",\n")+"\n};";
+  const done=()=>{$("message").textContent="✔ Mapping code copied. Admin: paste it over DLR_ERROR_DESCRIPTIONS in the GitHub file.";};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(done).catch(()=>window.prompt("Copy this code:",code));
+  else window.prompt("Copy this code:",code);
+}
+["dlrDetailMode","dlrColTime","dlrColStatus","dlrColMsg"].forEach(id=>$(id).addEventListener("input",saveDlrSettings));
+
+/* ============================================================
+ * SECTION 4: DLR REPORTS (MNO / IPTSP)
+ * ============================================================ */
 function analyzeCSV(text){
     const rows=parseCSV(text);
     if(rows.length<2)throw new Error("CSV file has no data rows.");
     const headers=rows[0].map(h=>h.trim().toLowerCase());
-    const messageIndex=findColumn(headers,["message","response","responsemessage","response_message","ansresponsemessage","ans_response_message"]);
-    const timestampIndex=findColumn(headers,["@timestamp","timestamp"]);
-    if(timestampIndex<0)throw new Error('The CSV file must contain an "@timestamp" column.');
-
-    const counts={};const timestamps=[];
+    const messageIndex=findColumn(headers,dlrCols("msg"));
+    const timestampIndex=findColumn(headers,dlrCols("time"));
+    if(timestampIndex<0)throw new Error('The CSV file must contain a time column ("'+dlrCols("time").join('" / "')+'"). Check View Settings > CSV Columns.');
+    const counts={},timestamps=[];
     for(let i=1;i<rows.length;i++){
         const row=rows[i];
         if(!row||row.every(v=>!v.trim()))continue;
-        const code=extractStatusCode(row,headers,messageIndex);
-        if(!counts[code])counts[code]={code,description:DLR_ERROR_DESCRIPTIONS[code]||"Unknown Error Code",count:0};
+        const code=extractStatusCode(row,headers,messageIndex,dlrCols("status"));
+        if(!counts[code])counts[code]={code,description:dlrMap[code]||"Unknown Error Code",count:0};
         counts[code].count++;
-        const timestamp=parseTimestamp(row[timestampIndex]);
-        if(timestamp)timestamps.push(timestamp);
+        const t=parseTimestamp(row[timestampIndex]);if(t)timestamps.push(t);
     }
     if(!Object.keys(counts).length)throw new Error("No valid records found in CSV.");
     if(!timestamps.length)throw new Error('No valid timestamps found in "@timestamp".');
     timestamps.sort((a,b)=>a-b);
-
     const list=Object.values(counts);
-    const total=list.reduce((sum,item)=>sum+item.count,0);
+    const total=list.reduce((s,i)=>s+i.count,0);
     const success=counts["1000"]?counts["1000"].count:0;
     return {counts:list,total,success,errors:total-success,start:timestamps[0],end:timestamps[timestamps.length-1]};
 }
-
-/* FILE SELECTION - shows "Uploaded" */
 ["mno","iptsp"].forEach(type=>{
     $(type+"File").addEventListener("change",function(){
         const f=this.files[0];
@@ -745,38 +846,28 @@ function analyzeCSV(text){
         setFileStatus(type);setCopyBtn(type);renderFlow();
     });
 });
-
-/* GENERATE REPORT */
 async function generateReport(type){
-    const fileInput=$(type+"File");
+    const fi=$(type+"File");
     try{
-        if(!fileInput.files.length)throw new Error("Please select the "+type.toUpperCase()+" CSV file first.");
-        $("message").textContent="⏳ Processing "+fileInput.files[0].name+" ...";
-        const text=await fileInput.files[0].text();
-        const result=analyzeCSV(text);
+        if(!fi.files.length)throw new Error("Please select the "+type.toUpperCase()+" CSV file first.");
+        $("message").textContent="⏳ Processing "+fi.files[0].name+" ...";
+        const result=analyzeCSV(await fi.files[0].text());
         reportData[type]=result;
         renderReport(type,result);
-        flow[type].gen=true;flow[type].records=result.total;flow[type].copied=false;setFileStatus(type);setCopyBtn(type);renderFlow();
+        Object.assign(flow[type],{gen:true,records:result.total,copied:false});
+        setFileStatus(type);setCopyBtn(type);renderFlow();
         $("message").textContent="✔ "+type.toUpperCase()+" report generated successfully.";
     }catch(error){$("message").textContent="Error: "+error.message;}
 }
-
-/* RENDER REPORT */
 function renderReport(type,data){
-    const tbody=$(type+"Rows");
-    tbody.innerHTML="";
-    const sorted=[...data.counts].sort((a,b)=>{
-        if(a.code==="1000")return -1;
-        if(b.code==="1000")return 1;
-        return a.code.localeCompare(b.code,undefined,{numeric:true});
-    });
+    const tbody=$(type+"Rows");tbody.innerHTML="";
+    const sorted=[...data.counts].sort((a,b)=>a.code==="1000"?-1:b.code==="1000"?1:a.code.localeCompare(b.code,undefined,{numeric:true}));
     sorted.forEach(item=>{
         const tr=document.createElement("tr");
         const pct=data.total?(item.count/data.total*100).toFixed(2):"0.00";
-        [item.code,item.description,item.count.toLocaleString(),pct+"%"].forEach((value,index)=>{
-            const td=document.createElement("td");
-            td.textContent=value;
-            if(index===3){td.style.color="#927000";td.style.fontWeight="bold";}
+        [item.code,item.description,item.count.toLocaleString(),pct+"%"].forEach((v,i)=>{
+            const td=document.createElement("td");td.textContent=v;
+            if(i===3){td.style.color="#927000";td.style.fontWeight="bold";}
             tr.appendChild(td);
         });
         tbody.appendChild(tr);
@@ -788,94 +879,124 @@ function renderReport(type,data){
     updateReportInformation();
 }
 
-/* ============================================================
- * SECTION 8: IMAGE / PDF / CSV EXPORT FOR DLR REPORTS
- * ------------------------------------------------------------
- * The company logo is embedded directly in the report HTML
- * (no upload field anymore). These helpers render the report
- * card to PNG / JPG / PDF / CSV / clipboard.
- * ============================================================ */
-
-/* CREATE CANVAS */
+/* ---- Export (image / pdf / csv / clipboard) ---- */
 async function createReportCanvas(type){
     if(!reportData[type])throw new Error("Please generate the "+type.toUpperCase()+" report first.");
     updateReportInformation();
-    return await html2canvas($(type+"Report"),{scale:2,backgroundColor:"#ffffff",useCORS:true});
+    /* Draws the report straight onto a canvas (no external library, no CDN, no CSS parsing) so the image is always created. */
+    const src=$(type+"Report");
+    const txt=sel=>{const e=src.querySelector(sel);return e?e.textContent.trim():"";};
+    const noDesc=src.classList.contains("no-desc");
+    const headersAll=[...src.querySelectorAll("thead th")].map(t=>t.textContent.trim());
+    const rowsAll=[...src.querySelectorAll("tbody tr")].map(tr=>[...tr.children].map(td=>td.textContent.trim())).filter(r=>r.length===headersAll.length);
+    const keep=headersAll.map((_,i)=>!(noDesc&&i===1));
+    const H=headersAll.filter((_,i)=>keep[i]);
+    const R=rowsAll.map(r=>r.filter((_,i)=>keep[i]));
+    const SANS="'Segoe UI',Arial,sans-serif",MONO="Consolas,'Courier New',monospace",SERIF="Georgia,'Times New Roman',serif";
+    const mctx=document.createElement("canvas").getContext("2d");
+    const tw=(t,f)=>{mctx.font=f;return mctx.measureText(t).width;};
+    const PAD=32,CP=14,ROWH=42,S=2;
+    const FT="bold 15px "+MONO;
+    const colW=H.map((h,i)=>Math.max(tw(h,FT),...R.map(r=>tw(r[i],FT)))+CP*2);
+    const tableW=colW.reduce((x,y)=>x+y,0);
+    const company=txt(".report-company"),title=txt("h2"),period=txt(".period");
+    const logo=src.querySelector("img.report-logo");
+    const hasLogo=!!(logo&&logo.complete&&logo.naturalWidth&&logo.getAttribute("src"));
+    let lw=0,lh=0;
+    if(hasLogo){const k=Math.min(180/logo.naturalWidth,55/logo.naturalHeight,1);lw=logo.naturalWidth*k;lh=logo.naturalHeight*k;}
+    const sum=[["Total",$(type+"Total").textContent],["Success",$(type+"Success").textContent],["Error",$(type+"Errors").textContent]];
+    const FS="16px "+SANS,FSB="bold 16px "+SANS;
+    const sumW=sum.reduce((x,[l,v])=>x+tw(l+": ",FS)+tw(v,FSB),0)+28*(sum.length-1);
+    const reporter=txt(".reporter-name"),status=txt(".report-status");
+    const FM="bold 15px "+MONO;
+    const contentW=Math.ceil(Math.max(tableW,tw(company,"bold 14px "+SANS)+(hasLogo?lw+30:0),tw(title,"34px "+SERIF),tw(period,"bold 15px "+SANS),sumW,tw("Reporter: "+reporter,FM),520));
+    const W=contentW+PAD*2;
+    const hh=Math.max(lh,20);
+    const Ht=PAD+hh+25+44+22+25+24+25+ROWH*(R.length+1)+28+3+15+60+PAD;
+    const c=document.createElement("canvas");c.width=W*S;c.height=Ht*S;
+    const g=c.getContext("2d");g.scale(S,S);
+    g.fillStyle="#fff";g.fillRect(0,0,W,Ht);
+    g.strokeStyle="#9a9686";g.lineWidth=2;g.strokeRect(1,1,W-2,Ht-2);
+    g.textBaseline="middle";
+    let y=PAD;
+    g.fillStyle="#000";g.font="bold 14px "+SANS;g.textAlign="left";g.fillText(company,PAD,y+hh/2);
+    if(hasLogo)g.drawImage(logo,W-PAD-lw,y,lw,lh);
+    y+=hh+25;
+    g.font="34px "+SERIF;g.fillText(title,PAD,y+22);y+=44;
+    g.font="bold 15px "+SANS;g.fillText(period,PAD,y+11);y+=22+25;
+    let x=PAD;
+    sum.forEach(([l,v])=>{g.font=FS;g.fillStyle="#000";g.fillText(l+": ",x,y+12);x+=tw(l+": ",FS);g.font=FSB;g.fillText(v,x,y+12);x+=tw(v,FSB)+28;});
+    y+=24+25;
+    const drawRow=(cells,isHead)=>{
+        let cx=PAD;
+        cells.forEach((t,i)=>{
+            g.fillStyle=isHead?"#ffe680":"#fff";g.fillRect(cx,y,colW[i],ROWH);
+            g.strokeStyle="#6b6757";g.lineWidth=1.5;g.strokeRect(cx,y,colW[i],ROWH);
+            const right=i>=H.length-2;
+            g.font=FT;g.textAlign=right?"right":"left";
+            g.fillStyle=(!isHead&&i===H.length-1)?"#0b6b2f":"#000";
+            g.fillText(t,right?cx+colW[i]-CP:cx+CP,y+ROWH/2);
+            cx+=colW[i];
+        });
+        y+=ROWH;
+    };
+    drawRow(H,true);R.forEach(r=>drawRow(r,false));
+    y+=28;
+    g.fillStyle="#15803d";g.fillRect(PAD,y,contentW,3);y+=3+15;
+    g.textAlign="left";g.font=FM;
+    g.fillStyle="#000";g.fillText("Reporter: "+reporter,PAD,y+15);
+    g.fillText("Status: ",PAD,y+45);
+    g.fillStyle="#0b6b2f";g.fillText(status,PAD+tw("Status: ",FM),y+45);
+    return c;
 }
-
-/* PNG / JPG */
 async function downloadImage(type,format){
     try{
         const canvas=await createReportCanvas(type);
-        const link=document.createElement("a");
-        link.download=type.toUpperCase()+"-DLR-Report."+format;
-        link.href=canvas.toDataURL(format==="jpg"?"image/jpeg":"image/png",0.95);
-        link.click();
-    }catch(error){alert(error.message);}
+        const a=document.createElement("a");
+        a.download=type.toUpperCase()+"-DLR-Report."+format;
+        a.href=canvas.toDataURL(format==="jpg"?"image/jpeg":"image/png",0.95);
+        a.click();
+    }catch(e){alert(e.message);}
 }
-
-/* PDF */
 async function downloadPDF(type){
     try{
         const canvas=await createReportCanvas(type);
         const {jsPDF}=window.jspdf;
         const pdf=new jsPDF("p","mm","a4");
-        const pageWidth=190,pageHeight=277;
-        const imageHeight=canvas.height*pageWidth/canvas.width;
-        const imageData=canvas.toDataURL("image/png");
-
-        if(imageHeight<=pageHeight){
-            pdf.addImage(imageData,"PNG",10,10,pageWidth,imageHeight);
-        }else{
-            let remaining=imageHeight,position=0;
-            while(remaining>0){
-                pdf.addImage(imageData,"PNG",10,10-position,pageWidth,imageHeight);
-                remaining-=pageHeight;
-                position+=pageHeight;
-                if(remaining>0)pdf.addPage();
-            }
-        }
+        const pw=190,ph=277,ih=canvas.height*pw/canvas.width,img=canvas.toDataURL("image/png");
+        if(ih<=ph)pdf.addImage(img,"PNG",10,10,pw,ih);
+        else{let rem=ih,pos=0;while(rem>0){pdf.addImage(img,"PNG",10,10-pos,pw,ih);rem-=ph;pos+=ph;if(rem>0)pdf.addPage();}}
         pdf.save(type.toUpperCase()+"-DLR-Report.pdf");
-    }catch(error){alert(error.message);}
+    }catch(e){alert(e.message);}
 }
-
-/* SUMMARY CSV */
 function downloadCSV(type){
     const data=reportData[type];
     if(!data){alert("Please generate the report first.");return;}
     const rows=[["Status Code","Error Description","Count","Percentage"]];
-    data.counts.forEach(item=>{
-        rows.push([item.code,item.description,item.count,(item.count/data.total*100).toFixed(2)+"%"]);
-    });
+    data.counts.forEach(i=>rows.push([i.code,i.description,i.count,(i.count/data.total*100).toFixed(2)+"%"]));
     rows.push([]);
-    rows.push(["Total",data.total]);
-    rows.push(["Success",data.success]);
-    rows.push(["Error",data.errors]);
-    rows.push(["Reporter",getSelectedReporter()]);
-    rows.push(["Report Status",getStatus(type)]);
-    rows.push(["Monitoring Start",formatTimestamp(data.start)]);
-    rows.push(["Monitoring End",formatTimestamp(data.end)]);
-    const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
-    const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
-    const url=URL.createObjectURL(blob);
-    const link=document.createElement("a");
-    link.href=url;
-    link.download=type.toUpperCase()+"-DLR-Summary.csv";
-    link.click();
+    rows.push(["Total",data.total],["Success",data.success],["Error",data.errors],["Reporter",getSelectedReporter()],["Report Status",getStatus(type)],["Monitoring Start",formatTimestamp(data.start)],["Monitoring End",formatTimestamp(data.end)]);
+    const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
+    const a=document.createElement("a");a.href=url;a.download=type.toUpperCase()+"-DLR-Summary.csv";a.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-
-/* COPY IMAGE - clipboard API first, then legacy fallback, then PNG download */
+function canvasToBlob(canvas){
+    return new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error("Image creation failed")),"image/png"));
+}
+/* Legacy copy: real <img> inside a visible-to-browser (but invisible to the eye) editable box, selected, then execCommand("copy"). */
 async function legacyCopyImage(canvas){
-    const img=new Image();img.src=canvas.toDataURL("image/png");
-    try{await img.decode();}catch(e){}
-    const box=document.createElement("div");box.contentEditable="true";
-    box.style.cssText="position:fixed;left:0;top:0;opacity:0;pointer-events:none";
-    box.appendChild(img);document.body.appendChild(box);
-    const range=document.createRange();range.selectNodeContents(box);
-    const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
-    let ok=false;try{ok=document.execCommand("copy");}catch(e){}
-    sel.removeAllRanges();box.remove();return ok;
+  const img=new Image();img.src=canvas.toDataURL("image/png");
+  try{await img.decode();}catch(e){}
+  const box=document.createElement("div");box.contentEditable="true";
+  box.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0.01;z-index:-1;background:#fff;user-select:text;-webkit-user-select:text";
+  img.style.cssText="max-width:none;width:"+(canvas.width/2)+"px;height:"+(canvas.height/2)+"px";
+  box.appendChild(img);document.body.appendChild(box);
+  box.focus();
+  const range=document.createRange();range.selectNode(img);
+  const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+  let ok=false;try{ok=document.execCommand("copy");}catch(e){}
+  sel.removeAllRanges();box.remove();return ok;
 }
 async function copyImage(type){
     const msg=$("message");
@@ -883,296 +1004,305 @@ async function copyImage(type){
         if(!reportData[type])throw new Error("Please generate the "+type.toUpperCase()+" report first.");
         updateReportInformation();
         msg.textContent="⏳ Copying "+type.toUpperCase()+" image ...";
-        let done=false;
-        if(navigator.clipboard&&window.ClipboardItem){
+        /* Render FIRST and check the picture is real (not empty), then write it to the clipboard. */
+        const canvas=await createReportCanvas(type);
+        const blob=await canvasToBlob(canvas);
+        if(!blob||blob.size<3000)throw new Error("Image was created empty. Please click Generate again, then Copy.");
+        let done=false,why="";
+        /* 1) modern Clipboard API: the only method that WhatsApp / Teams / Word reliably accept as a picture */
+        if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write){
+            why="this browser/page has no image-clipboard support (open the page in Chrome/Edge via https or localhost)";
+        }else if(!window.isSecureContext){
+            why="page is not secure (open via https or localhost, not plain http)";
+        }else{
             try{
-                const blobPromise=createReportCanvas(type).then(c=>new Promise(r=>c.toBlob(r,"image/png")));
-                await navigator.clipboard.write([new ClipboardItem({"image/png":blobPromise})]);
+                await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
                 done=true;
-            }catch(e){done=false;}
+            }catch(e){why=(e&&e.name?e.name+": ":"")+(e&&e.message?e.message:"blocked");}
         }
+        /* 2) not confirmed -> do NOT claim success. Try legacy copy, but always show the image so it can be copied by hand. */
         if(!done){
-            const canvas=await createReportCanvas(type);
-            done=await legacyCopyImage(canvas);
-            if(!done){
-                const a=document.createElement("a");a.download=type.toUpperCase()+"-DLR-Report.png";a.href=canvas.toDataURL("image/png");a.click();
-                throw new Error("Browser blocked copy, so the PNG was downloaded instead.");
-            }
+            try{await legacyCopyImage(canvas);}catch(e){}
+            msg.textContent="⚠ Direct image copy was blocked by the browser ("+why+"). Please click Copy again, or open the page in Chrome/Edge via https or localhost.";
+            return;
         }
         flow[type].copied=true;setCopyBtn(type);renderFlow();
-        msg.textContent="✔ "+type.toUpperCase()+" report image copied.";
+        msg.textContent="✔ "+type.toUpperCase()+" report image copied. Now paste (Ctrl+V).";
     }catch(error){msg.textContent="Error: "+error.message;}
 }
 
 /* ============================================================
- * SECTION 9: HTTP 4xx/5xx REPORT
+ * SECTION 5: HTTP 4xx/5xx REPORT
  * ------------------------------------------------------------
- * Reads the HTTP CSV, counts 4xx/5xx hits per status code and
- * per operator. Uses HTTP_STATUS_DESCRIPTIONS (Section 1) to
- * show the meaning of each code. Only operators with hits > 0
- * are listed (so the report is not cluttered with zeros).
- * Operator detection uses OPERATOR_ALIASES so full names like
- * "Grameenphone" or "Robi" are also matched.
+ * - CSV columns used are editable in the "CSV Columns Used"
+ *   field (defaults in HTTP_DEFAULT_COLS below).
+ * - Mapping (code=description) is editable; used for chart and
+ *   dashboard only. The report text shows only codes.
+ * - Report Type: with / without HTTP code status details.
+ * - Report format is built by buildHttpText() so it never breaks.
  * ============================================================ */
+const HTTP_DEFAULT_COLS={
+  time:"@timestamp, timestamp",
+  status:"status, status.keyword, http.status_code, http_status",
+  op:"ans_type, ans_type.keyword, operator, mno, op, carrier, provider, ans type",
+  msg:"event.original, message, log, request"
+};
+let httpMap={...HTTP_STATUS_DESCRIPTIONS};
+const mappingToText=o=>Object.entries(o).map(([k,v])=>k+"="+v).join("\n");
+function textToMapping(t){const o={};t.split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*(\d{3})\s*[=:\-]\s*(.+?)\s*$/);if(m)o[m[1]]=m[2];});return o;}
+function getHttpDesc(code,fb="Unknown"){return httpMap[code]||fb;}
+function httpCols(k){
+  const el={time:"httpColTime",status:"httpColStatus",op:"httpColOp",msg:"httpColMsg"}[k];
+  const v=$(el).value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+  return v.length?v:HTTP_DEFAULT_COLS[k].split(",").map(x=>x.trim().toLowerCase());
+}
+function toggleHttpAdv(){const d=$("httpAdvanced"),show=d.style.display==="none";
+  if(show){askSettingsPassword(()=>{d.style.display="block";$("httpAdvBtn").textContent="✖ Hide Settings";});return;}
+  d.style.display="none";$("httpAdvBtn").textContent="⚙ View Settings (Report Type / CSV Columns / Mapping)";}
+function hits0(c){return Object.keys(c).length;}
+function saveHttpSettings(){
+  httpMap=textToMapping($("httpMapping").value);
+  lsSet("opshubHttpSettings",JSON.stringify({mode:$("httpDetailMode").value,time:$("httpColTime").value,status:$("httpColStatus").value,op:$("httpColOp").value,msg:$("httpColMsg").value,ops:$("httpOperators").value,startOv:$("httpStartOv").value,endOv:$("httpEndOv").value,mapping:$("httpMapping").value}));
+  refreshHttpText();renderHttpChart();renderGraphs();
+}
+function resetHttpMapping(){$("httpMapping").value=mappingToText(HTTP_STATUS_DESCRIPTIONS);saveHttpSettings();}
+function loadHttpSettings(){
+  let s={};try{s=JSON.parse(lsGet("opshubHttpSettings")||"{}");}catch(e){}
+  $("httpDetailMode").value=s.mode==="without"?"without":"with";
+  $("httpColTime").value=s.time||HTTP_DEFAULT_COLS.time;
+  $("httpColStatus").value=s.status||HTTP_DEFAULT_COLS.status;
+  $("httpColOp").value=s.op||HTTP_DEFAULT_COLS.op;
+  $("httpColMsg").value=s.msg||HTTP_DEFAULT_COLS.msg;
+  $("httpOperators").value=s.ops||REPORT_OPERATORS.join(", ");
+  $("httpStartOv").value=s.startOv||"";$("httpEndOv").value=s.endOv||"";
+  $("httpMapping").value=s.mapping||mappingToText(HTTP_STATUS_DESCRIPTIONS);
+  httpMap=textToMapping($("httpMapping").value);
+}
+["httpDetailMode","httpColTime","httpColStatus","httpColOp","httpColMsg","httpOperators","httpStartOv","httpEndOv"].forEach(id=>$(id).addEventListener("input",saveHttpSettings));
 
-/* Detect operator code from a raw value (case-insensitive).
- * Tries: exact match, prefix match, alias match, contains match. */
-function detectOperator(rawValue){
-    if(!rawValue) return null;
-    const lower=String(rawValue).toLowerCase().trim();
-    if(!lower) return null;
-    /* 1. exact code match */
-    for(const code of HTTP_OPERATORS){
-        if(lower===code.toLowerCase()) return code;
-    }
-    /* 2. prefix match: "rb-proxy", "bl_proxy", "gp:server" */
-    for(const code of HTTP_OPERATORS){
-        const lc=code.toLowerCase();
-        if(lower.startsWith(lc+"-")||lower.startsWith(lc+"_")||lower.startsWith(lc+" ")||lower.startsWith(lc+":")) return code;
-    }
-    /* 3. alias match: "grameenphone" -> GP, "robi" -> RB */
-    for(const [code,aliases] of Object.entries(OPERATOR_ALIASES)){
-        for(const alias of aliases){
-            if(lower.includes(alias)) return code;
-        }
-    }
-    /* 4. contains code anywhere */
-    for(const code of HTTP_OPERATORS){
-        if(lower.includes(code.toLowerCase())) return code;
-    }
+/* Detect operator code from a raw value */
+function detectOperator(raw){
+    if(!raw)return null;
+    const lower=String(raw).toLowerCase().trim();
+    if(!lower)return null;
+    const ops=getOperators(),toks=lower.split(/[^a-z0-9]+/).filter(Boolean);
+    /* 1) first word equals an operator code: "rb", "bl-proxy", "mtn/txn", "rb-proxy" */
+    if(toks.length){const c=ops.find(o=>o.toLowerCase()===toks[0]);if(c)return c;}
+    /* 2) full names (Grameenphone, Robi ...) */
+    for(const [c,al] of Object.entries(OPERATOR_ALIASES))if(ops.includes(c))for(const a of al)if(a.length>3&&lower.includes(a))return c;
+    /* 3) any word equals an operator code */
+    for(const t of toks){const c=ops.find(o=>o.toLowerCase()===t);if(c)return c;}
     return null;
 }
 
-/* Small note: which CSV fields are used for the 4xx/5xx report */
+/* HTTP status: from status column, else read from the log line:  "POST /x HTTP/1.1" 400 151 */
+function httpStatusOf(r,si,mis){
+    if(si>=0){const v=String(r[si]||"").trim();if(/^[45]\d\d$/.test(v))return v;}
+    for(const mi of mis){
+        const t=String(r[mi]||"");
+        let m=t.match(/HTTP\/\d(?:\.\d)?"?\s+(\d{3})\b/i)||t.match(/"\s+(\d{3})\s+\d+/)||t.match(/\bstatus[=: "]+(\d{3})\b/i);
+        if(m)return m[1];
+    }
+    return "";
+}
+function floorMin(d){const x=new Date(d);x.setSeconds(0,0);return x;}
+
+/* Report text. Line: "GP   : 15 hits (400-5, 404-10)"  (codes only, colons aligned) */
+function buildHttpText(){
+  const h=reportData.http;if(!h||!h.ops)return "";
+  const withDetail=$("httpDetailMode").value!=="without";
+  const base=getOperators();
+  const names=[...base,...Object.keys(h.ops).filter(o=>o!=="UNKNOWN"&&!base.includes(o))];
+  if(h.ops.UNKNOWN)names.push("UNKNOWN");
+  const w=Math.max(4,...names.map(n=>n.length));
+  const line=op=>{
+    const n=h.ops[op]||0;
+    const d=Object.entries(h.opStatus[op]||{}).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([c,v])=>`${c}-${v}`).join(", ");
+    return `${op.padEnd(w)} : ${n} hits${n&&withDetail?` (${d})`:""}`;
+  };
+  const sOv=parseTimestamp($("httpStartOv").value),eOv=parseTimestamp($("httpEndOv").value);
+  return [`${formatTimestamp(sOv||floorMin(h.start))} - ${formatTimestamp(eOv||floorMin(h.end))}`,"",...names.map(line),"",`Reporter: ${getSelectedReporter()}`,`Status  : ${getStatus("http")}`].join("\n");
+}
+function refreshHttpText(){
+  if(!reportData.http||!reportData.http.ops)return;
+  reportData.http.text=buildHttpText();
+  $("httpReportPreview").textContent=reportData.http.text;
+}
+function renderHttpChart(){
+  const h=reportData.http;
+  if(!h||!h.counts){$("httpChart").innerHTML="";return;}
+  const items=Object.entries(h.counts).sort((a,b)=>b[1]-a[1]);
+  const max=Math.max(1,...items.map(x=>x[1]));
+  $("httpChart").innerHTML=items.map(([code,count])=>`<div style="display:grid;grid-template-columns:55px 1fr 55px;align-items:center;gap:10px">
+    <strong>${escapeHTML(code)}</strong>
+    <div><div style="font-size:11px;color:#64748b;margin-bottom:3px">${escapeHTML(getHttpDesc(code))}</div>
+    <div style="height:18px;background:#edf0f7;border-radius:5px;overflow:hidden"><div style="height:100%;width:${count/max*100}%;background:${code[0]==="5"?"#d04444":"#16a34a"};border-radius:5px"></div></div></div>
+    <span style="text-align:right;font-weight:bold">${count}</span></div>`).join("")||"No 4xx/5xx data";
+}
+
+/* Reset all 4xx/5xx output to empty (no file selected) */
+function resetHttpOutput(msg){
+  reportData.http=null;
+  flow.http.gen=false;flow.http.copied=false;
+  $("httpTotal").textContent="0";$("http4xx").textContent="0";$("http5xx").textContent="0";$("httpOperatorsCount").textContent="0";
+  $("httpChart").innerHTML="";
+  $("httpReportPreview").textContent="Report not generated yet.";
+  $("httpReportExportActions").style.display="none";
+  $("httpMessage").textContent=msg||"Upload the CSV and click Generate.";
+  renderFlow();
+}
+
+/* Show which CSV fields are used */
 async function describeHttpFields(f){
- const el=$("httpFields");
- if(!f){el.textContent="";return;}
- try{
-  const rows=parseCSV(await f.text());
-  const h=rows[0].map(x=>x.trim().toLowerCase());
-  const pick=n=>{const i=findColumn(h,n);return i>=0?rows[0][i].trim():null;};
-  const t=pick(["@timestamp","timestamp"]),st=pick(["status","status.keyword","http.status_code","http_status"]),op=pick(["ans_type","ans_type.keyword","operator","mno","op","carrier","provider","ans type"]);
-  const f2=v=>v?`<b>${escapeHTML(v)}</b>`:'<b style="color:#d04444">✖ not found</b>';
-  el.innerHTML=`Fields used → time: ${f2(t)} · status: ${f2(st)} · operator: ${f2(op)} · ${rows.length-1} rows`;
- }catch(e){el.textContent="Could not read file fields.";}
+  const el=$("httpFields");
+  if(!f){el.textContent="";return;}
+  try{
+    const rows=parseCSV(await f.text());
+    const h=rows[0].map(x=>x.trim().toLowerCase());
+    const pick=n=>{const i=findColumn(h,n);return i>=0?rows[0][i].trim():null;};
+    const t=pick(httpCols("time")),st=pick(httpCols("status")),op=pick(httpCols("op")),ms=pick(httpCols("msg"));
+    const f2=v=>v?`<b>${escapeHTML(v)}</b>`:'<b style="color:#d04444">✖ not found</b>';
+    el.innerHTML=`Fields used → time: ${f2(t)} · status: ${st?f2(st):(ms?`<b>from log line (${escapeHTML(ms)})</b>`:f2(null))} · operator: ${f2(op)} · ${rows.length-1} rows`;
+  }catch(e){el.textContent="Could not read file fields.";}
 }
-/* Show selected file name under the HTTP upload box */
 $("httpFile").addEventListener("change",function(){
-    const f=this.files[0];Object.assign(flow.http,{up:!!f,gen:false,copied:false,name:f?f.name:""});reportData.http=null;
- $("httpFileStatus").textContent=f?`✔ Uploaded: ${f.name}`:"No file selected";renderFlow();describeHttpFields(f);
+  const f=this.files[0];
+  Object.assign(flow.http,{up:!!f,gen:false,copied:false,name:f?f.name:""});
+  $("httpFileStatus").textContent=f?`✔ Uploaded: ${f.name}`:"No file selected";
+  resetHttpOutput(f?"File selected. Click Generate.":"Upload the CSV and click Generate.");
+  describeHttpFields(f);
 });
 
-function generateHTTPReport(){
- try{
-  const file=$("httpFile").files[0];
-  if(!file) throw Error("Please select the HTTP 4xx/5xx CSV file.");
-  file.text().then(text=>{
-   const rows=parseCSV(text);
-   if(rows.length<2) throw Error("CSV has no data rows.");
+async function generateHTTPReport(){
+  try{
+    const file=$("httpFile").files[0];
+    if(!file){
+      /* No CSV uploaded -> generate a BLANK report (all operators 0 hits) */
+      const now=new Date();
+      reportData.http={ops:{},opStatus:{},counts:{},hits:0,t4:0,t5:0,opHits:{},start:now,end:now,text:""};
+      refreshHttpText();
+      $("httpReportExportActions").style.display="flex";
+      $("httpTotal").textContent="0";$("http4xx").textContent="0";$("http5xx").textContent="0";$("httpOperatorsCount").textContent="0";
+      renderHttpChart();
+      flow.http.gen=true;flow.http.copied=false;renderFlow();
+      $("httpMessage").textContent="✔ Blank 4xx/5xx report generated (no CSV uploaded).";
+      return;
+    }
+    const rows=parseCSV(await file.text());
+    if(rows.length<2)throw Error("CSV has no data rows.");
+    const headers=rows[0].map(x=>x.trim().toLowerCase());
+    const ti=findColumn(headers,httpCols("time")),si=findColumn(headers,httpCols("status")),oi=findColumn(headers,httpCols("op"));
+    const mis=httpCols("msg").map(n=>headers.indexOf(n)).filter(i=>i>=0);
+    if(ti<0)throw Error("Time column not found (see 'CSV Columns Used'). CSV headers: "+rows[0].join(", "));
+    if(si<0&&!mis.length)throw Error("No status or log/message column found (see 'CSV Columns Used'). CSV headers: "+rows[0].join(", "));
 
-   /* Locate required columns: timestamp, status, operator */
-   const headers=rows[0].map(x=>x.trim().toLowerCase());
-   const ti=findColumn(headers,["@timestamp","timestamp"]);
-   const si=findColumn(headers,["status","status.keyword","http.status_code","http_status"]);
-   const oi=findColumn(headers,["ans_type","ans_type.keyword","operator","mno","op","carrier","provider","ans type"]);
-   if(ti<0||si<0) throw Error("CSV must contain @timestamp and status columns.");
+    const counts={},ops={},opStatus={},times=[];
+    rows.slice(1).forEach(r=>{
+      const status=httpStatusOf(r,si,mis);
+      if(!status)return;
+      counts[status]=(counts[status]||0)+1;
+      const op=detectOperator(oi>=0?String(r[oi]||"").trim():"")||"UNKNOWN";
+      ops[op]=(ops[op]||0)+1;
+      opStatus[op]=opStatus[op]||{};
+      opStatus[op][status]=(opStatus[op][status]||0)+1;
+      const d=parseTimestamp(r[ti]);if(d)times.push(d);
+    });
+    if(!hits0(counts))throw Error("No 4xx/5xx status found in the file.");
+    if(!times.length)throw Error("No valid time values found in the time column.");
+    times.sort((a,b)=>a-b);
 
-   /* Tally: counts per status, ops per operator, collect timestamps */
-   const counts={},ops={},times=[];
-   rows.slice(1).forEach(r=>{
-    const status=String(r[si]||"").trim();
-    if(!/^[45]\d\d$/.test(status)) return;   /* keep only 4xx/5xx */
-    counts[status]=(counts[status]||0)+1;
-
-    /* Detect operator using aliases (returns null if no match) */
-    const rawOp=oi>=0?String(r[oi]||"").trim():"";
-    const op=detectOperator(rawOp)||"UNKNOWN";
-
-    ops[op]=(ops[op]||0)+1;
-    if(!ops[op+"_STATUS"]) ops[op+"_STATUS"]={};
-    ops[op+"_STATUS"][status]=(ops[op+"_STATUS"][status]||0)+1;
-
-    const d=parseTimestamp(r[ti]);
-    if(d) times.push(d);
-   });
-
-   if(!times.length) throw Error("No valid @timestamp values found.");
-   times.sort((a,b)=>a-b);
-   const hits=Object.values(counts).reduce((a,b)=>a+b,0);
-
-   /* Format one operator line:
-    *    "GP  : 15 hits (400 Bad Request-5, 404 Not Found-10)" */
-   const formatOpLine=op=>{
-    const n=ops[op]||0;
-    const byStatus=ops[op+"_STATUS"]||{};
-    const detail=Object.entries(byStatus)
-      .sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}))
-      .map(([c,v])=>{
-        const desc=HTTP_STATUS_DESCRIPTIONS[c]||"";
-        return desc?`${c} ${desc}-${v}`:`${c}-${v}`;
-      }).join(", ");
-    return `${op.padEnd(4)}: ${n} hits${n?` (${detail})`:""}`;
-   };
-
-   /* Format one status summary line: "  404 Not Found: 10" */
-   const formatStatusLine=code=>{
-    const desc=HTTP_STATUS_DESCRIPTIONS[code]||"Unknown";
-    return `  ${code} ${desc}: ${counts[code]}`;
-   };
-
-   const sortedStatuses=Object.keys(counts).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
-
-   /* Only show operators that actually have hits (no zero-hit clutter) */
-   const activeOps=HTTP_OPERATORS.filter(op=>ops[op]);
-   if(ops.UNKNOWN) activeOps.push("UNKNOWN");
-
-   /* Build the plain-text report (serial, clean layout) */
-   /* Report format: timestamp window, operator hit lines, reporter, status */
-   const opLine=op=>{
-    const n=ops[op]||0;
-    const detail=Object.entries(ops[op+"_STATUS"]||{}).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}))
-      .map(([c,v])=>`${c} ${HTTP_STATUS_DESCRIPTIONS[c]||"Unknown"}-${v}`).join(", ");
-    return `${op} : ${n} hits${n?` (${detail})`:""}`;
-   };
-   const extraOps=HTTP_OPERATORS.filter(op=>!REPORT_OPERATORS.includes(op)&&ops[op]);
-   if(ops.UNKNOWN) extraOps.push("UNKNOWN");
-   const lines=[
-    `${formatTimestamp(times[0])} - ${formatTimestamp(times[times.length-1])}`,
-    "",
-    ...REPORT_OPERATORS.map(opLine),
-    ...extraOps.map(opLine),
-    "",
-    `Reporter: ${getSelectedReporter()}`,
-    `Status: ${$("httpReportStatus").value.trim()||"Normal"}`
-   ];
-
-   reportData.http={text:lines.join("\n")};
-   $("httpReportPreview").textContent=reportData.http.text;
-   $("httpReportExportActions").style.display="flex";
-
-   /* Update the 4xx/5xx stat cards */
-   const total4=Object.entries(counts).filter(([c])=>c.startsWith("4")).reduce((a,[,n])=>a+n,0);
-   const total5=hits-total4;
-   $("httpTotal").textContent=hits;
-   $("http4xx").textContent=total4;
-   $("http5xx").textContent=total5;
-   $("httpOperatorsCount").textContent=activeOps.length-(ops.UNKNOWN?1:0);
-   Object.assign(reportData.http,{hits,t4:total4,t5:total5,counts:{...counts},opHits:Object.fromEntries(Object.entries(ops).filter(([k])=>!k.endsWith("_STATUS")))});
-   $("httpFields").innerHTML=$("httpFields").innerHTML.replace(/ · Processed.*$/,"")+` · Processed: ${hits} of ${rows.length-1} rows are 4xx/5xx`;flow.http.gen=true;flow.http.copied=false;renderFlow();
-   $("httpFileStatus").textContent=`✔ Uploaded: ${file.name}  ·  ✔ Generated`;
-
-   /* Bar chart - each bar shows code + description + count */
-   const chartItems=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
-   const max=Math.max(1,...chartItems.map(x=>x[1]));
-   $("httpChart").innerHTML=chartItems.map(([code,count])=>{
-    const desc=HTTP_STATUS_DESCRIPTIONS[code]||"Unknown";
-    return `<div style="display:grid;grid-template-columns:55px 1fr 55px;align-items:center;gap:10px">
-      <strong>${escapeHTML(code)}</strong>
-      <div>
-        <div style="font-size:11px;color:#64748b;margin-bottom:3px">${escapeHTML(desc)}</div>
-        <div style="height:18px;background:#edf0f7;border-radius:5px;overflow:hidden">
-          <div style="height:100%;width:${count/max*100}%;background:${code.startsWith("5")?"#d04444":"#e3b400"};border-radius:5px"></div>
-        </div>
-      </div>
-      <span style="text-align:right;font-weight:bold">${count}</span>
-    </div>`;
-   }).join("")||"No 4xx/5xx data";
-
-   $("httpMessage").textContent="✔ HTTP 4xx/5xx report generated.";
-  }).catch(e=>{$("httpMessage").textContent="Error: "+e.message;});
- }catch(e){
-  $("httpMessage").textContent="Error: "+e.message;
- }
+    const hits=Object.values(counts).reduce((a,b)=>a+b,0);
+    const t4=Object.entries(counts).filter(([c])=>c[0]==="4").reduce((a,[,n])=>a+n,0);
+    reportData.http={ops,opStatus,counts,hits,t4,t5:hits-t4,opHits:{...ops},start:times[0],end:times[times.length-1],text:""};
+    refreshHttpText();
+    $("httpReportExportActions").style.display="flex";
+    $("httpTotal").textContent=hits;$("http4xx").textContent=t4;$("http5xx").textContent=hits-t4;
+    $("httpOperatorsCount").textContent=Object.keys(ops).filter(o=>o!=="UNKNOWN").length;
+    renderHttpChart();
+    $("httpFields").innerHTML=$("httpFields").innerHTML.replace(/ · Processed.*$/,"")+` · Processed: ${hits} of ${rows.length-1} rows are 4xx/5xx`;
+    flow.http.gen=true;flow.http.copied=false;renderFlow();
+    $("httpFileStatus").textContent=`✔ Uploaded: ${file.name}  ·  ✔ Generated`;
+    $("httpMessage").textContent="✔ HTTP 4xx/5xx report generated.";
+  }catch(e){$("httpMessage").textContent="Error: "+e.message;}
 }
 
-/* Live-update the Status line when user edits the HTTP report status */
-$("httpReportStatus").addEventListener("input",function(){
- renderFlow();
- if(!reportData.http)return;
- const lines=reportData.http.text.split("\n");
- const i=lines.findIndex(line=>line.startsWith("Status:"));
- if(i>=0)lines[i]="Status: "+(this.value.trim()||"Normal");
- reportData.http.text=lines.join("\n");
- $("httpReportPreview").textContent=reportData.http.text;
-});
+$("httpReportStatus").addEventListener("input",()=>{renderFlow();refreshHttpText();});
 
-/* Copy the HTTP report text to clipboard */
 function copyHTTPReport(){
- if(!reportData.http){alert("Generate the HTTP report first.");return;}
- const text=reportData.http.text;
- if(navigator.clipboard && window.isSecureContext){
-  navigator.clipboard.writeText(text).then(()=>{ flow.http.copied=true;renderFlow(); $("httpMessage").textContent="✔ Copied: 4xx/5xx report copied to clipboard."; }).catch(()=>fallbackCopyHTTP(text));
- }else fallbackCopyHTTP(text);
+  if(!reportData.http){alert("Generate the HTTP report first.");return;}
+  const text=reportData.http.text;
+  if(navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.writeText(text).then(()=>{flow.http.copied=true;renderFlow();$("httpMessage").textContent="✔ Copied: 4xx/5xx report copied to clipboard.";}).catch(()=>fallbackCopyHTTP(text));
+  }else fallbackCopyHTTP(text);
 }
 function fallbackCopyHTTP(text){
- const area=document.createElement("textarea"); area.value=text; area.style.position="fixed"; area.style.opacity="0"; document.body.appendChild(area); area.select();
- try{const ok=document.execCommand("copy"); if(ok){flow.http.copied=true;renderFlow();} $("httpMessage").textContent=ok?"4xx/5xx report copied to clipboard.":"Copy failed. Please select and copy the report manually.";}catch(e){$("httpMessage").textContent="Copy failed. Please select and copy the report manually.";}
- area.remove();
+  const a=document.createElement("textarea");a.value=text;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();
+  try{const ok=document.execCommand("copy");if(ok){flow.http.copied=true;renderFlow();}$("httpMessage").textContent=ok?"4xx/5xx report copied to clipboard.":"Copy failed. Please select and copy the report manually.";}
+  catch(e){$("httpMessage").textContent="Copy failed. Please select and copy the report manually.";}
+  a.remove();
 }
-
-/* Download the HTTP report as a .txt file */
 function downloadHTTPReport(){
- if(!reportData.http){alert("Generate the HTTP report first.");return;}
- const blob=new Blob([reportData.http.text],{type:"text/plain;charset=utf-8"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;a.download="HTTP-4xx-5xx-Report.txt";a.click();
- URL.revokeObjectURL(url);
+  if(!reportData.http){alert("Generate the HTTP report first.");return;}
+  const url=URL.createObjectURL(new Blob([reportData.http.text],{type:"text/plain;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="HTTP-4xx-5xx-Report.txt";a.click();
+  URL.revokeObjectURL(url);
 }
-
 
 /* ============================================================
- * SECTION 10: NAVIGATION (sidebar + tabs + home dashboard)
+ * SECTION 6: NAVIGATION
  * ============================================================ */
-function setNavActive(view){
- document.querySelectorAll('.sidebar .nav').forEach(n=>n.classList.toggle('active',n.dataset.view===view));
-}
+function setNavActive(view){document.querySelectorAll('.sidebar .nav').forEach(n=>n.classList.toggle('active',n.dataset.view===view));}
 function showDashboard(){
- document.getElementById('homeDashboard').style.display='flex';
- document.getElementById('reportContent').style.display='none';
- document.querySelector('.tabs').style.display='none';
- document.querySelector('.topbar').style.display='none';
- setNavActive('dashboard');renderFlow();
+  $('homeDashboard').style.display='flex';
+  $('reportContent').style.display='none';
+  document.querySelector('.tabs').style.display='none';
+  document.querySelector('.topbar').style.display='none';
+  setNavActive('dashboard');renderFlow();
 }
-/* Switch between DLR and HTTP 4xx/5xx report tabs.
- * The reporter section stays visible in both tabs (used by both reports). */
 function switchReportTab(tab){
- document.getElementById('homeDashboard').style.display='none';
- document.getElementById('reportContent').style.display='block';
- document.querySelector('.tabs').style.display='flex';
- document.querySelector('.topbar').style.display='flex';
- const content=document.getElementById('reportContent');
- const http=document.getElementById('httpReportSection');
- [...content.children].forEach(el=>{
-   if(el===http) el.style.display=tab==='http'?'block':'none';
-   else if(el.id==='reporterSection') el.style.display='';
-   else el.style.display=tab==='http'?'none':'';
- });
- document.getElementById('tabHttp').classList.toggle('active',tab==='http');
- document.getElementById('tabDLR').classList.toggle('active',tab==='dlr');
- document.getElementById('pageTitle').innerHTML=tab==='http'?'HTTP <span style="color:#c49a00">4xx/5xx Report Generator</span>':'DLR <span style="color:#c49a00">Report Generator</span>';
- document.querySelector('.topbar strong').textContent=tab==='http'?'4xx/5xx Report':'DLR Report';
- setNavActive(tab);
+  $('homeDashboard').style.display='none';
+  $('reportContent').style.display='block';
+  document.querySelector('.tabs').style.display='flex';
+  document.querySelector('.topbar').style.display='flex';
+  const content=$('reportContent'),http=$('httpReportSection');
+  [...content.children].forEach(el=>{
+    if(el===http)el.style.display=tab==='http'?'block':'none';
+    else if(el.id==='reporterSection')el.style.display='';
+    else el.style.display=tab==='http'?'none':'';
+  });
+  $('tabHttp').classList.toggle('active',tab==='http');
+  $('tabDLR').classList.toggle('active',tab==='dlr');
+  $('pageTitle').innerHTML=tab==='http'?'HTTP <span style="color:#c49a00">4xx/5xx Report Generator</span>':'DLR <span style="color:#c49a00">Report Generator</span>';
+  document.querySelector('.topbar strong').textContent=tab==='http'?'4xx/5xx Report':'DLR Report';
+  setNavActive(tab);
 }
-
-/* ---- Home dashboard live clock ---- */
 function updateHomeClock(){
- const now=new Date(),opts={timeZone:'Asia/Dhaka'};
- const t12=new Intl.DateTimeFormat('en-US',{...opts,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(now);
- const t24=new Intl.DateTimeFormat('en-GB',{...opts,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
- const date=new Intl.DateTimeFormat('en-GB',{...opts,weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(now);
- document.getElementById('homeClock12').textContent=t12;
- document.getElementById('homeClock24').textContent=t24;
- document.getElementById('homeClockDate').textContent=date;
+  const now=new Date(),o={timeZone:'Asia/Dhaka'};
+  $('homeClock12').textContent=new Intl.DateTimeFormat('en-US',{...o,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(now);
+  $('homeClock24').textContent=new Intl.DateTimeFormat('en-GB',{...o,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+  $('homeClockDate').textContent=new Intl.DateTimeFormat('en-GB',{...o,weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(now);
 }
 updateHomeClock();setInterval(updateHomeClock,1000);
 
 /* ============================================================
- * SECTION 11: INITIALISE ON PAGE LOAD
+ * SECTION 7: INITIALISE
  * ============================================================ */
+loadHttpSettings();
+loadDlrSettings();
+resetHttpOutput();
 loadSettings();
 updateReportInformation();
 showDashboard();
+
+/* Remove any stray "<!DOCTYPE html>" text that might show on the page */
+(function(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),bad=[];
+  while(w.nextNode()){
+    const n=w.currentNode,p=n.parentNode.nodeName;
+    if(p!=="SCRIPT"&&p!=="STYLE"&&p!=="TEXTAREA"&&/doctype\s+html/i.test(n.nodeValue))bad.push(n);
+  }
+  bad.forEach(n=>n.remove());
+})();
 </script>
 </body>
 </html>
