@@ -246,29 +246,55 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
   .report,.report table{max-width:100%}
   .report{overflow-x:auto}
 }
-/* ===== SIDEBAR LOGO + CREDIT ===== */
-.sidebar .brand{border-left:0;padding:0 0 12px;margin:0 4px 16px;border-bottom:2px solid var(--primary);text-align:center}
-.brand-logo{display:block;width:100%;max-width:170px;height:auto;margin:0 auto}
-.brand-credit{margin-top:8px;font-size:10px;font-weight:normal;line-height:1.4;color:var(--muted)}
+/* ===== UNDER CONSTRUCTION / CONTACT ===== */
+.tabs{flex-wrap:wrap;row-gap:8px}
+.tabs span{cursor:pointer;white-space:nowrap}
+.uc-box{text-align:center;padding:50px 18px!important}
+.uc-box h2{margin:8px 0;font-size:24px;color:#15803d}
+.uc-icon{font-size:42px}
+.contact-body p{margin:8px 0;font-size:15px;overflow-wrap:anywhere}
+.contact-body a{color:#15803d;font-weight:bold}
+.side-brand{margin:0 4px 22px;padding-bottom:12px;border-bottom:2px solid #15803d;text-align:center}
+.side-brand img{width:100%;height:auto;display:block}
+.side-brand div{margin-top:8px;font-size:13px;font-weight:bold;color:#111}
+.home-dashboard{min-height:100vh;min-height:100dvh;padding-bottom:10px!important}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;width:100%;max-width:900px;margin-top:18px}
+.kpi{background:#fff;border:1px solid #d6d3c8;border-radius:9px;padding:10px 12px;text-align:left}
+.kpi small{display:block;font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.4px}
+.kpi b{display:block;font-size:22px;margin-top:4px;color:#111}
+.kpi.good b{color:#15803d}.kpi.bad b{color:#dc2626}
+.sect-title{width:100%;max-width:900px;margin:22px 0 8px;text-align:left;font-size:13px;font-weight:800;color:#111;border-left:4px solid #15803d;padding-left:8px}
+.livedot{color:#dc2626;font-size:10px;margin-left:8px;animation:livepulse 1.2s infinite}
+@keyframes livepulse{50%{opacity:.25}}
+.gdonuts{display:flex;gap:14px;justify-content:space-around;flex-wrap:wrap}
+.gdonut{text-align:center;font-size:11px;font-weight:bold}
+.act{font-size:11px;padding:4px 0;border-bottom:1px dashed #d6d3c8;display:flex;gap:8px}
+.act span{color:#15803d;font-weight:bold;white-space:nowrap}
+.win{font-size:11px;margin-bottom:6px}.win b{display:block;color:#111}
+.imgfb{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px}
+.imgfb>div{background:#fff;border:2px solid #15803d;border-radius:12px;padding:14px;max-width:min(96vw,900px);max-height:92vh;overflow:auto}
+.imgfb img{max-width:100%;display:block;border:1px solid #ccc;margin:10px 0}
+.home-footer{margin-top:auto;padding-top:24px;font-size:10px;color:#555;text-align:center}
+
+/* ---- bold menu, tabs, buttons, titles, labels ---- */
+.nav,.tabs span,.btn,button,.card-title,.page-title,.sect-title,.field label,.upload-box h3,.kpi,.kpi *,.stat-card small,.fname,.fnode,.fpill,.win b,.home-welcome,.brand,.clock-label,.small-note b,.file-status,th,label,select,.tabs .active{font-weight:700!important}
 </style>
 </head>
 <body>
 <div class="app">
 
 <aside class="sidebar">
-    <div class="brand">
-        <img class="brand-logo" data-logo alt="Infozillion Teletech BD logo">
-        <div class="brand-credit">© 2027 Ferdous Rahman, Senior Engineer, Service Assurance Department · Infozillion Teletech BD Ltd.</div>
-    </div>
+    <div class="side-brand"><img data-logo alt="Infozillion Teletech BD logo"></div>
     <div class="nav active" data-view="dashboard" onclick="showDashboard()">Dashboard</div>
-    <div class="nav" onclick="showDashboard()">Daily Shift Report</div>
-    <div class="nav" onclick="showDashboard()">9xxx Report</div>
-    <div class="nav" onclick="showDashboard()">1xxx Report</div>
+    <div class="nav" data-view="shift" onclick="showPage('shift')">Daily Shift Report</div>
+    <div class="nav" data-view="r9" onclick="showPage('r9')">9xxx Report</div>
+    <div class="nav" data-view="r1" onclick="showPage('r1')">1xxx Report</div>
     <div class="nav" data-view="http" onclick="switchReportTab('http')">4xx/5xx Report</div>
     <div class="nav" data-view="dlr" onclick="switchReportTab('dlr')">DLR Report</div>
-    <div class="nav" onclick="showDashboard()">Delay Report</div>
-    <div class="nav" onclick="showDashboard()">MNP Status Report</div>
-    <div class="nav" onclick="showDashboard()">Others</div>
+    <div class="nav" data-view="delay" onclick="showPage('delay')">Delay Report</div>
+    <div class="nav" data-view="mnp" onclick="showPage('mnp')">MNP Status Report</div>
+    <div class="nav" data-view="others" onclick="showPage('others')">FAQ</div>
+    <div class="nav" data-view="contact" onclick="showPage('contact')">Contact</div>
 </aside>
 
 <div class="main">
@@ -283,24 +309,106 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 </header>
 
 <div class="tabs">
-    <span>9xxx Report</span><span>1xxx Report</span>
+    <span data-tab="shift" onclick="showPage('shift')">Daily Shift Report</span><span data-tab="r9" onclick="showPage('r9')">9xxx Report</span><span data-tab="r1" onclick="showPage('r1')">1xxx Report</span>
     <span id="tabHttp" onclick="switchReportTab('http')">4xx/5xx Report</span><span id="tabDLR" class="active" onclick="switchReportTab('dlr')">DLR Report</span>
-    <span>Delay Report</span><span>Others</span>
+    <span data-tab="delay" onclick="showPage('delay')">Delay Report</span><span data-tab="mnp" onclick="showPage('mnp')">MNP Status Report</span><span data-tab="others" onclick="showPage('others')">FAQ</span><span data-tab="contact" onclick="showPage('contact')">Contact</span>
 </div>
 
 <section id="homeDashboard" class="home-dashboard">
   <div class="home-branding">
     <img class="home-logo" data-logo alt="Infozillion Teletech BD logo">
-    <h1>Infozillion Teletech BD Ltd.</h1>
     <div class="home-time"><span class="clock-label">BANGLADESH TIME · UTC+6</span><strong id="homeClock12">--:--:-- --</strong><span id="homeClock24">--:--:--</span><span id="homeClockDate"></span></div>
   </div>
-  <p class="home-welcome">Welcome to ITBL Report Regenerator</p>
-  <div class="flow-wrap home-flow" id="flowHome"></div>
+  <p class="home-welcome">Welcome to ITBL</p>
+  <div class="kpi-row" id="homeKpis"></div>
+  <div class="sect-title">Live Flow Statistics<span class="livedot">● LIVE</span></div>
+  <div class="flow-wrap home-flow" id="flowHome" style="margin-top:0"></div>
   <div class="home-graphs" id="homeGraphs"></div>
+  <footer class="home-footer">© 2027 Ferdous Rahman, Senior Engineer, Service Assurance Department · Infozillion Teletech BD Ltd.</footer>
 </section>
 
+<!-- DAILY SHIFT REPORT : future report generator tool goes inside this section -->
+<main class="content extra-page" id="page-shift" data-title="Daily Shift Report" style="display:none">
+  <h1 class="page-title">Daily Shift Report</h1>
+  <section class="card"><div class="card-body uc-box">
+    <div class="uc-icon">🚧</div><h2>Under Construction</h2>
+    <p>Daily Shift Report generator is coming soon.</p>
+  </div></section>
+</main>
+
+<!-- 9XXX REPORT : future report generator tool goes inside this section -->
+<main class="content extra-page" id="page-r9" data-title="9xxx Report" style="display:none">
+  <h1 class="page-title">9xxx Report</h1>
+  <section class="card"><div class="card-body uc-box">
+    <div class="uc-icon">🚧</div><h2>Under Construction</h2>
+    <p>9xxx Report generator is coming soon.</p>
+  </div></section>
+</main>
+
+<!-- 1XXX REPORT : future report generator tool goes inside this section -->
+<main class="content extra-page" id="page-r1" data-title="1xxx Report" style="display:none">
+  <h1 class="page-title">1xxx Report</h1>
+  <section class="card"><div class="card-body uc-box">
+    <div class="uc-icon">🚧</div><h2>Under Construction</h2>
+    <p>1xxx Report generator is coming soon.</p>
+  </div></section>
+</main>
+
+<!-- DELAY REPORT : future report generator tool goes inside this section -->
+<main class="content extra-page" id="page-delay" data-title="Delay Report" style="display:none">
+  <h1 class="page-title">Delay Report</h1>
+  <section class="card"><div class="card-body uc-box">
+    <div class="uc-icon">🚧</div><h2>Under Construction</h2>
+    <p>Delay Report generator is coming soon.</p>
+  </div></section>
+</main>
+
+<!-- MNP STATUS REPORT : future report generator tool goes inside this section -->
+<main class="content extra-page" id="page-mnp" data-title="MNP Status Report" style="display:none">
+  <h1 class="page-title">MNP Status Report</h1>
+  <section class="card"><div class="card-body uc-box">
+    <div class="uc-icon">🚧</div><h2>Under Construction</h2>
+    <p>MNP Status Report generator is coming soon.</p>
+  </div></section>
+</main>
+
+<!-- OTHERS : future report generator tool goes inside this section -->
+<main class="content extra-page" id="page-others" data-title="FAQ" style="display:none">
+  <h1 class="page-title">FAQ</h1>
+  <section class="card">
+    <div class="card-title"><span>Frequently Asked Questions</span>
+      <span id="faqBtns"><button class="btn small" id="faqOpenBtn" onclick="faqOpen()">Open FAQ (Password)</button></span></div>
+    <div class="card-body">
+      <div id="faqLocked" class="small-note">FAQ is locked. Click <b>Open FAQ (Password)</b> and enter the password.</div>
+      <div id="faqPanel" style="display:none">
+        <div class="actions" style="margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn small secondary" onclick="document.execCommand('bold')">B</button>
+          <button class="btn small secondary" onclick="document.execCommand('insertUnorderedList')">List</button>
+          <button class="btn small" onclick="faqDownloadWord()">Download Word File</button>
+          <button class="btn small secondary" onclick="faqLock()">Lock</button>
+          <span id="faqState" class="small-note" style="margin:0">Saved automatically</span>
+        </div>
+        <div id="faqEditor" contenteditable="true" style="min-height:320px;border:1px solid #bdb9aa;border-radius:8px;padding:14px;background:#fff;line-height:1.6;outline:none"></div>
+        <p class="small-note" style="margin-top:8px">Admin: type or edit here. Every change is saved automatically in this browser. Use <b>Download Word File</b> to get the FAQ as a Word document.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- CONTACT -->
+<main class="content extra-page" id="page-contact" data-title="Contact" style="display:none">
+  <h1 class="page-title">Contact</h1>
+  <section class="card">
+    <div class="card-title">Service Assurance Team, ITBL</div>
+    <div class="card-body contact-body">
+      <p><strong>Phone:</strong> <a href="tel:+8801303446670">01303446670</a></p>
+      <p><strong>Email:</strong> <a href="mailto:ferdous.frz.it@gmail.com">ferdous.frz.it@gmail.com</a></p>
+    </div>
+  </section>
+</main>
+
 <main class="content" id="reportContent" style="display:none">
-<h1 class="page-title" id="pageTitle">DLR <span style="color:#c49a00">Report Generator</span></h1>
+<h1 class="page-title" id="pageTitle" style="display:none"></h1>
 
 <!-- REPORTER NAMES -->
 <section class="card" id="reporterSection">
@@ -333,20 +441,20 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
     <div class="card-title">Upload DLR CSV Files</div>
     <div class="card-body upload-grid">
         <div class="upload-box">
-            <h3>📁 DLR MNO</h3>
+            <h3>DLR MNO</h3>
             <p class="small-note">Upload MNO CSV file</p>
             <input type="file" id="mnoFile" accept=".csv">
             <div class="file-status" id="mnoFileStatus">No file selected</div>
         </div>
         <div class="upload-box">
-            <h3>📁 DLR IPTSP</h3>
+            <h3>DLR IPTSP</h3>
             <p class="small-note">Upload IPTSP CSV file</p>
             <input type="file" id="iptspFile" accept=".csv">
             <div class="file-status" id="iptspFileStatus">No file selected</div>
         </div>
     </div>
     <div class="card-body" style="padding-top:0">
-        <div class="actions" style="margin:0 0 10px"><button class="btn small secondary" id="dlrAdvBtn" onclick="toggleDlrAdv()">⚙ View Settings (Report Type / CSV Columns / Mapping)</button></div>
+        <div class="actions" style="margin:0 0 10px"><button class="btn small secondary" id="dlrAdvBtn" onclick="toggleDlrAdv()">View Settings (Report Type / CSV Columns / Mapping)</button></div>
         <div id="dlrAdvanced" style="display:none">
             <div class="field" style="max-width:420px;margin-bottom:14px">
                 <label for="dlrDetailMode">Report Type (optional)</label>
@@ -387,10 +495,12 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
         <div class="actions">
             <button class="btn secondary" onclick="downloadCSV('mno')">MNO Summary CSV</button>
             <button class="btn secondary" id="copyBtn-mno" onclick="copyImage('mno')">Copy MNO Image</button>
+            <button class="btn secondary" onclick="copyDlrText('mno')">Copy MNO Text</button>
         </div>
         <div class="actions">
             <button class="btn secondary" onclick="downloadCSV('iptsp')">IPTSP Summary CSV</button>
             <button class="btn secondary" id="copyBtn-iptsp" onclick="copyImage('iptsp')">Copy IPTSP Image</button>
+            <button class="btn secondary" onclick="copyDlrText('iptsp')">Copy IPTSP Text</button>
         </div>
         <p class="small-note" id="workingFiles" style="margin:14px 0 0">Working files: none uploaded yet.</p>
         <p id="message" class="status-message">Upload a CSV file to generate a report.</p>
@@ -403,7 +513,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
  <div class="card-body">
   <p class="small-note">Upload the HTTP 4xx/5xx CSV. Start/end time are read from the time column. Settings below are saved automatically.</p>
 
-  <div class="actions" style="margin:0 0 10px"><button class="btn small secondary" id="httpAdvBtn" onclick="toggleHttpAdv()">⚙ View Settings (Report Type / CSV Columns / Mapping)</button></div>
+  <div class="actions" style="margin:0 0 10px"><button class="btn small secondary" id="httpAdvBtn" onclick="toggleHttpAdv()">View Settings (Report Type / CSV Columns / Mapping)</button></div>
   <div id="httpAdvanced" style="display:none">
   <!-- FIELD 1: Report type -->
   <div class="field" style="max-width:420px;margin-bottom:14px">
@@ -445,7 +555,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 
   </div>
 
-  <div class="upload-box"><h3>📁 HTTP 4xx / 5xx CSV</h3><input type="file" id="httpFile" accept=".csv"><div class="file-status" id="httpFileStatus">No file selected</div><div class="small-note" id="httpFields" style="margin-top:6px"></div></div>
+  <div class="upload-box"><h3>HTTP 4xx / 5xx CSV</h3><input type="file" id="httpFile" accept=".csv"><div class="file-status" id="httpFileStatus">No file selected</div><div class="small-note" id="httpFields" style="margin-top:6px"></div></div>
   <label for="httpReportStatus"><strong>Report Status</strong> (default: Normal; editable):</label><input id="httpReportStatus" type="text" value="Normal" placeholder="Normal" style="max-width:420px;margin:8px 0 14px;width:100%;padding:10px;border:1px solid #ccd5e4;border-radius:7px;display:block">
   <div class="actions"><button class="btn" onclick="generateHTTPReport()">Generate 4xx/5xx Report</button></div>
   <p id="httpMessage" class="status-message">Upload the CSV and click Generate.</p>
@@ -536,7 +646,7 @@ function askSettingsPassword(onOk){
   const ov=document.createElement("div");ov.id="pwOverlay";
   ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center";
   ov.innerHTML='<div style="background:#fff;border:2px solid #15803d;border-radius:12px;padding:20px 22px;width:min(92vw,340px);box-shadow:0 8px 30px rgba(0,0,0,.3)">'
-   +'<div style="font-weight:bold;font-size:15px;margin-bottom:10px">🔒 Settings Locked</div>'
+   +'<div style="font-weight:bold;font-size:15px;margin-bottom:10px">Settings Locked</div>'
    +'<input id="pwInput" type="password" autocomplete="off" placeholder="Enter password" style="width:100%;padding:9px;border:1px solid #bdb9aa;border-radius:7px;font-size:14px">'
    +'<div id="pwErr" style="color:#dc2626;font-size:12px;margin-top:6px;min-height:16px"></div>'
    +'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn small secondary" id="pwCancel">Cancel</button><button class="btn small" id="pwOk">Unlock</button></div></div>';
@@ -550,6 +660,41 @@ function askSettingsPassword(onOk){
   document.getElementById("pwOk").onclick=submit;
   document.getElementById("pwCancel").onclick=close;
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")submit();if(e.key==="Escape")close();});
+}
+
+
+/* ============================================================
+ * FAQ (Others page) - password protected, auto-saved, Word export
+ * ============================================================ */
+const FAQ_KEY="itbl_faq_html";
+const FAQ_DEFAULT="<h3>Frequently Asked Questions</h3><p><b>Q1. How do I generate a DLR report?</b><br>Upload the CSV, click Generate, then use Copy Image or Copy Text.</p><p><b>Q2. Image copied but not pasting?</b><br>Click Copy Image again, then press Ctrl+V in WhatsApp / Teams / Word.</p>";
+let faqTimer=null;
+function faqOpen(){
+  askSettingsPassword(()=>{
+    const ed=document.getElementById("faqEditor");
+    ed.innerHTML=lsGet(FAQ_KEY)||FAQ_DEFAULT;
+    document.getElementById("faqPanel").style.display="block";
+    document.getElementById("faqLocked").style.display="none";
+    document.getElementById("faqOpenBtn").style.display="none";
+    ed.oninput=()=>{
+      document.getElementById("faqState").textContent="Saving ...";
+      clearTimeout(faqTimer);
+      faqTimer=setTimeout(()=>{lsSet(FAQ_KEY,ed.innerHTML);document.getElementById("faqState").textContent="Saved automatically";},500);
+    };
+  });
+}
+function faqLock(){
+  const ed=document.getElementById("faqEditor");lsSet(FAQ_KEY,ed.innerHTML);
+  document.getElementById("faqPanel").style.display="none";
+  document.getElementById("faqLocked").style.display="block";
+  document.getElementById("faqOpenBtn").style.display="";
+}
+function faqDownloadWord(){
+  const html=document.getElementById("faqEditor").innerHTML;
+  const doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>ITBL FAQ</title></head><body style="font-family:Times New Roman;font-size:12pt">'+html+'</body></html>';
+  const blob=new Blob(["\ufeff",doc],{type:"application/msword"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ITBL-FAQ.doc";
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 }
 
 /* ============================================================
@@ -602,6 +747,22 @@ const OPERATOR_ALIASES={
 const $=id=>document.getElementById(id);
 const reportData={mno:null,iptsp:null,http:null};
 const flow={mno:{up:false,gen:false,copied:false,name:""},iptsp:{up:false,gen:false,copied:false,name:""},http:{up:false,gen:false,copied:false,name:""}};
+const activity=[];
+function logActivity(t){
+    const ts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
+    activity.unshift({ts,t});if(activity.length>8)activity.pop();
+    if(typeof renderGraphs==="function")renderGraphs();
+}
+/* Copy text: modern API first, then textarea+execCommand (works where the Clipboard API is blocked) */
+function copyTextSmart(text){
+    return new Promise(resolve=>{
+        const fb=()=>{const a=document.createElement("textarea");a.value=text;a.style.cssText="position:fixed;left:0;top:0;opacity:0";document.body.appendChild(a);a.focus();a.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}a.remove();resolve(ok);};
+        try{
+            if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext)navigator.clipboard.writeText(text).then(()=>resolve(true)).catch(fb);
+            else fb();
+        }catch(e){fb();}
+    });
+}
 
 /* safe localStorage */
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -617,16 +778,16 @@ document.querySelectorAll("img[data-logo]").forEach(i=>{if(LOGO_SRC)i.src=LOGO_S
 function setFileStatus(type){
     const f=flow[type],el=$(type+"FileStatus");
     el.classList.toggle("ok",f.up);
-    el.innerHTML=f.up?"✔ Uploaded: "+escapeHTML(f.name)+(f.gen?" &nbsp;·&nbsp; ✔ Generated":""):"No file selected";
+    el.innerHTML=f.up?"Uploaded: "+escapeHTML(f.name)+(f.gen?" &nbsp;·&nbsp; Generated":""):"No file selected";
 }
 function setCopyBtn(type){
     const b=$("copyBtn-"+type);if(!b)return;
     b.classList.toggle("done",flow[type].copied);
-    b.textContent=flow[type].copied?"✔ Copied":"Copy "+type.toUpperCase()+" Image";
+    b.textContent=flow[type].copied?"Copied":"Copy "+type.toUpperCase()+" Image";
 }
 function flowRow(key,label){
     const f=flow[key],d=reportData[key],st=getStatus(key),col=statusColor(st);
-    const node=(t,on)=>`<span class="fnode ${on?"on":""}">${on?"✔":"○"} ${t}</span>`;
+    const node=(t,on)=>`<span class="fnode ${on?"on":""}">${t}</span>`;
     const chip=(l,v,c)=>`<span class="fchip ${c||""}"><small>${l}</small><b>${v}</b></span>`;
     let chips="";
     if(key==="http"){
@@ -646,13 +807,40 @@ function stack(a,b,ca,cb,la,lb){
     const t=a+b;if(!t)return '<div class="gempty">No data yet</div>';
     return `<div class="gs"><div style="width:${a/t*100}%;background:${ca}"></div><div style="width:${b/t*100}%;background:${cb}"></div></div><div class="gleg"><span style="color:${ca}">■ ${la} ${a.toLocaleString()} (${(a/t*100).toFixed(1)}%)</span><span style="color:${cb}">■ ${lb} ${b.toLocaleString()} (${(b/t*100).toFixed(1)}%)</span></div>`;
 }
+function donut(pct,color,label,sub){
+    const r=34,c=2*Math.PI*r,off=c*(1-Math.max(0,Math.min(100,pct))/100);
+    return `<div class="gdonut"><svg viewBox="0 0 90 90" width="92" height="92"><circle cx="45" cy="45" r="${r}" fill="none" stroke="#e7e5dc" stroke-width="10"/><circle cx="45" cy="45" r="${r}" fill="none" stroke="${color}" stroke-width="10" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 45 45)"/><text x="45" y="50" text-anchor="middle" font-size="15" font-weight="700" fill="#111">${label}</text></svg><div>${sub}</div></div>`;
+}
+function renderKpis(){
+    const el=$("homeKpis");if(!el)return;
+    const k=(l,v,c)=>`<div class="kpi ${c||""}"><small>${l}</small><b>${v}</b></div>`;
+    const keys=["mno","iptsp","http"];
+    const gen=keys.filter(x=>flow[x].gen).length,cop=keys.filter(x=>flow[x].copied).length;
+    const dl=["mno","iptsp"].map(x=>reportData[x]).filter(Boolean);
+    const tot=dl.reduce((a,d)=>a+d.total,0),suc=dl.reduce((a,d)=>a+d.success,0);
+    const rate=tot?suc/tot*100:null;
+    const h=reportData.http;
+    el.innerHTML=k("Reports Generated",gen+" / 3",gen===3?"good":"")+k("Reports Copied",cop+" / 3",cop===3?"good":"")
+      +k("DLR Records",tot.toLocaleString())
+      +k("DLR Success Rate",rate===null?"—":rate.toFixed(1)+"%",rate===null?"":rate>=95?"good":"bad")
+      +k("4xx/5xx Hits",h&&h.hits!==undefined?h.hits.toLocaleString():"—",h&&h.hits?"bad":"")
+      +k("Operators Affected",h&&h.opHits?Object.keys(h.opHits).filter(o=>o!=="UNKNOWN").length:"—");
+}
 function renderGraphs(){
+    renderKpis();
     const g=$("homeGraphs");if(!g)return;
     const card=(t,body)=>`<div class="gcard"><h4>${t}</h4>${body}</div>`;
     const dl=k=>{const d=reportData[k];return d?stack(d.success,d.errors,"#16834a","#d04444","Success","Error"):stack(0,0);};
     const top=k=>{const d=reportData[k];return d?hbars(d.counts.filter(c=>c.code!=="1000").sort((a,b)=>b.count-a.count).slice(0,5).map(c=>({l:c.code+" "+c.description,v:c.count})),"#d04444"):hbars([]);};
     const h=reportData.http,ok=h&&h.counts;
-    g.innerHTML=card("DLR MNO — Success vs Error",dl("mno"))+card("DLR IPTSP — Success vs Error",dl("iptsp"))
+    const dRate=k=>{const d=reportData[k];if(!d||!d.total)return donut(0,"#9ca3af","—",k.toUpperCase());const r=d.success/d.total*100;return donut(r,r>=95?"#16834a":r>=80?"#c58a00":"#d04444",r.toFixed(1)+"%",k.toUpperCase()+" success");};
+    const httpDonut=ok&&h.hits?donut(h.t5/h.hits*100,"#d04444",(h.t5/h.hits*100).toFixed(0)+"%","5xx share"):donut(0,"#9ca3af","—","5xx share");
+    const wins=["mno","iptsp","http"].map(k=>{const d=reportData[k];return d&&d.start?`<div class="win"><b>${k==="http"?"4xx/5xx":"DLR "+k.toUpperCase()}</b>${escapeHTML(formatTimestampNoMs(d.start))} → ${escapeHTML(formatTimestampNoMs(d.end))}</div>`:"";}).join("")||'<div class="gempty">No report yet</div>';
+    const acts=activity.length?activity.map(a=>`<div class="act"><span>${a.ts}</span>${escapeHTML(a.t)}</div>`).join(""):'<div class="gempty">No activity yet</div>';
+    g.innerHTML=card("DLR Success Rate",`<div class="gdonuts">${dRate("mno")}${dRate("iptsp")}${httpDonut}</div>`)
+      +card("Monitoring Windows",wins)
+      +card("Live Activity (BD time)",acts)
+      +card("DLR MNO — Success vs Error",dl("mno"))+card("DLR IPTSP — Success vs Error",dl("iptsp"))
       +card("MNO — Top Error Codes",top("mno"))+card("IPTSP — Top Error Codes",top("iptsp"))
       +card("4xx vs 5xx",ok?stack(h.t4,h.t5,"#16a34a","#d04444","4xx","5xx"):stack(0,0))
       +card("4xx/5xx by Status Code",ok?hbars(Object.entries(h.counts).sort((a,b)=>b[1]-a[1]).map(([c,n])=>({l:c+" "+getHttpDesc(c,""),v:n,c:c[0]==="5"?"#d04444":"#16a34a"})),"#16a34a"):hbars([]))
@@ -660,10 +848,10 @@ function renderGraphs(){
 }
 function renderFlow(){
     const hb=$("copyHttpBtn");
-    if(hb){hb.classList.toggle("done",flow.http.copied);hb.textContent=flow.http.copied?"✔ Copied":"Copy Report";}
+    if(hb){hb.classList.toggle("done",flow.http.copied);hb.textContent=flow.http.copied?"Copied":"Copy Report";}
     const wf=$("workingFiles");
     if(wf){
-        const parts=["mno","iptsp"].filter(t=>flow[t].up).map(t=>{const f=flow[t];return t.toUpperCase()+": "+f.name+(f.gen?" ✔ "+(f.records||0).toLocaleString()+" records processed":" (ready to generate)");});
+        const parts=["mno","iptsp"].filter(t=>flow[t].up).map(t=>{const f=flow[t];return t.toUpperCase()+": "+f.name+(f.gen?" - "+(f.records||0).toLocaleString()+" records processed":" (ready to generate)");});
         wf.textContent=parts.length?"Working files — "+parts.join("  |  "):"Working files: none uploaded yet.";
     }
     if($("flowDlr"))$("flowDlr").innerHTML=flowRow("mno","DLR MNO")+flowRow("iptsp","DLR IPTSP");
@@ -787,6 +975,7 @@ function parseTimestamp(value){
     const p=new Date(value);
     return isNaN(p.getTime())?null:p;
 }
+function formatTimestampNoMs(d){return formatTimestamp(d).replace(/\.\d{3}$/,"");}
 function formatTimestamp(d){
     const p=(n,l=2)=>String(n).padStart(l,"0");
     return `${d.toLocaleString("en-US",{month:"short"})} ${p(d.getDate())}, ${d.getFullYear()} @ ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(),3)}`;
@@ -807,8 +996,8 @@ function dlrCols(k){
   return v.length?v:DLR_DEFAULT_COLS[k].split(",").map(x=>x.trim().toLowerCase());
 }
 function toggleDlrAdv(){const d=$("dlrAdvanced"),show=d.style.display==="none";
-  if(show){askSettingsPassword(()=>{d.style.display="block";$("dlrAdvBtn").textContent="✖ Hide Settings";});return;}
-  d.style.display="none";$("dlrAdvBtn").textContent="⚙ View Settings (Report Type / CSV Columns / Mapping)";}
+  if(show){askSettingsPassword(()=>{d.style.display="block";$("dlrAdvBtn").textContent="Hide Settings";});return;}
+  d.style.display="none";$("dlrAdvBtn").textContent="View Settings (Report Type / CSV Columns / Mapping)";}
 function applyDlrView(){
   const without=$("dlrDetailMode").value==="without";
   ["mnoReport","iptspReport"].forEach(id=>{const r=$(id);if(r)r.classList.toggle("no-desc",without);});
@@ -833,7 +1022,7 @@ function loadDlrSettings(){
 function copyDlrMappingCode(){
   const m=dlrTextToMapping($("dlrMapping").value);
   const code="const DLR_ERROR_DESCRIPTIONS={\n"+Object.entries(m).map(([k,v])=>JSON.stringify(k)+":"+JSON.stringify(v)).join(",\n")+"\n};";
-  const done=()=>{$("message").textContent="✔ Mapping code copied. Admin: paste it over DLR_ERROR_DESCRIPTIONS in the GitHub file.";};
+  const done=()=>{$("message").textContent="Mapping code copied. Admin: paste it over DLR_ERROR_DESCRIPTIONS in the GitHub file.";};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(done).catch(()=>window.prompt("Copy this code:",code));
   else window.prompt("Copy this code:",code);
 }
@@ -872,19 +1061,21 @@ function analyzeCSV(text){
         Object.assign(flow[type],{up:!!f,gen:false,copied:false,name:f?f.name:""});
         reportData[type]=null;
         setFileStatus(type);setCopyBtn(type);renderFlow();
+        if(f)logActivity(type.toUpperCase()+" CSV uploaded: "+f.name);
     });
 });
 async function generateReport(type){
     const fi=$(type+"File");
     try{
         if(!fi.files.length)throw new Error("Please select the "+type.toUpperCase()+" CSV file first.");
-        $("message").textContent="⏳ Processing "+fi.files[0].name+" ...";
+        $("message").textContent="Processing "+fi.files[0].name+" ...";
         const result=analyzeCSV(await fi.files[0].text());
         reportData[type]=result;
         renderReport(type,result);
         Object.assign(flow[type],{gen:true,records:result.total,copied:false});
         setFileStatus(type);setCopyBtn(type);renderFlow();
-        $("message").textContent="✔ "+type.toUpperCase()+" report generated successfully.";
+        $("message").textContent=""+type.toUpperCase()+" report generated successfully.";
+        logActivity(type.toUpperCase()+" report generated ("+result.total.toLocaleString()+" records)");
     }catch(error){$("message").textContent="Error: "+error.message;}
 }
 function renderReport(type,data){
@@ -1016,9 +1207,10 @@ function canvasToBlob(canvas){
 async function legacyCopyImage(canvas){
   const img=new Image();img.src=canvas.toDataURL("image/png");
   try{await img.decode();}catch(e){}
+  const w=canvas.width/2,h=canvas.height/2;
+  img.width=w;img.height=h;img.style.cssText="display:block;width:"+w+"px;height:"+h+"px;max-width:none";
   const box=document.createElement("div");box.contentEditable="true";
-  box.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0.01;z-index:-1;background:#fff;user-select:text;-webkit-user-select:text";
-  img.style.cssText="max-width:none;width:"+(canvas.width/2)+"px;height:"+(canvas.height/2)+"px";
+  box.style.cssText="position:fixed;left:0;top:0;width:"+w+"px;height:"+h+"px;opacity:0;pointer-events:none;z-index:-1;background:#fff;user-select:text;-webkit-user-select:text";
   box.appendChild(img);document.body.appendChild(box);
   box.focus();
   const range=document.createRange();range.selectNode(img);
@@ -1026,36 +1218,94 @@ async function legacyCopyImage(canvas){
   let ok=false;try{ok=document.execCommand("copy");}catch(e){}
   sel.removeAllRanges();box.remove();return ok;
 }
+function buildDlrText(type){
+    const d=reportData[type];if(!d)return "";
+    const noDesc=$(type+"Report").classList.contains("no-desc");
+    const sorted=[...d.counts].sort((a,b)=>a.code==="1000"?-1:b.code==="1000"?1:a.code.localeCompare(b.code,undefined,{numeric:true}));
+    const rows=sorted.map(i=>[i.code,i.description,i.count.toLocaleString(),(d.total?(i.count/d.total*100).toFixed(2):"0.00")+"%"]);
+    const head=["Code","Description","Count","Percent"];
+    const keep=[0,1,2,3].filter(i=>!(noDesc&&i===1));
+    const all=[head,...rows].map(r=>keep.map(i=>r[i]));
+    const w=keep.map((_,c)=>Math.max(...all.map(r=>String(r[c]).length)));
+    const fmt=r=>r.map((v,c)=>{const right=c>=r.length-2;return right?String(v).padStart(w[c]):String(v).padEnd(w[c]);}).join(" | ");
+    const sep=w.map(x=>"-".repeat(x)).join("-+-");
+    return ["DLR Report - "+type.toUpperCase(),
+        formatTimestamp(d.start)+" - "+formatTimestamp(d.end),"",
+        "Total: "+d.total.toLocaleString()+"   Success: "+d.success.toLocaleString()+"   Error: "+d.errors.toLocaleString(),"",
+        fmt(all[0]),sep,...all.slice(1).map(fmt),"",
+        "Reporter: "+getSelectedReporter(),"Status  : "+getStatus(type)].join("\n");
+}
+async function copyDlrText(type){
+    const msg=$("message");
+    if(!reportData[type]){msg.textContent="Error: Please generate the "+type.toUpperCase()+" report first.";return;}
+    updateReportInformation();
+    const ok=await copyTextSmart(whatsappText(buildDlrText(type)));
+    if(ok){
+        flow[type].copied=true;setCopyBtn(type);renderFlow();
+        msg.textContent=""+type.toUpperCase()+" report text copied. Paste anywhere (Ctrl+V).";
+        logActivity(type.toUpperCase()+" report text copied");
+    }else msg.textContent="Copy blocked by the browser. Use Download CSV or the image preview instead.";
+}
+function showImageFallback(canvas,type,why){
+    const old=document.getElementById("imgFallback");if(old)old.remove();
+    const ov=document.createElement("div");ov.id="imgFallback";ov.className="imgfb";
+    const url=canvas.toDataURL("image/png");
+    ov.innerHTML='<div><b>'+type.toUpperCase()+' report image</b><div style="font-size:12px;color:#b91c1c;margin-top:4px">'+(why||"")+'</div><div style="font-size:12px;color:#555;margin-top:4px">Click <b>Copy Image</b> below. If it is still blocked, <b>right-click (or long-press) the image and choose Copy image</b>.</div><img src="'+url+'" alt="report"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="imgFbCopy">Copy Image</button><a class="btn small secondary" style="text-decoration:none" download="'+type.toUpperCase()+'-DLR-Report.png" href="'+url+'">Download PNG</a><button class="btn small secondary" id="imgFbHtml">Copy for Word / Email</button><button class="btn small secondary" id="imgFbText">Copy Text instead</button><button class="btn small secondary" id="imgFbClose">Close</button></div><div id="imgFbMsg" style="font-size:12px;margin-top:6px;min-height:16px"></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById("imgFbClose").onclick=()=>ov.remove();
+    document.getElementById("imgFbText").onclick=async()=>{await copyDlrText(type);ov.remove();};
+    document.getElementById("imgFbHtml").onclick=async()=>{
+        const m=document.getElementById("imgFbMsg");let ok=false;
+        try{ok=await legacyCopyImage(canvas);}catch(e){}
+        m.style.color=ok?"#15803d":"#dc2626";
+        m.textContent=ok?"Copied. Paste into Word, Outlook, Teams or Gmail. (WhatsApp will not accept this - use right-click Copy image or Download PNG.)":"Blocked. Use right-click on the image, then Copy image.";
+    };
+    document.getElementById("imgFbCopy").onclick=async()=>{
+        const m=document.getElementById("imgFbMsg");
+        try{
+            const blob=await canvasToBlob(canvas);
+            await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+            flow[type].copied=true;setCopyBtn(type);renderFlow();
+            $("message").textContent=type.toUpperCase()+" report image copied. Now paste (Ctrl+V).";
+            logActivity(type.toUpperCase()+" report image copied");
+            ov.remove();
+        }catch(e){m.style.color="#dc2626";m.textContent="Browser still blocks it. Please right-click the image and choose Copy image.";}
+    };
+}
 async function copyImage(type){
     const msg=$("message");
     try{
         if(!reportData[type])throw new Error("Please generate the "+type.toUpperCase()+" report first.");
         updateReportInformation();
-        msg.textContent="⏳ Copying "+type.toUpperCase()+" image ...";
-        /* Render FIRST and check the picture is real (not empty), then write it to the clipboard. */
-        const canvas=await createReportCanvas(type);
-        const blob=await canvasToBlob(canvas);
-        if(!blob||blob.size<3000)throw new Error("Image was created empty. Please click Generate again, then Copy.");
+        msg.textContent="Copying "+type.toUpperCase()+" image ...";
+        let canvas=null;
+        const blobPromise=createReportCanvas(type).then(c=>{canvas=c;return canvasToBlob(c);}).then(bl=>{
+            if(!bl||bl.size<3000)throw new Error("Image was created empty. Please click Generate again, then Copy.");
+            return bl;
+        });
         let done=false,why="";
-        /* 1) modern Clipboard API: the only method that WhatsApp / Teams / Word reliably accept as a picture */
-        if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write){
-            why="this browser/page has no image-clipboard support (open the page in Chrome/Edge via https or localhost)";
-        }else if(!window.isSecureContext){
-            why="page is not secure (open via https or localhost, not plain http)";
+        /* Real image copy = Clipboard API only. (The old execCommand trick copies HTML, not an image, so paste showed nothing - removed.) */
+        if(!window.isSecureContext){
+            why="This page is opened over plain http. Browsers block image copy on http; open it with https:// (e.g. GitHub Pages) or localhost.";
+        }else if(!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)){
+            why="This browser does not support image copy. Please update Chrome/Edge.";
         }else{
-            try{
-                await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
-                done=true;
-            }catch(e){why=(e&&e.name?e.name+": ":"")+(e&&e.message?e.message:"blocked");}
+            try{await navigator.clipboard.write([new ClipboardItem({"image/png":blobPromise})]);done=true;}
+            catch(e){
+                if(e&&/empty/i.test(e.message||""))throw e;
+                try{const bl=await blobPromise;await navigator.clipboard.write([new ClipboardItem({"image/png":bl})]);done=true;}
+                catch(e2){why="Browser refused clipboard access ("+((e2&&e2.name)||"error")+"). If this page is inside another page (iframe/embed), open it directly in its own tab.";}
+            }
         }
-        /* 2) not confirmed -> do NOT claim success. Try legacy copy, but always show the image so it can be copied by hand. */
+        await blobPromise;
         if(!done){
-            try{await legacyCopyImage(canvas);}catch(e){}
-            msg.textContent="⚠ Direct image copy was blocked by the browser ("+why+"). Please click Copy again, or open the page in Chrome/Edge via https or localhost.";
+            showImageFallback(canvas,type,why);
+            msg.textContent="Image NOT copied. "+why;
             return;
         }
         flow[type].copied=true;setCopyBtn(type);renderFlow();
-        msg.textContent="✔ "+type.toUpperCase()+" report image copied. Now paste (Ctrl+V).";
+        msg.textContent=type.toUpperCase()+" report image copied. Now paste (Ctrl+V).";
+        logActivity(type.toUpperCase()+" report image copied");
     }catch(error){msg.textContent="Error: "+error.message;}
 }
 
@@ -1085,8 +1335,8 @@ function httpCols(k){
   return v.length?v:HTTP_DEFAULT_COLS[k].split(",").map(x=>x.trim().toLowerCase());
 }
 function toggleHttpAdv(){const d=$("httpAdvanced"),show=d.style.display==="none";
-  if(show){askSettingsPassword(()=>{d.style.display="block";$("httpAdvBtn").textContent="✖ Hide Settings";});return;}
-  d.style.display="none";$("httpAdvBtn").textContent="⚙ View Settings (Report Type / CSV Columns / Mapping)";}
+  if(show){askSettingsPassword(()=>{d.style.display="block";$("httpAdvBtn").textContent="Hide Settings";});return;}
+  d.style.display="none";$("httpAdvBtn").textContent="View Settings (Report Type / CSV Columns / Mapping)";}
 function hits0(c){return Object.keys(c).length;}
 function saveHttpSettings(){
   httpMap=textToMapping($("httpMapping").value);
@@ -1149,7 +1399,7 @@ function buildHttpText(){
     return `${op.padEnd(w)} : ${n} hits${n&&withDetail?` (${d})`:""}`;
   };
   const sOv=parseTimestamp($("httpStartOv").value),eOv=parseTimestamp($("httpEndOv").value);
-  return [`${formatTimestamp(sOv||floorMin(h.start))} - ${formatTimestamp(eOv||floorMin(h.end))}`,"",...names.map(line),"",`Reporter: ${getSelectedReporter()}`,`Status  : ${getStatus("http")}`].join("\n");
+  return [`${formatTimestampNoMs(sOv||floorMin(h.start))} - ${formatTimestampNoMs(eOv||floorMin(h.end))}`,"",...names.map(line),"",`Reporter: ${getSelectedReporter()}`,`Status  : ${getStatus("http")}`].join("\n");
 }
 function refreshHttpText(){
   if(!reportData.http||!reportData.http.ops)return;
@@ -1189,16 +1439,17 @@ async function describeHttpFields(f){
     const h=rows[0].map(x=>x.trim().toLowerCase());
     const pick=n=>{const i=findColumn(h,n);return i>=0?rows[0][i].trim():null;};
     const t=pick(httpCols("time")),st=pick(httpCols("status")),op=pick(httpCols("op")),ms=pick(httpCols("msg"));
-    const f2=v=>v?`<b>${escapeHTML(v)}</b>`:'<b style="color:#d04444">✖ not found</b>';
+    const f2=v=>v?`<b>${escapeHTML(v)}</b>`:'<b style="color:#d04444">not found</b>';
     el.innerHTML=`Fields used → time: ${f2(t)} · status: ${st?f2(st):(ms?`<b>from log line (${escapeHTML(ms)})</b>`:f2(null))} · operator: ${f2(op)} · ${rows.length-1} rows`;
   }catch(e){el.textContent="Could not read file fields.";}
 }
 $("httpFile").addEventListener("change",function(){
   const f=this.files[0];
   Object.assign(flow.http,{up:!!f,gen:false,copied:false,name:f?f.name:""});
-  $("httpFileStatus").textContent=f?`✔ Uploaded: ${f.name}`:"No file selected";
+  $("httpFileStatus").textContent=f?`Uploaded: ${f.name}`:"No file selected";
   resetHttpOutput(f?"File selected. Click Generate.":"Upload the CSV and click Generate.");
   describeHttpFields(f);
+  if(f)logActivity("4xx/5xx CSV uploaded: "+f.name);
 });
 
 async function generateHTTPReport(){
@@ -1213,7 +1464,7 @@ async function generateHTTPReport(){
       $("httpTotal").textContent="0";$("http4xx").textContent="0";$("http5xx").textContent="0";$("httpOperatorsCount").textContent="0";
       renderHttpChart();
       flow.http.gen=true;flow.http.copied=false;renderFlow();
-      $("httpMessage").textContent="✔ Blank 4xx/5xx report generated (no CSV uploaded).";
+      $("httpMessage").textContent="Blank 4xx/5xx report generated (no CSV uploaded).";
       return;
     }
     const rows=parseCSV(await file.text());
@@ -1249,25 +1500,21 @@ async function generateHTTPReport(){
     renderHttpChart();
     $("httpFields").innerHTML=$("httpFields").innerHTML.replace(/ · Processed.*$/,"")+` · Processed: ${hits} of ${rows.length-1} rows are 4xx/5xx`;
     flow.http.gen=true;flow.http.copied=false;renderFlow();
-    $("httpFileStatus").textContent=`✔ Uploaded: ${file.name}  ·  ✔ Generated`;
-    $("httpMessage").textContent="✔ HTTP 4xx/5xx report generated.";
+    $("httpFileStatus").textContent=`Uploaded: ${file.name}  ·  Generated`;
+    $("httpMessage").textContent="HTTP 4xx/5xx report generated.";
+    logActivity("4xx/5xx report generated ("+hits.toLocaleString()+" hits)");
   }catch(e){$("httpMessage").textContent="Error: "+e.message;}
 }
 
 $("httpReportStatus").addEventListener("input",()=>{renderFlow();refreshHttpText();});
 
-function copyHTTPReport(){
+/* WhatsApp uses a proportional font; ``` shows the text in monospace so ":" stays aligned */
+function whatsappText(t){return "```"+t+"```";}
+async function copyHTTPReport(){
   if(!reportData.http){alert("Generate the HTTP report first.");return;}
-  const text=reportData.http.text;
-  if(navigator.clipboard&&window.isSecureContext){
-    navigator.clipboard.writeText(text).then(()=>{flow.http.copied=true;renderFlow();$("httpMessage").textContent="✔ Copied: 4xx/5xx report copied to clipboard.";}).catch(()=>fallbackCopyHTTP(text));
-  }else fallbackCopyHTTP(text);
-}
-function fallbackCopyHTTP(text){
-  const a=document.createElement("textarea");a.value=text;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();
-  try{const ok=document.execCommand("copy");if(ok){flow.http.copied=true;renderFlow();}$("httpMessage").textContent=ok?"4xx/5xx report copied to clipboard.":"Copy failed. Please select and copy the report manually.";}
-  catch(e){$("httpMessage").textContent="Copy failed. Please select and copy the report manually.";}
-  a.remove();
+  const ok=await copyTextSmart(whatsappText(reportData.http.text));
+  if(ok){flow.http.copied=true;renderFlow();$("httpMessage").textContent="Copied: 4xx/5xx report copied to clipboard.";logActivity("4xx/5xx report copied");}
+  else $("httpMessage").textContent="Copy failed. Please select and copy the report manually.";
 }
 function downloadHTTPReport(){
   if(!reportData.http){alert("Generate the HTTP report first.");return;}
@@ -1280,7 +1527,26 @@ function downloadHTTPReport(){
  * SECTION 6: NAVIGATION
  * ============================================================ */
 function setNavActive(view){document.querySelectorAll('.sidebar .nav').forEach(n=>n.classList.toggle('active',n.dataset.view===view));}
+function hideExtraPages(){
+  document.querySelectorAll('.extra-page').forEach(p=>p.style.display='none');
+  document.querySelectorAll('.tabs span').forEach(t=>t.classList.remove('active'));
+}
+function showPage(key){
+  const page=$('page-'+key);
+  if(!page)return;
+  hideExtraPages();
+  $('homeDashboard').style.display='none';
+  $('reportContent').style.display='none';
+  page.style.display='block';
+  document.querySelector('.tabs').style.display='flex';
+  document.querySelector('.topbar').style.display='flex';
+  document.querySelector('.topbar strong').textContent=page.dataset.title;
+  const t=document.querySelector('.tabs [data-tab="'+key+'"]');
+  if(t)t.classList.add('active');
+  setNavActive(key);
+}
 function showDashboard(){
+  hideExtraPages();
   $('homeDashboard').style.display='flex';
   $('reportContent').style.display='none';
   document.querySelector('.tabs').style.display='none';
@@ -1288,6 +1554,7 @@ function showDashboard(){
   setNavActive('dashboard');renderFlow();
 }
 function switchReportTab(tab){
+  hideExtraPages();
   $('homeDashboard').style.display='none';
   $('reportContent').style.display='block';
   document.querySelector('.tabs').style.display='flex';
@@ -1300,7 +1567,8 @@ function switchReportTab(tab){
   });
   $('tabHttp').classList.toggle('active',tab==='http');
   $('tabDLR').classList.toggle('active',tab==='dlr');
-  $('pageTitle').innerHTML=tab==='http'?'HTTP <span style="color:#c49a00">4xx/5xx Report Generator</span>':'DLR <span style="color:#c49a00">Report Generator</span>';
+  $('pageTitle').innerHTML='';
+  $('pageTitle').style.display='none';
   document.querySelector('.topbar strong').textContent=tab==='http'?'4xx/5xx Report':'DLR Report';
   setNavActive(tab);
 }
