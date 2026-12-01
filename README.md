@@ -225,6 +225,27 @@ input::placeholder,textarea::placeholder{color:#888}
 .report td:nth-child(2),.report th:nth-child(2){white-space:nowrap}
 .report.no-desc th:nth-child(2),.report.no-desc td:nth-child(2){display:none}
 @media(max-width:850px){.report{width:100%;min-width:0}.report table{width:100%}.report td:nth-child(2),.report th:nth-child(2){white-space:normal}}
+
+/* ===== FULL-PAGE FIX: page always fills the whole screen (no side gaps, even inside a GitHub Pages theme) ===== */
+html,body{width:100%;max-width:none!important;margin:0!important;padding:0!important;background:#f5f3ec!important;overflow:hidden}
+.app{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;max-width:none;margin:0;z-index:9000;background:#f5f3ec;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.sidebar{position:sticky;top:0;align-self:flex-start;height:100vh;height:100dvh;overflow-y:auto}
+.main{width:100%;min-width:0}
+.content{max-width:none!important;width:100%;margin:0!important}
+/* ===== MOBILE ===== */
+@media(max-width:850px){
+  .app{display:block}
+  .sidebar{display:none}
+  .main{width:100%}
+  .content{padding:12px!important}
+  .topbar{padding:8px 12px!important}
+  .tabs{padding:9px 12px!important;gap:16px!important}
+  .clock-wrap{min-width:0!important;width:100%}
+  .card-title{padding:9px 12px}
+  .card-body{padding:10px 12px}
+  .report,.report table{max-width:100%}
+  .report{overflow-x:auto}
+}
 </style>
 </head>
 <body>
