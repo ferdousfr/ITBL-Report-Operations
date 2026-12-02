@@ -74,6 +74,15 @@ button,input,select,textarea{font:inherit}
 .report td:nth-child(4){color:#927000;font-weight:bold}
 .report-meta{margin-top:28px;padding-top:15px;border-top:2px solid #e7c54e;font-family:monospace;font-weight:bold;line-height:2;overflow-wrap:anywhere}
 .report-status{color:var(--success)}
+/* 1xxx report cards: remove yellow report canvas and use a clean white/blue table theme */
+#r1MnoPreview,#r1IptspPreview{background:#fff!important;color:#1c2433;width:100%;min-width:0;box-sizing:border-box}
+#r1MnoPreview .r1-report,#r1IptspPreview .r1-report{background:#fff!important;color:#1c2433!important;width:100%;max-width:100%;box-sizing:border-box}
+#r1MnoPreview .r1-report th,#r1IptspPreview .r1-report th{background:#edf3fa!important;color:#1c2433!important}
+#r1MnoPreview .r1-report .report-meta,#r1IptspPreview .r1-report .report-meta{border-top-color:#cbd5e1!important}
+#r1MnoPreview .r1-report td:nth-child(4),#r1IptspPreview .r1-report td:nth-child(4){color:inherit}
+
+.high-count-note{display:inline-block;margin-top:6px;color:#9a3412;font-weight:700;line-height:1.6}
+
 /* 4xx/5xx report text: monospace + white-space:pre keeps ":" aligned, format never breaks */
 .http-report-text{font-family:'Courier New',Consolas,monospace!important;font-size:14px;line-height:1.7;white-space:pre;overflow-x:auto;background:#fffdf4;color:#1c2433;padding:28px;border:1px solid #e0e5ed;border-radius:8px;margin:0}
 .empty-row{text-align:center!important;color:#8993a5}
@@ -345,6 +354,15 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 .faq-empty{display:none;padding:16px;text-align:center;color:#666;border:1px dashed #c9c6ba;border-radius:8px}
 @media(max-width:600px){.faq-intro{padding:13px}.faq-answer{padding-left:16px}.faq-item summary{padding:11px}}
 
+/* Compact Drive Backup: one narrow vertical row per file, minimal spacing */
+.drive-backup-list{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;max-width:390px}
+.drive-backup-item{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:7px;width:100%;box-sizing:border-box;padding:5px 7px!important;min-height:0;border-radius:6px;background:#fff;margin:0!important}
+.drive-backup-item .drive-backup-info{min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.2;font-size:11px}
+.drive-backup-item .drive-backup-info small{font-size:9px;color:#687386}
+.drive-backup-item .btn{flex:0 0 auto;padding:4px 7px;min-height:24px;font-size:10px;white-space:nowrap}
+.drive-upload-state{display:inline-block;margin-left:5px;font-size:10px;font-weight:800;white-space:nowrap}
+.drive-upload-pending{color:#a16207}.drive-upload-success{color:#16834a}.drive-upload-failed{color:#b42318}
+@media(max-width:520px){.drive-backup-list{max-width:100%}.drive-backup-item{gap:5px;padding:5px 6px!important}}
 /* Compact page reset controls */
 .page-reset-toolbar{display:flex;justify-content:flex-end;align-items:center;margin:0 0 10px;padding:6px 9px;border:1px solid #e1e5eb;border-radius:9px;background:#f8fafc}
 .page-reset-toolbar .btn{font-size:11px;padding:5px 10px;min-height:28px}
@@ -358,7 +376,30 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 #page-r9{display:block;width:100%!important;max-width:none!important;min-width:0!important;}
 #page-r9 > .card{display:block;width:100%!important;max-width:none!important;min-width:0!important;}
 #page-r9 > section.card:has(#r9MnoPreview),
-#page-r9 > section.card:has(#r9IptspPreview){width:100%!important;max-width:none!important;min-width:0!important;}
+#page-r9 > section.card:has(#r9IptspPreview){
+  width: min(92%, 1080px)!important;
+  max-width:1080px!important;
+  min-width:0!important;
+  margin:14px auto 20px!important;
+  background:#ffffff!important;
+  border:1px solid #cfe3ff!important;
+  border-radius:14px!important;
+  box-shadow:0 5px 18px rgba(37,99,235,.12)!important;
+}
+#page-r9 > section.card:has(#r9MnoPreview) .card-title,
+#page-r9 > section.card:has(#r9IptspPreview) .card-title{
+  background:linear-gradient(90deg,#eaf4ff 0%,#f4faff 55%,#ffffff 100%)!important;
+  color:#123b70!important;
+  border-bottom:1px solid #d6e8ff!important;
+  border-left-color:#2684ff!important;
+  padding:10px 16px!important;
+  font-size:13px!important;
+}
+#page-r9 > section.card:has(#r9MnoPreview) .card-body,
+#page-r9 > section.card:has(#r9IptspPreview) .card-body{
+  background:#ffffff!important;
+  padding:14px 16px!important;
+}
 #page-r9 #r9MnoPreview,
 #page-r9 #r9IptspPreview{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;padding:12px!important;}
 #page-r9 #r9MnoPreview > .report,
@@ -368,11 +409,33 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 #page-r9 #r9MnoPreview > .report .report-meta,
 #page-r9 #r9IptspPreview > .report .report-meta{display:block!important;width:100%!important;box-sizing:border-box!important;}
 @media(max-width:850px){
+ #page-r9 > section.card:has(#r9MnoPreview),
+ #page-r9 > section.card:has(#r9IptspPreview){width:100%!important;max-width:100%!important;margin:10px 0 16px!important;}
  #page-r9 #r9MnoPreview,#page-r9 #r9IptspPreview{overflow-x:auto!important;}
  #page-r9 #r9MnoPreview > .report,#page-r9 #r9IptspPreview > .report{width:100%!important;min-width:100%!important;}
  #page-r9 #r9MnoPreview > .report table,#page-r9 #r9IptspPreview > .report table{min-width:100%!important;}
 }
 
+
+/* ===== 1xxx REPORT CARD: match the clean 9xxx preview card ===== */
+#page-r1{display:block;width:100%!important;max-width:none!important;min-width:0!important;}
+#page-r1 > section.card:has(#r1MnoPreview),
+#page-r1 > section.card:has(#r1IptspPreview){
+  display:block;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;
+  margin:14px 0 20px!important;background:#fff!important;border:1px solid #cfe3ff!important;
+  border-radius:14px!important;box-shadow:0 5px 18px rgba(37,99,235,.12)!important;overflow:visible!important;
+}
+#page-r1 > section.card:has(#r1MnoPreview) .card-title,
+#page-r1 > section.card:has(#r1IptspPreview) .card-title{
+  background:linear-gradient(90deg,#eaf4ff 0%,#f4faff 55%,#fff 100%)!important;color:#123b70!important;
+  border-bottom:1px solid #d6e8ff!important;border-left-color:#2684ff!important;padding:10px 16px!important;font-size:13px!important;
+}
+#page-r1 > section.card:has(#r1MnoPreview) .card-body,
+#page-r1 > section.card:has(#r1IptspPreview) .card-body{background:#fff!important;padding:14px 16px!important;}
+#page-r1 #r1MnoPreview,#page-r1 #r1IptspPreview{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;padding:12px!important;background:#fff!important;overflow:visible!important;}
+#page-r1 #r1MnoPreview > .report,#page-r1 #r1IptspPreview > .report{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;margin:0!important;background:#fff!important;overflow:visible!important;}
+#page-r1 #r1MnoPreview > .report table,#page-r1 #r1IptspPreview > .report table{display:table!important;width:100%!important;min-width:100%!important;max-width:none!important;table-layout:auto!important;border-collapse:collapse!important;}
+@media(max-width:850px){#page-r1 > section.card:has(#r1MnoPreview),#page-r1 > section.card:has(#r1IptspPreview){width:100%!important;max-width:100%!important;margin:10px 0 16px!important;}#page-r1 #r1MnoPreview,#page-r1 #r1IptspPreview{overflow-x:auto!important;}#page-r1 #r1MnoPreview > .report,#page-r1 #r1IptspPreview > .report{width:100%!important;min-width:100%!important;}}
 </style>
 </head>
 <body>
@@ -384,9 +447,9 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
     <div class="nav" data-view="summary" onclick="showPage('summary')">📊 Daily Operational Summary</div>
     <details class="nav-dropdown" open><summary>🧰 Report Tools</summary>
       <div class="nav subnav" data-view="r9" onclick="showPage('r9')">🚨 9xxx Report</div>
-      <div class="nav subnav" data-view="r1" onclick="showPage('r1')">🚨 1xxx Report</div>
-      <div class="nav subnav" data-view="http" onclick="switchReportTab('http')">🚨 4xx/5xx Report</div>
-      <div class="nav subnav" data-view="dlr" onclick="switchReportTab('dlr')">🚨 DLR Report</div>
+      <div class="nav subnav" data-view="r1" onclick="showPage('r1')">🔢 1xxx Report</div>
+      <div class="nav subnav" data-view="http" onclick="switchReportTab('http')">🌐 4xx/5xx Report</div>
+      <div class="nav subnav" data-view="dlr" onclick="switchReportTab('dlr')">📨 DLR Report</div>
       <div class="nav subnav" data-view="delay" onclick="showPage('delay')">⏱️ Delay Report</div>
     </details>
     <div class="nav" data-view="mnp" onclick="showPage('mnp')">🔄 MNP Status Report</div>
@@ -408,9 +471,9 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 </header>
 
 <div class="tabs">
-    <span data-tab="summary" onclick="showPage('summary')">Daily Operational Summary</span><span data-tab="r9" onclick="showPage('r9')">9xxx Report</span><span data-tab="r1" onclick="showPage('r1')">1xxx Report</span>
-    <span id="tabHttp" onclick="switchReportTab('http')">4xx/5xx Report</span><span id="tabDLR" class="active" onclick="switchReportTab('dlr')">DLR Report</span>
-    <span data-tab="delay" onclick="showPage('delay')">Delay Report</span><span data-tab="mnp" onclick="showPage('mnp')">MNP Status Report</span><span data-tab="drive" onclick="showPage('drive')">☁️ Drive Tool</span><span data-tab="security" onclick="showPage('security')">🔐 Security Settings</span><span data-tab="others" onclick="showPage('others')">❓ FAQ</span><span data-tab="contact" onclick="showPage('contact')">Contact</span>
+    <span data-tab="summary" onclick="showPage('summary')">📊 Daily Operational Summary</span><span data-tab="r9" onclick="showPage('r9')">🚨 9xxx Report</span><span data-tab="r1" onclick="showPage('r1')">🔢 1xxx Report</span>
+    <span id="tabHttp" onclick="switchReportTab('http')">🌐 4xx/5xx Report</span><span id="tabDLR" class="active" onclick="switchReportTab('dlr')">📨 DLR Report</span>
+    <span data-tab="delay" onclick="showPage('delay')">⏱️ Delay Report</span><span data-tab="mnp" onclick="showPage('mnp')">🔄 MNP Status Report</span><span data-tab="drive" onclick="showPage('drive')">☁️ Drive Tool</span><span data-tab="security" onclick="showPage('security')">🔐 Security Settings</span><span data-tab="others" onclick="showPage('others')">❓ FAQ</span><span data-tab="contact" onclick="showPage('contact')">Contact</span>
 </div>
 
 <section id="homeDashboard" class="home-dashboard">
@@ -446,7 +509,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 
 <main class="content extra-page" id="page-r9" data-title="9xxx Report" style="display:none">
 <div class="page-reset-toolbar"><button class="btn small secondary" type="button" onclick="resetCurrentPage()">🔄 Reset Page</button></div>
-<section class="card"><div class="card-title"><span>Report Prepared By – 11 Persons</span><button class="btn small" onclick="saveSettings()">Save Names</button></div><div class="card-body"><div class="reporter-grid" id="r9ReporterGrid"></div><p class="small-note">Select only the person who prepared the report. Names are saved automatically.</p><div id="r9ReporterDisplay">Reporter: Not selected</div></div></section><section class="card"><div class="card-title"><span>Report Status</span><button class="btn small" onclick="r9SaveStatuses()">Save</button></div><div class="card-body grid"><div class="field"><label>9xx MNO Report Status (editable, default: Normal)</label><input id="r9MnoReportStatus" value="Normal" placeholder="Normal / Resolved / Monitoring" onchange="r9SaveStatuses()"></div><div class="field"><label>9xx IPTSP Report Status (editable, default: Normal)</label><input id="r9IptspReportStatus" value="Normal" placeholder="Normal / Resolved / Monitoring" onchange="r9SaveStatuses()"></div></div></section>
+<section class="card"><div class="card-title"><span>Report Prepared By</span><button class="btn small" onclick="saveSettings()">Save Names</button></div><div class="card-body"><div class="reporter-grid" id="r9ReporterGrid"></div><p class="small-note">Select the person who prepared the report. Names are saved automatically.</p><div id="r9ReporterDisplay">Report Prepared By: Not selected</div></div></section><section class="card"><div class="card-title"><span>Report Status</span><button class="btn small" onclick="r9SaveStatuses()">Save</button></div><div class="card-body grid"><div class="field"><label>9xx MNO Report Status (editable, default: Normal)</label><input id="r9MnoReportStatus" value="Normal" placeholder="Normal / Resolved / Monitoring" onchange="r9SaveStatuses()"></div><div class="field"><label>9xx IPTSP Report Status (editable, default: Normal)</label><input id="r9IptspReportStatus" value="Normal" placeholder="Normal / Resolved / Monitoring" onchange="r9SaveStatuses()"></div></div></section>
 <section class="card"><div class="card-title" style="justify-content:flex-start"><button class="btn small secondary" onclick="r9ToggleSettings()">View Settings (Report Type / CSV Columns / Mapping) 🔒</button><span>Upload 9xxx CSV Files</span></div>
 <div id="r9Settings" style="display:none;padding:14px;border-bottom:1px solid #ddd">
 <h3 style="margin:0 0 10px">View Settings (Report Type / CSV Columns / Mapping)</h3>
@@ -467,8 +530,8 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 <div id="r9CfgStatus" class="small-note"></div>
 </div>
 <div class="card-body upload-grid">
-<div class="upload-box"><h3>9xxx MNO</h3><input type="file" id="r9MnoFile" accept=".csv" onchange="r9Load('mno')"><div class="file-status" id="r9MnoStatus">No file selected</div><div class="flow-wrap r9-upload-flow" id="r9MnoLiveFlow"></div><div class="actions"><button class="btn" onclick="r9Generate('mno')">Generate MNO</button><button class="btn secondary" onclick="r9CopyImage('mno')">Copy MNO Image</button><button class="btn secondary" id="r9MnoDownloadGeneratedBtn" onclick="r9DownloadGeneratedCSV('mno')" disabled>↓ Download Generated CSV</button></div><div id="r9MnoUploadStatus" class="small-note"></div></div>
-<div class="upload-box"><h3>9xxx IPTSP</h3><input type="file" id="r9IptspFile" accept=".csv" onchange="r9Load('iptsp')"><div class="file-status" id="r9IptspStatus">No file selected</div><div class="flow-wrap r9-upload-flow" id="r9IptspLiveFlow"></div><div class="actions"><button class="btn" onclick="r9Generate('iptsp')">Generate IPTSP</button><button class="btn secondary" onclick="r9CopyImage('iptsp')">Copy IPTSP Image</button><button class="btn secondary" id="r9IptspDownloadGeneratedBtn" onclick="r9DownloadGeneratedCSV('iptsp')" disabled>↓ Download Generated CSV</button></div><div id="r9IptspUploadStatus" class="small-note"></div></div></div>
+<div class="upload-box"><h3>9xxx MNO</h3><input type="file" id="r9MnoFile" accept=".csv" onchange="r9Load('mno')"><div class="file-status" id="r9MnoStatus">No file selected</div><div class="flow-wrap r9-upload-flow" id="r9MnoLiveFlow"></div><div class="actions"><button class="btn" onclick="r9Generate('mno')">Generate MNO</button><button class="btn secondary" onclick="r9CopyImage('mno')">Copy MNO Image</button><button class="btn secondary" id="r9MnoDownloadGeneratedBtn" onclick="r9DownloadGeneratedCSV('mno')">↓ Download Original CSV</button><button class="btn secondary" onclick="r9CopyText('mno')">📋 Copy Text</button></div><div id="r9MnoUploadStatus" class="small-note"></div></div>
+<div class="upload-box"><h3>9xxx IPTSP</h3><input type="file" id="r9IptspFile" accept=".csv" onchange="r9Load('iptsp')"><div class="file-status" id="r9IptspStatus">No file selected</div><div class="flow-wrap r9-upload-flow" id="r9IptspLiveFlow"></div><div class="actions"><button class="btn" onclick="r9Generate('iptsp')">Generate IPTSP</button><button class="btn secondary" onclick="r9CopyImage('iptsp')">Copy IPTSP Image</button><button class="btn secondary" id="r9IptspDownloadGeneratedBtn" onclick="r9DownloadGeneratedCSV('iptsp')">↓ Download Original CSV</button><button class="btn secondary" onclick="r9CopyText('iptsp')">📋 Copy Text</button></div><div id="r9IptspUploadStatus" class="small-note"></div></div></div>
 <div class="card-body" style="border-top:1px solid #e2dfd3"><div class="grid">
 <div class="field" style="grid-column:1/-1"><label>Auto-Renamed CSV File Names (Based on CSV Timestamp)</label><textarea id="r9AutoNames" rows="2" readonly placeholder="Upload MNO and/or IPTSP CSV — filenames use the earliest CSV timestamp (Bangladesh time); current time is used if no timestamp is readable"></textarea><p class="small-note">Naming format: X9_M_YYYYMMDD_HH.csv (MNO) · X9_I_YYYYMMDD_HH.csv (IPTSP)</p></div></div>
 <div class="actions"><button class="btn" id="r9BothUpload" onclick="r9UploadBoth()">Download Both CSVs</button></div>
@@ -477,13 +540,28 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 <section class="card"><div class="card-title">9xxx MNO Report Preview</div><div class="card-body" id="r9MnoPreview">Upload MNO CSV to preview.</div></section>
 <section class="card"><div class="card-title">9xxx IPTSP Report Preview</div><div class="card-body" id="r9IptspPreview">Upload IPTSP CSV to preview.</div></section>
 </main>
-<!-- 1XXX REPORT : future report generator tool goes inside this section -->
+<!-- 1XXX REPORT -->
 <main class="content extra-page" id="page-r1" data-title="1xxx Report" style="display:none">
-  <h1 class="page-title">1xxx Report</h1>
-  <section class="card"><div class="card-body uc-box">
-    <div class="uc-icon">🚧</div><h2>Under Construction</h2>
-    <p>1xxx Report generator is coming soon.</p>
-  </div></section>
+ <div class="page-reset-toolbar"><button class="btn small secondary" type="button" onclick="resetCurrentPage()">🔄 Reset Page</button></div>
+ <section class="card"><div class="card-title"><span>Report Prepared By</span><button class="btn small" onclick="r1SaveReporter()">Save Names</button></div><div class="card-body"><div class="reporter-grid" id="r1ReporterGrid"></div><p class="small-note">Select the person who prepared the report. Names are saved automatically.</p><div id="r1ReporterDisplay">Report Prepared By: Not selected</div></div></section>
+ <section class="card"><div class="card-title"><span>Report Status</span><button class="btn small" onclick="r1SaveStatuses()">Save</button></div><div class="card-body grid"><div class="field"><label>1xx MNO Report Status (editable, default: Normal)</label><input id="r1MnoReportStatus" value="Normal" placeholder="Normal / Resolved / Monitoring" onchange="r1SaveStatuses()"></div><div class="field"><label>1xx IPTSP Report Status (editable, default: Normal)</label><input id="r1IptspReportStatus" value="Normal" placeholder="Normal / Resolved / Monitoring" onchange="r1SaveStatuses()"></div></div></section>
+ <section class="card"><div class="card-title" style="justify-content:flex-start"><button class="btn small secondary" onclick="r1ToggleSettings()">View Settings (Report Type / CSV Columns / Mapping) 🔒</button><span>Upload 1xxx CSV Files</span></div>
+  <div id="r1Settings" style="display:none;padding:14px;border-bottom:1px solid #ddd">
+   <h3 style="margin:0 0 10px">1xxx Settings — MNO &amp; IPTSP</h3>
+   <div class="grid"><div class="field"><label>Report Type</label><select id="r1ReportType" style="width:100%;padding:9px"><option value="matrix">Client × Response Code (pivot table)</option><option value="summary">Response Code Summary (code, message, count)</option></select></div><div class="field"><label>Show mapping message under code headers</label><select id="r1ShowDesc" style="width:100%;padding:9px"><option value="yes">Yes</option><option value="no">No</option></select></div></div>
+   <h4 style="margin:14px 0 8px">CSV Columns (header names in your CSV)</h4><div class="grid"><div class="field"><label>Client column</label><input id="r1ColClient" value="clientId"></div><div class="field"><label>Response code column</label><input id="r1ColCode" value="ansResponseCode"></div><div class="field"><label>Timestamp column</label><input id="r1ColTime" value="@timestamp"></div><div class="field"><label>Gateway column (optional)</label><input id="r1ColGateway" value="applicableSmsGateway"></div><div class="field"><label>🔥 High count threshold</label><input id="r1HighLimit" type="number" min="1" value="1000" placeholder="1000"></div></div>
+   <h4 style="margin:14px 0 8px">1xxx Error Mapping (copied from DLR Report)</h4><p class="small-note">Format: <b>code=description</b> (one per line). This mapping is copied from DLR Report. You can edit it separately here.</p><textarea id="r1Mapping" rows="10" style="width:100%;font-family:monospace;font-size:12px;padding:8px;box-sizing:border-box"></textarea>
+   <div class="actions" style="margin-top:10px"><button class="btn" onclick="r1SaveCfg()">Save Settings</button><button class="btn secondary" onclick="r1ResetMap()">Reset Mapping from DLR</button></div><div id="r1CfgStatus" class="small-note"></div>
+  </div>
+  <div class="card-body upload-grid">
+   <div class="upload-box"><h3>📄 1xxx MNO</h3><input type="file" id="r1MnoFile" accept=".csv,text/csv" onchange="r1Load('mno')"><div class="file-status" id="r1MnoStatus">No file selected</div><div class="actions"><button class="btn" id="r1MnoGenerateBtn" onclick="r1Generate('mno')">Generate MNO</button><button class="btn secondary" id="r1MnoCopyImageBtn" onclick="r1CopyImage('mno')">🖼️ Copy MNO Image</button><button class="btn secondary" id="r1MnoDownloadBtn" onclick="r1DownloadCSV('mno')" disabled>↓ Download Original CSV</button><button class="btn secondary" id="r1MnoCopyTextBtn" onclick="r1CopyText('mno')">📋 Copy Text</button></div><div id="r1MnoUploadStatus" class="small-note"></div></div>
+   <div class="upload-box"><h3>📄 1xxx IPTSP</h3><input type="file" id="r1IptspFile" accept=".csv,text/csv" onchange="r1Load('iptsp')"><div class="file-status" id="r1IptspStatus">No file selected</div><div class="actions"><button class="btn" id="r1IptspGenerateBtn" onclick="r1Generate('iptsp')">Generate IPTSP</button><button class="btn secondary" id="r1IptspCopyImageBtn" onclick="r1CopyImage('iptsp')">🖼️ Copy IPTSP Image</button><button class="btn secondary" id="r1IptspDownloadBtn" onclick="r1DownloadCSV('iptsp')" disabled>↓ Download Original CSV</button><button class="btn secondary" id="r1IptspCopyTextBtn" onclick="r1CopyText('iptsp')">📋 Copy Text</button></div><div id="r1IptspUploadStatus" class="small-note"></div></div>
+  </div>
+  <div class="card-body" style="border-top:1px solid #e2dfd3"><div class="field"><label>Auto-Renamed CSV File Names (Based on CSV Timestamp)</label><textarea id="r1AutoNames" rows="2" readonly placeholder="Upload MNO and/or IPTSP CSV — filenames use the earliest CSV timestamp (Bangladesh time)"></textarea><p class="small-note">Naming format: X1_M_YYYYMMDD_HH.csv (MNO) · X1_I_YYYYMMDD_HH.csv (IPTSP)</p></div><div class="actions"><button class="btn" id="r1BothUpload" onclick="r1UploadBoth()">Upload Both</button></div><div id="r1BothStatus" class="small-note"></div></div>
+  <div class="field" style="margin:14px"><label>Google Drive Folder Link</label><input id="r1DriveFolderLink" type="url" readonly placeholder="Set link from Drive Tool"><p class="small-note">Upload Both opens this folder and downloads the CSV files so you can drop them in. To change the link, use the <b>Drive</b> tool in the sidebar (password required).</p><div class="actions"><button class="btn small" onclick="r1OpenFolder()">Open Folder</button></div></div>
+ </section>
+ <section class="card"><div class="card-title">1xxx MNO Report Preview</div><div class="card-body" id="r1MnoPreview">Upload MNO CSV to preview.</div></section>
+ <section class="card"><div class="card-title">1xxx IPTSP Report Preview</div><div class="card-body" id="r1IptspPreview">Upload IPTSP CSV to preview.</div></section>
 </main>
 
 <!-- DELAY REPORT : future report generator tool goes inside this section -->
@@ -513,10 +591,16 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
         <label>Google Drive Folder Link</label>
         <input id="driveToolLink" type="url" placeholder="Paste Google Drive folder link here">
       </div>
-      <p class="small-note">Paste the shared destination folder link, then click Confirm. The same saved link will be used in the 9xxx report tool.</p>
+      <div class="field" style="margin-top:12px">
+        <label>ITBL Auto-Upload Web App URL (Google Apps Script)</label>
+        <input id="driveWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+        <p class="small-note">Save your deployed Google Apps Script Web App URL here. Use Test Web App to check that the endpoint opens. Automatic upload will work after a compatible Apps Script deployment is connected.</p>
+      </div>
+      <p class="small-note">Drive Tool can be opened without a password. A settings password is required only when saving changes to the Google Drive Folder Link or Web App URL, followed by a second confirmation before saving. The folder link is shared by the 9xxx and 1xxx report tools.</p>
       <div class="actions">
-        <button class="btn" onclick="confirmDriveToolLink()">Confirm 🔒</button>
+        <button class="btn" onclick="confirmDriveToolLink()">Change / Confirm Links 🔒</button>
         <button class="btn secondary" onclick="openDrive()">Open Drive Folder</button>
+        <button class="btn secondary" onclick="testDriveWebApp()">Test Web App</button>
       </div>
       <div id="driveToolStatus" class="small-note" style="margin-top:10px"></div>
     </div>
@@ -525,12 +609,13 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
     <div class="card-title">Drive Backup</div>
     <div class="card-body">
       <div class="card-title" style="margin:0 0 12px;padding:0;border:0">Auto-Renamed CSV Files</div>
-      <p class="small-note">Only reports generated after clicking Generate will appear here. Each CSV is renamed using the monitoring window start time.</p>
-      <div id="driveBackupList" class="grid" style="gap:6px">
+      <p class="small-note">Original uploaded CSV files are stored byte-for-byte and only their filenames are changed. Use Upload All to Google Drive to send these exact original files to your saved Drive folder. Set both the Google Drive Folder Link and Apps Script Web App URL above first.</p>
+      <div id="driveBackupList" class="drive-backup-list">
         <div class="file-status">No report CSV files saved yet.</div>
       </div>
       <div class="actions" style="margin-top:14px">
         <button class="btn" id="driveBackupDownloadAll" onclick="downloadAllDriveBackup()" disabled>↓ Download All (0 files)</button>
+        <button class="btn" id="driveBackupDownloadUpload" onclick="uploadAllDriveBackupToGoogleDrive()" disabled>☁ Upload All to Google Drive</button>
         <button class="btn secondary" id="driveBackupReset" onclick="resetDriveBackup()">🧹 Reset Backup</button>
       </div>
       <div id="driveBackupStatus" class="small-note" style="margin-top:8px"></div>
@@ -559,6 +644,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
         <div id="faqEditor" contenteditable="true" style="min-height:320px;border:1px solid #d6d3c8;border-radius:10px;padding:16px;background:#fff;line-height:1.6;outline:none"></div>
         <div id="faqNoResults" class="faq-empty">No matching help topics. Try another keyword.</div>
         <p class="small-note" style="margin-top:9px">FAQ content is editable. Enter the settings password when you click <b>Save &amp; Confirm</b>. Unsaved edits remain temporary until confirmed. Use <b>Download Word</b> to export a separate copy.</p>
+        <details class="faq-item"><summary>How can I tell whether a Drive upload succeeded?</summary><div class="faq-answer"><p>Each backup file shows <b>⏳ Pending</b> while its upload is being processed, <b>✓ Uploaded</b> only after the Apps Script Web App returns a readable success confirmation, or <b>✕ Failed</b> if the request or confirmation fails. The Web App should return JSON such as <code>{"success":true}</code>. A browser CORS/network error can prevent confirmation even if the server received the request; in that case check the Google Drive folder and Apps Script execution log.</p></div></details>
       </div>
     </div>
   </section>
@@ -570,7 +656,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
   <section class="card">
     <div class="card-title">Change Settings Password</div>
     <div class="card-body">
-      <p style="margin:0 0 12px;color:#555">Changing the password here will update it across DLR, 4xx/5xx, 9xxx, and Drive password-protected settings in this browser.</p>
+      <p style="margin:0 0 12px;color:#555">Changing the password here will update it across DLR, 4xx/5xx, 9xxx, 1xxx, and Drive password-protected settings in this browser.</p>
       <div class="field"><label for="secCurrentPassword">Current Password</label><div class="password-input-wrap"><input id="secCurrentPassword" type="password" autocomplete="current-password" placeholder="Enter current password"><button class="password-toggle" type="button" onclick="togglePasswordVisibility('secCurrentPassword',this)" aria-controls="secCurrentPassword" aria-label="Show current password">Show</button></div></div>
       <div class="field"><label for="secNewPassword">New Password</label><div class="password-input-wrap"><input id="secNewPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters"><button class="password-toggle" type="button" onclick="togglePasswordVisibility('secNewPassword',this)" aria-controls="secNewPassword" aria-label="Show new password">Show</button></div></div>
       <div class="field"><label for="secConfirmPassword">Confirm New Password</label><div class="password-input-wrap"><input id="secConfirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password"><button class="password-toggle" type="button" onclick="togglePasswordVisibility('secConfirmPassword',this)" aria-controls="secConfirmPassword" aria-label="Show confirmed password">Show</button></div></div>
@@ -598,10 +684,10 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 
 <!-- REPORTER NAMES -->
 <section class="card" id="reporterSection">
-    <div class="card-title"><span>Report Prepared By – 11 Persons</span><button class="btn small" onclick="saveSettings()">Save Names</button></div>
+    <div class="card-title"><span>Report Prepared By</span><button class="btn small" onclick="saveSettings()">Save Names</button></div>
     <div class="card-body">
         <div class="reporter-grid" id="reporterGrid"></div>
-        <p class="small-note">Select only the person who prepared the report. Names are saved automatically.</p>
+        <p class="small-note">Select the person who prepared the report. Names are saved automatically.</p>
     </div>
 </section>
 
@@ -768,7 +854,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
                 <tbody id="mnoRows"><tr><td colspan="4" class="empty-row">No data loaded</td></tr></tbody>
             </table>
             <div class="report-meta">
-                Reporter: <span class="reporter-name">Not specified</span><br>
+                Report Prepared By: <span class="reporter-name">Not specified</span><br>
                 Status: <span class="report-status">Normal</span>
             </div>
         </div>
@@ -795,7 +881,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
                 <tbody id="iptspRows"><tr><td colspan="4" class="empty-row">No data loaded</td></tr></tbody>
             </table>
             <div class="report-meta">
-                Reporter: <span class="reporter-name">Not specified</span><br>
+                Report Prepared By: <span class="reporter-name">Not specified</span><br>
                 Status: <span class="report-status">Normal</span>
             </div>
         </div>
@@ -919,13 +1005,13 @@ const FAQ_V1_DEFAULT=`<h3>ITBL Report Generator – FAQ</h3>
 const FAQ_DEFAULT=`
 <div class="faq-section-title">Getting Started</div>
 <details class="faq-item"><summary>How do I create a report?</summary><div class="faq-answer"><ol><li>Choose the required report from the left navigation menu.</li><li>Select the correct CSV file in the relevant MNO or IPTSP upload box.</li><li>Wait for the upload status and Live Flow indicator to update.</li><li>Click the relevant <b>Generate</b> button, then review the report preview.</li><li>Use the available Copy or Download action to export the result.</li></ol><div class="faq-tip"><b>Best practice:</b> Confirm that you selected the correct reporting period and operator file before generating.</div></div></details>
-<details class="faq-item"><summary>Which report tools are currently available?</summary><div class="faq-answer"><ul><li><b>DLR Report:</b> Upload MNO and IPTSP CSV files, generate report previews, and copy report images or text.</li><li><b>4xx/5xx Report:</b> Review HTTP client-side and server-side error activity, including totals, status-code distribution and operator statistics.</li><li><b>9xxx Report:</b> Generate MNO and IPTSP response-code reports, review previews, copy report images and download generated report CSV files.</li><li><b>1xxx, Delay and MNP Status:</b> These sections are currently marked as under construction.</li></ul></div></details>
+<details class="faq-item"><summary>Which report tools are currently available?</summary><div class="faq-answer"><ul><li><b>DLR Report:</b> Upload MNO and IPTSP CSV files, generate report previews, and copy report images or text.</li><li><b>4xx/5xx Report:</b> Review HTTP client-side and server-side error activity, including totals, status-code distribution and operator statistics.</li><li><b>9xxx Report:</b> Generate MNO and IPTSP response-code reports, review previews, copy report images and download generated report CSV files.</li><li><b>1xxx Report:</b> Upload separate MNO and IPTSP CSV files, extract 1xxx error codes using the DLR mapping, review both report previews, copy images or text, and save the original CSVs to Drive Backup.</li><li><b>Delay and MNP Status:</b> These sections are currently marked as under construction.</li></ul></div></details>
 <details class="faq-item"><summary>What does Upload → Generate → Copied mean?</summary><div class="faq-answer"><p>The Live Flow indicator tracks the report workflow. <b>Upload</b> confirms that a file has been selected and loaded; <b>Generate</b> indicates that report generation has completed; <b>Copied</b> indicates that a copy action has been completed. A step may remain inactive until its action is performed.</p></div></details>
 <div class="faq-section-title">CSV Files &amp; Export</div>
 <details class="faq-item"><summary>What CSV format should I upload?</summary><div class="faq-answer"><p>Upload a valid <b>.csv</b> file exported from the relevant reporting source. The file must contain the columns expected by that report. If the source uses different header names, review the report's View Settings and update the column mapping carefully.</p><p>Do not rename or remove required columns unless the mapping has also been updated.</p></div></details>
 <details class="faq-item"><summary>What are the 9xxx generated CSV filenames?</summary><div class="faq-answer"><p>Generated 9xxx report CSV files follow these naming conventions:</p><ul><li><b>MNO:</b> <code>X9_M_YYYYMMDD_HH.csv</code></li><li><b>IPTSP:</b> <code>X9_I_YYYYMMDD_HH.csv</code></li></ul><p>The date and hour represent the report time window used by the generator. If a source timestamp cannot be read, the application may use its fallback timestamp.</p></div></details>
-<details class="faq-item"><summary>Where can I find generated report CSV files?</summary><div class="faq-answer"><p>Open <b>Drive Tool → Drive Backup</b>. Files generated and saved by the report workflow appear in the backup list. The list is loaded when Drive Tool opens and updated when a new backup is saved. If the list appears outdated, use <b>🔄 Reset Page</b> in Drive Tool to reload the page.</p><p>Use the individual download action for one CSV, or <b>Download All</b> to download the available CSV files separately. The tool does not create a ZIP archive.</p></div></details>
-<details class="faq-item"><summary>Does Drive Tool automatically upload files to Google Drive?</summary><div class="faq-answer"><p>No. The saved Google Drive folder link is used as a convenient destination reference. Download the required CSV file or files from Drive Backup, then upload them to the selected Google Drive folder.</p><p>Use <b>Open Drive Folder</b> to open the saved destination link.</p></div></details>
+<details class="faq-item"><summary>Where can I find generated report CSV files?</summary><div class="faq-answer"><p>Open <b>Drive Tool → Drive Backup</b>. Files generated and saved by the report workflow appear in the backup list. The list is displayed vertically, one file per row. It is loaded when Drive Tool opens and updated when a new backup is saved. If the list appears outdated, use <b>🔄 Reset Page</b> in Drive Tool to reload the page.</p><p>Use the individual download action for one CSV, or <b>Download All</b> to download the available CSV files separately. The tool does not create a ZIP archive.</p><p><b>Original CSV protection:</b> New 9xxx and 1xxx Drive Backup entries store the uploaded CSV bytes unchanged. Only the filename is renamed; the rows, columns, encoding and contents are not regenerated.</p></div></details>
+<details class="faq-item"><summary>How do I upload all backup CSV files directly to Google Drive?</summary><div class="faq-answer"><ol><li>Open <b>Drive Tool</b>.</li><li>Under <b>Google Drive Destination</b>, paste the destination Google Drive folder link.</li><li>Paste the deployed ITBL Auto-Upload Google Apps Script Web App URL ending in <b>/exec</b>.</li><li>Click <b>Change / Confirm Links</b> and complete the settings-password and second-confirmation steps.</li><li>In <b>Drive Backup</b>, click <b>Upload All to Google Drive</b>. This sends the original CSV backup files directly to the saved Drive folder and does <b>not</b> download them to your computer.</li></ol><p>Keep <b>Download CSV</b> or <b>Download All</b> for manual local downloads. Use <b>Open Drive Folder</b> to view the destination.</p></div></details>
 
 <div class="faq-section-title">Reset &amp; Page Refresh</div>
 <details class="faq-item"><summary>What does the 🔄 Reset Page button do?</summary><div class="faq-answer"><p><b>Reset Page</b> reloads the page you are currently using. After reloading, the application returns you to the same report or tool page—9xxx Report, 4xx/5xx Report, DLR Report or Drive Tool—so you do not have to find that page again from the menu.</p><p>It is a page refresh, not a full application or data reset. It reinitializes the page and clears temporary in-memory activity such as the current file selection, report preview and workflow status.</p></div></details>
@@ -949,7 +1035,7 @@ function faqInit(){
   const ed=document.getElementById("faqEditor");if(!ed)return;
   const saved=lsGet(FAQ_KEY);
   let faqContent=(!saved||saved===FAQ_OLD_DEFAULT||(saved&&saved.startsWith(FAQ_PREVIOUS_DEFAULT))||saved===FAQ_V1_DEFAULT)?FAQ_DEFAULT:saved;
-  faqContent=faqContent.replace('Click <b>Refresh</b> if the list does not show the latest generated file.','The list is loaded when Drive Tool opens and updated when a new backup is saved. If the list appears outdated, use <b>🔄 Reset Page</b> in Drive Tool to reload the page.');
+  faqContent=faqContent.replace('Click <b>Refresh</b> if the list does not show the latest generated file.','The list is displayed vertically, one file per row. It is loaded when Drive Tool opens and updated when a new backup is saved. If the list appears outdated, use <b>🔄 Reset Page</b> in Drive Tool to reload the page.');
   const resetGuideMarker="What does the 🔄 Reset Page button do?";
   if(saved && !faqContent.includes(resetGuideMarker)){
     const resetGuide=FAQ_DEFAULT.slice(FAQ_DEFAULT.indexOf('<div class="faq-section-title">Reset &amp; Page Refresh</div>'));
@@ -957,6 +1043,21 @@ function faqInit(){
     const resetOnly=reportSettingsPos>=0?resetGuide.slice(0,reportSettingsPos):resetGuide;
     faqContent += resetOnly;
   }
+  const faqUpdates=`
+<div class="faq-section-title">1xxx Report &amp; Drive Tool Updates</div>
+<details class="faq-item"><summary>What is included in the 1xxx MNO and IPTSP report?</summary><div class="faq-answer"><p>1xxx now has separate MNO and IPTSP upload panels and separate report previews. Generate each report independently. The report preview uses a white background with a light-blue table header; Copy Image and Copy Text show a Copied confirmation after a successful copy.</p></div></details>
+<details class="faq-item"><summary>What is the default High count threshold for 1xxx?</summary><div class="faq-answer"><p>The default <b>High count threshold</b> is <b>1000</b>. Open <b>1xxx Report → View Settings</b> to edit the threshold, then click <b>Save Settings</b>. A High count note is added for every response code whose count is greater than the saved threshold (default 1000). The preview does not show the matching-record total line.</p></div></details>
+<details class="faq-item"><summary>How does Download All work in Drive Backup?</summary><div class="faq-answer"><p><b>Download All</b> starts separate CSV downloads one after another, not as a ZIP. Files are ordered by report group: <b>9xxx MNO → 9xxx IPTSP → 1xxx MNO → 1xxx IPTSP</b>, then by filename. The browser may still enforce its own multiple-download safety setting; the application cannot override browser security controls.</p></div></details>
+<details class="faq-item"><summary>Does opening Drive Tool require a password?</summary><div class="faq-answer"><p>No. You can open <b>Drive Tool</b>, view the backup list, download files, open the saved Google Drive folder and test the Web App without entering the settings password. The password is required only for protected settings changes such as saving a new Google Drive Folder Link or Auto-Upload Web App URL, followed by a second confirmation.</p></div></details>
+<details class="faq-item"><summary>Does Reset Backup require the Settings Locked password?</summary><div class="faq-answer"><p>No. <b>Reset Backup</b> can be used directly without the settings password. The application will still show a separate confirmation because this action permanently deletes all CSV backup copies stored by this browser. Download any files you may need before confirming.</p></div></details>
+<details class="faq-item"><summary>What exactly does Reset Backup delete?</summary><div class="faq-answer"><p>It clears the saved CSV backup entries in this browser's local backup storage. It does not delete files already uploaded to Google Drive, change the saved Drive folder or Web App URL, reset report mappings, or change the settings password. This deletion cannot be undone from the application.</p></div></details>
+<details class="faq-item"><summary>How do I change the Google Drive destination or Auto-Upload URL?</summary><div class="faq-answer"><ol><li>Open <b>Drive Tool</b>.</li><li>Edit the Google Drive Folder Link and/or ITBL Auto-Upload Web App URL.</li><li>Click <b>Change / Confirm Links</b>.</li><li>Enter the settings password, then complete the second confirmation to save.</li><li>Use <b>Open Drive Folder</b> or <b>Test Web App</b> to check the saved destination and endpoint.</li></ol></div></details>
+<details class="faq-item"><summary>What is the difference between Reset Page and Reset Backup?</summary><div class="faq-answer"><p><b>Reset Page</b> reloads the current page and keeps saved backup files. <b>Reset Backup</b> permanently clears the locally stored CSV backup copies. Use Reset Page for a refresh; use Reset Backup only when you intentionally want to remove the saved backup list and its stored files.</p></div></details>
+<details class="faq-item"><summary>Why does Upload All to Google Drive need a Web App URL?</summary><div class="faq-answer"><p>The Web App URL connects the report generator to a compatible Google Apps Script deployment that receives the original CSV backup files and places them in the configured Drive folder. The upload button does not download files to your computer. If upload does not appear in Drive, verify the folder link, deployed Web App URL ending in /exec, deployment access and Apps Script permissions.</p></div></details>
+<details class="faq-item"><summary>Are uploaded source CSV contents changed when saved to Drive Backup?</summary><div class="faq-answer"><p>For the supported 9xxx and 1xxx backup workflow, the original uploaded CSV file bytes are retained; the backup process changes the filename only. It does not rebuild the CSV from the report preview. The report generator may still read and process CSV data separately to create the on-screen report.</p></div></details>
+<details class="faq-item"><summary>What should I do before clearing browser data or changing computers?</summary><div class="faq-answer"><p>Download important backup CSV files and export any information you need before clearing browser storage or moving to another device. Report settings, mappings, saved links and Drive Backup data are browser-local and do not automatically migrate or synchronize to another browser or computer.</p></div></details>
+` ;
+  if(!faqContent.includes('Does Reset Backup require the Settings Locked password?'))faqContent+=faqUpdates;
   ed.innerHTML=faqContent;
   ed.addEventListener("input",()=>{const st=document.getElementById("faqState");if(st)st.textContent="Unsaved changes — password required to confirm";});
 }
@@ -1497,7 +1598,7 @@ async function createReportCanvas(type){
     const sumW=sum.reduce((x,[l,v])=>x+tw(l+": ",FS)+tw(v,FSB),0)+28*(sum.length-1);
     const reporter=txt(".reporter-name"),status=txt(".report-status");
     const FM="bold 15px "+MONO;
-    const contentW=Math.ceil(Math.max(tableW,tw(company,"bold 14px "+SANS)+(hasLogo?lw+30:0),tw(title,"34px "+SERIF),tw(period,"bold 15px "+SANS),sumW,tw("Reporter: "+reporter,FM),520));
+    const contentW=Math.ceil(Math.max(tableW,tw(company,"bold 14px "+SANS)+(hasLogo?lw+30:0),tw(title,"34px "+SERIF),tw(period,"bold 15px "+SANS),sumW,tw("Report Prepared By: "+reporter,FM),520));
     const W=contentW+PAD*2;
     const hh=Math.max(lh,20);
     const Ht=PAD+hh+25+44+22+25+24+25+ROWH*(R.length+1)+28+3+15+60+PAD;
@@ -1532,7 +1633,7 @@ async function createReportCanvas(type){
     y+=28;
     g.fillStyle="#15803d";g.fillRect(PAD,y,contentW,3);y+=3+15;
     g.textAlign="left";g.font=FM;
-    g.fillStyle="#000";g.fillText("Reporter: "+reporter,PAD,y+15);
+    g.fillStyle="#000";g.fillText("Report Prepared By: "+reporter,PAD,y+15);
     g.fillText("Status: ",PAD,y+45);
     g.fillStyle="#0b6b2f";g.fillText(status,PAD+tw("Status: ",FM),y+45);
     return c;
@@ -1563,7 +1664,7 @@ function downloadCSV(type){
     const rows=[["Status Code","Error Description","Count","Percentage"]];
     data.counts.filter(i=>i.code!=="1000").forEach(i=>rows.push([i.code,i.description,i.count,(i.count/data.total*100).toFixed(2)+"%"]));
     rows.push([]);
-    rows.push(["Total",data.total],["Error",data.errors],["Reporter",getSelectedReporter()],["Report Status",getStatus(type)],["Monitoring Start",formatTimestamp(data.start)],["Monitoring End",formatTimestamp(data.end)]);
+    rows.push(["Total",data.total],["Error",data.errors],["Report Prepared By",getSelectedReporter()],["Report Status",getStatus(type)],["Monitoring Start",formatTimestamp(data.start)],["Monitoring End",formatTimestamp(data.end)]);
     const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
     const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
     const a=document.createElement("a");a.href=url;a.download=type.toUpperCase()+"-DLR-Summary.csv";a.click();
@@ -1602,7 +1703,7 @@ function buildDlrText(type){
         formatTimestamp(d.start)+" - "+formatTimestamp(d.end),"",
         "Total: "+d.total.toLocaleString()+"   Error: "+d.errors.toLocaleString(),"",
         fmt(all[0]),sep,...all.slice(1).map(fmt),"",
-        "Reporter: "+getSelectedReporter(),"Status  : "+getStatus(type)].join("\n");
+        "Report Prepared By: "+getSelectedReporter(),"Status  : "+getStatus(type)].join("\n");
 }
 async function copyDlrText(type){
     const msg=$("message");
@@ -1768,7 +1869,7 @@ function buildHttpText(){
     return `${op.padEnd(w)} : ${n} hits${n&&withDetail?` (${d})`:""}`;
   };
   const sOv=parseTimestamp($("httpStartOv").value),eOv=parseTimestamp($("httpEndOv").value);
-  return [`${formatTimestampNoMs(sOv||floorMin(h.start))} - ${formatTimestampNoMs(eOv||floorMin(h.end))}`,"",...names.map(line),"",`Reporter: ${getSelectedReporter()}`,`Status  : ${getStatus("http")}`].join("\n");
+  return [`${formatTimestampNoMs(sOv||floorMin(h.start))} - ${formatTimestampNoMs(eOv||floorMin(h.end))}`,"",...names.map(line),"",`Report Prepared By: ${getSelectedReporter()}`,`Status  : ${getStatus("http")}`].join("\n");
 }
 function refreshHttpText(){
   if(!reportData.http||!reportData.http.ops)return;
@@ -1920,6 +2021,7 @@ function showPage(key){
   const t=document.querySelector('.tabs [data-tab="'+key+'"]');
   if(t)t.classList.add('active');
   setNavActive(key);
+  if(key==='r1'&&typeof r1InitPage==='function')r1InitPage();
 }
 function showDashboard(){
   hideExtraPages();
@@ -2072,10 +2174,10 @@ function r9Load(type){
    const order=Object.keys(counts).sort((a,b)=>a==='null'?1:b==='null'?-1:a.localeCompare(b,undefined,{numeric:true}));
    const total=rows.length;
    times.sort((a,b)=>a-b);
-   r9State[type]={file,raw:reader.result,rows:rows.length,map,order,total,times,counts};
+   r9State[type]={file,originalFile:file,raw:reader.result,rows:rows.length,map,order,total,times,counts,backupId:"9xxx "+type.toUpperCase()+"::"+Date.now()+"::"+Math.random().toString(36).slice(2)};saveToDriveBackup(r9RenamedFileName(type),file,"9xxx "+type.toUpperCase(),r9State[type].backupId).then(()=>refreshDriveBackup()).catch(e=>console.warn("Original 9xxx CSV backup failed:",e));
    r9Flow[type]={up:true,gen:false,copied:false,csv:false,drive:false,name:file.name};
-   const generatedDlBtn=r9$(type==='mno'?'r9MnoDownloadGeneratedBtn':'r9IptspDownloadGeneratedBtn');if(generatedDlBtn){generatedDlBtn.disabled=true;generatedDlBtn.textContent='↓ Download Generated CSV';}
-   const dlBtn=r9$(type==='mno'?'r9MnoDownloadGeneratedBtn':'r9IptspDownloadGeneratedBtn');if(dlBtn)dlBtn.textContent='↓ Download Generated CSV';
+   const generatedDlBtn=r9$(type==='mno'?'r9MnoDownloadGeneratedBtn':'r9IptspDownloadGeneratedBtn');if(generatedDlBtn){generatedDlBtn.disabled=false;generatedDlBtn.textContent='↓ Download Original CSV';}
+   const dlBtn=r9$(type==='mno'?'r9MnoDownloadGeneratedBtn':'r9IptspDownloadGeneratedBtn');if(dlBtn)dlBtn.textContent='↓ Download Original CSV';
    r9AutoStatus(type);r9ResetBtns(type);
    r9UpdateAutoNames();
    stEl.textContent='✓ Uploaded: '+file.name+' · '+total.toLocaleString()+' rows'+(ci<0?' · ⚠ client column "'+cfg.cClient+'" not found (shown as null)':'')+(ti<0?' · ⚠ timestamp column not found':'');
@@ -2091,8 +2193,8 @@ function r9Render(type){
  const target=r9$(type==='mno'?'r9MnoPreview':'r9IptspPreview');
  const period=d.times.length?r9FormatDate(d.times[0])+' - '+r9FormatDate(d.times[d.times.length-1]):'Time range unavailable';
  const statusVal=r9Esc(r9$(type==='mno'?'r9MnoReportStatus':'r9IptspReportStatus').value||'Normal');
- const head='<div class="report" style="width:100%;overflow:auto"><div class="report-header" style="margin-bottom:8px;justify-content:flex-start"><div class="r9-report-brand"><img class="r9-report-logo" src="'+LOGO_SRC+'" alt="Infozillion Teletech BD logo"><div class="r9-report-brand-text"><strong>INFOZILLION TELETECH BD LTD.</strong><span>SERVICE ASSURANCE DEPARTMENT</span></div></div></div><h2>9xxx Error Report — '+type.toUpperCase()+'</h2><div class="period">'+period+'</div>';
- const hn=d.noted?r9HighNote(type):'';const foot='<div class="report-meta">Reporter: '+r9Esc(r9GetReporter())+'<br>Status: '+statusVal+(hn?'<br>Note: '+r9Esc(hn):'')+'</div></div>';
+ const head='<div class="report r1-report" style="width:100%;overflow:auto;background:#fff"><div class="report-header" style="margin-bottom:8px;justify-content:flex-start"><div class="r9-report-brand"><img class="r9-report-logo" src="'+LOGO_SRC+'" alt="Infozillion Teletech BD logo"><div class="r9-report-brand-text"><strong>INFOZILLION TELETECH BD LTD.</strong><span>SERVICE ASSURANCE DEPARTMENT</span></div></div></div><h2>9xxx Error Report — '+type.toUpperCase()+'</h2><div class="period">'+period+'</div>';
+ const hn=d.noted?r9HighNote(type):'';const foot='<div class="report-meta">Report Prepared By: '+r9Esc(r9GetReporter())+'<br>Status: '+statusVal+(hn?'<br>Note: '+r9Esc(hn):'')+'</div></div>';
  let html;
  if(cfg.type==='summary'){
   html=head+'<table><thead><tr><th>Code</th><th>Message</th><th>Solution</th><th>Count</th><th>%</th></tr></thead><tbody>';
@@ -2107,7 +2209,7 @@ function r9Render(type){
   html+='<tr><th>Grand Total</th>'+d.order.map(c=>'<th style="text-align:right">'+sums[c]+'</th>').join('')+'<th style="text-align:right">'+d.total+'</th></tr></tbody></table>'+foot;
  }
  target.innerHTML=html;
- r9$('r9ReporterDisplay').textContent='Reporter: '+r9GetReporter();
+ r9$('r9ReporterDisplay').textContent='Report Prepared By: '+r9GetReporter();
  const drivePreview=r9$(type==='mno'?'driveR9MnoPreview':'driveR9IptspPreview');
  const driveFile=r9$(type==='mno'?'driveR9MnoFile':'driveR9IptspFile');
  if(drivePreview)drivePreview.innerHTML=html;
@@ -2115,43 +2217,116 @@ function r9Render(type){
 }
 function downloadBothR9Csv(){
  if(!r9State.mno||!r9State.iptsp){alert('Please upload both 9xxx MNO and IPTSP CSV files first.');return;}
- const a=r9SaveFile('mno'),b=r9SaveFile('iptsp');
- const s=r9$('driveR9DownloadStatus');
- if(s)s.textContent=a&&b?'Downloaded as two separate CSV files: '+a+' · '+b:'Could not download both CSV files. Check the CSV timestamps.';
+ // Download the original uploaded CSV contents unchanged; only the filenames are standardized.
+ const downloadOriginal=(type)=>{
+  const d=r9State[type];
+  if(!d||typeof d.raw!=='string')return false;
+  const fname=r9RenamedFileName(type);
+  if(!fname)return false;
+  const url=URL.createObjectURL(new Blob([d.raw],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1200);
+  if(r9Flow[type])r9Flow[type].csv=true;
+  return fname;
+ };
+ const a=downloadOriginal('mno');
+ setTimeout(()=>{
+  const b=downloadOriginal('iptsp');
+  const s=r9$('driveR9DownloadStatus');
+  if(s)s.textContent=a&&b?'Downloaded original CSVs unchanged with renamed files: '+a+' · '+b:'Could not download both CSV files. Check the CSV timestamps.';
+  try{renderFlow()}catch(_){}
+ },350);
 }
 
 /* ============================================================
  * SECTION 9: DRIVE TOOL — CSV BACKUP & DOWNLOADS
  * Stores individual report CSV files in IndexedDB; no ZIP archive.
  * ============================================================
- * Central CSV backup store (IndexedDB). Future report generators, including 1xxx, can call saveToDriveBackup(name, csvText, "1xxx").
+ * Central CSV backup store (IndexedDB). Future report generators, including 1xxx, can call saveToDriveBackup(name, originalFile, "1xxx").
  */
 const DRIVE_BACKUP_DB="itbl-drive-backup-v1", DRIVE_BACKUP_STORE="csvFiles";
 function driveBackupDb(){return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(new Error("IndexedDB is not supported in this browser."));const req=indexedDB.open(DRIVE_BACKUP_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DRIVE_BACKUP_STORE))db.createObjectStore(DRIVE_BACKUP_STORE,{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("Could not open backup storage."));});}
-async function saveToDriveBackup(name,csvText,reportType="Report"){
- if(!name||typeof csvText!=="string")return false;
- const db=await driveBackupDb();const item={id:reportType+"::"+name,name,reportType,content:csvText,createdAt:Date.now()};
+async function saveToDriveBackup(name,originalFile,reportType="Report",sourceId=""){
+ // Store the uploaded CSV bytes directly. Never parse, serialize, or rebuild the original CSV.
+ if(!name||!(originalFile instanceof Blob))return false;
+ const exactBlob=originalFile.slice(0,originalFile.size,originalFile.type||"text/csv");
+ const db=await driveBackupDb();const createdAt=Date.now();const item={id:sourceId||reportType+"::"+name+"::"+createdAt+"::"+Math.random().toString(36).slice(2),name,reportType,blob:exactBlob,createdAt};
  await new Promise((resolve,reject)=>{const tx=db.transaction(DRIVE_BACKUP_STORE,"readwrite");tx.objectStore(DRIVE_BACKUP_STORE).put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Could not save CSV."));});db.close();await refreshDriveBackup();return true;
 }
-async function getDriveBackupFiles(){const db=await driveBackupDb();const items=await new Promise((resolve,reject)=>{const tx=db.transaction(DRIVE_BACKUP_STORE,"readonly"),req=tx.objectStore(DRIVE_BACKUP_STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});db.close();const rank=name=>{const n=String(name||"").toUpperCase();if(/^X9_M_/.test(n))return 0;if(/^X9_I_/.test(n))return 1;if(/^X1_M_/.test(n))return 2;if(/^X1_I_/.test(n))return 3;return 4;};return items.sort((a,b)=>rank(a.name)-rank(b.name)||String(a.name).localeCompare(String(b.name))||b.createdAt-a.createdAt);}
-function downloadDriveBackupItem(item){const url=URL.createObjectURL(new Blob([item.content],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=item.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1200);}
+async function getDriveBackupFiles(){const db=await driveBackupDb();const items=await new Promise((resolve,reject)=>{const tx=db.transaction(DRIVE_BACKUP_STORE,"readonly"),req=tx.objectStore(DRIVE_BACKUP_STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});db.close();const rank=name=>{const n=String(name||"").toUpperCase();if(/^X9_M_/.test(n))return 0;if(/^X9_I_/.test(n))return 1;if(/^X1_M_/.test(n))return 2;if(/^X1_I_/.test(n))return 3;return 4;};return items.sort((a,b)=>rank(a.name)-rank(b.name)||String(a.name).localeCompare(String(b.name))||a.createdAt-b.createdAt);}
+function driveDownloadedMap(){try{return JSON.parse(localStorage.getItem("itblDriveDownloadedMap")||"{}")}catch(e){return {}}}
+function markDriveBackupDownloaded(id){const m=driveDownloadedMap();m[id]=Date.now();try{localStorage.setItem("itblDriveDownloadedMap",JSON.stringify(m))}catch(e){}}
+function downloadDriveBackupItem(item){
+ if(!(item.blob instanceof Blob)){alert("This is an older text-based backup and cannot guarantee the original CSV bytes. Please re-upload the original CSV and click Generate again.");return;}
+ const url=URL.createObjectURL(item.blob);const a=document.createElement("a");a.href=url;a.download=item.name;document.body.appendChild(a);a.click();markDriveBackupDownloaded(item.id);setTimeout(()=>{URL.revokeObjectURL(url);a.remove();refreshDriveBackup();},1200);
+}
 async function downloadOneDriveBackup(id){try{const items=await getDriveBackupFiles(),item=items.find(x=>x.id===id);if(item)downloadDriveBackupItem(item);}catch(e){alert("Could not download backup: "+e.message);}}
-async function downloadAllDriveBackup(){try{const items=await getDriveBackupFiles();if(!items.length)return alert("No CSV files are saved yet.");items.forEach((item,i)=>setTimeout(()=>downloadDriveBackupItem(item),i*500));const st=document.getElementById("driveBackupStatus");if(st)st.textContent="Downloading "+items.length+" separate CSV files (no ZIP).";}catch(e){alert("Could not download backups: "+e.message);}}
-async function refreshDriveBackup(){
- const list=document.getElementById("driveBackupList"),btn=document.getElementById("driveBackupDownloadAll"),status=document.getElementById("driveBackupStatus");
- if(!list)return;
+async function downloadAllDriveBackup(){try{const items=(await getDriveBackupFiles()).filter(x=>x.blob instanceof Blob);if(!items.length)return alert("No exact-original CSV backups are available. Re-upload the original CSV files and click Generate again.");const st=document.getElementById("driveBackupStatus");if(st)st.textContent="Starting sequential downloads: "+items.length+" original CSV files.";for(let i=0;i<items.length;i++){downloadDriveBackupItem(items[i]);if(st)st.textContent="Downloading file "+(i+1)+" of "+items.length+": "+items[i].name;if(i<items.length-1)await new Promise(resolve=>setTimeout(resolve,1600));}if(st)st.textContent="Sequential original-CSV download queue started for "+items.length+" file(s).";}catch(e){alert("Could not download backups: "+e.message);}}
+function driveFolderIdFromUrl(url){const m=String(url||'').match(/\/folders\/([a-zA-Z0-9_-]+)/);return m?m[1]:'';}
+function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]||'');r.onerror=()=>reject(r.error||new Error('Could not read original CSV bytes.'));r.readAsDataURL(blob);});}
+const driveUploadStates=new Map();
+function setDriveUploadState(id,state,message=''){
+ driveUploadStates.set(id,{state,message,updatedAt:Date.now()});
+ const row=[...document.querySelectorAll('.drive-backup-item')].find(el=>el.dataset.driveBackupId===String(id));
+ if(row){const badge=row.querySelector('.drive-upload-state');if(badge){badge.className='drive-upload-state drive-upload-'+state;badge.textContent=state==='pending'?'⏳ Pending':state==='success'?'✓ Uploaded':state==='failed'?'✕ Failed':'';badge.title=message||badge.textContent;}}
+}
+async function uploadOriginalBackupToDrive(item,endpoint,folderId){
+  const base64=await blobToBase64(item.blob);
+  const payload={fileName:item.name,mimeType:item.blob.type||'text/csv',base64,folderId,reportType:item.reportType};
+  // Read the Apps Script response; show success only after a server confirmation.
+  const response=await fetch(endpoint,{method:'POST',mode:'cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  const responseText=await response.text();
+  if(!response.ok)throw new Error('Server returned HTTP '+response.status+(responseText?' · '+responseText.slice(0,180):''));
+  let result;
+  try{result=JSON.parse(responseText)}catch(_){
+    if(/^\s*(ok|success|uploaded)\b/i.test(responseText))return true;
+    throw new Error('No readable success confirmation. Apps Script should return JSON {"success":true}.');
+  }
+  const confirmed=result===true||result.success===true||result.ok===true||String(result.status||'').toLowerCase()==='success';
+  if(!confirmed)throw new Error((result&&(result.message||result.error))||'Apps Script did not confirm a successful upload.');
+  return true;
+}
+async function uploadAllDriveBackupToGoogleDrive(){
+ const btn=document.getElementById('driveBackupDownloadUpload'),st=document.getElementById('driveBackupStatus');
  try{
-  const items=await getDriveBackupFiles();
-  list.innerHTML=items.length?items.map(item=>`<div class="file-status" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span><b>${escapeHTML(item.name)}</b><br><small>${escapeHTML(item.reportType)} · Generated ${new Date(item.createdAt).toLocaleString()}</small></span><button class="btn small secondary" onclick='downloadOneDriveBackup(${JSON.stringify(item.id).replace(/</g,"\\u003c")})'>↓ Download CSV</button></div>`).join(""):'<div class="file-status">No generated CSV files yet. Generate a 9xxx report to add its auto-renamed CSV here.</div>';
-  if(btn){btn.disabled=!items.length;btn.textContent="↓ Download All ("+items.length+" files)";}
-  if(status)status.textContent=items.length?items.length+" generated CSV file(s) in browser backup.":"No generated CSV files saved.";
- }catch(e){
-  list.innerHTML='<div class="file-status">Backup storage unavailable: '+escapeHTML(e.message)+'</div>';
+  const items=(await getDriveBackupFiles()).filter(x=>x.blob instanceof Blob);
+  if(!items.length)return alert('No exact-original CSV backups are available. Upload the source CSVs and generate the reports first.');
+  const endpoint=(localStorage.getItem('itblDriveWebAppUrl')||'').trim();
+  const folderUrl=(localStorage.getItem('r9DriveFolderLink')||'').trim();
+  const folderId=driveFolderIdFromUrl(folderUrl);
+  if(!endpoint||!/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[\w-]+\/exec$/i.test(endpoint))return alert('Save a valid deployed Apps Script Web App URL in Drive Tool first.');
+  if(!folderId)return alert('Save a Google Drive folder URL containing /folders/FOLDER_ID first.');
   if(btn)btn.disabled=true;
-  if(status)status.textContent="Refresh failed: "+e.message;
- }finally{}
+  let uploaded=0,failed=0;
+  for(let i=0;i<items.length;i++){
+    const item=items[i];setDriveUploadState(item.id,'pending');
+    if(st)st.textContent='⏳ Pending · '+(i+1)+' of '+items.length+': '+item.name;
+    await refreshDriveBackup();
+    try{await uploadOriginalBackupToDrive(item,endpoint,folderId);setDriveUploadState(item.id,'success');uploaded++;}
+    catch(err){setDriveUploadState(item.id,'failed',err.message);failed++;}
+    await refreshDriveBackup();
+    if(st)st.textContent='✓ Uploaded '+uploaded+' · ✕ Failed '+failed+' of '+items.length+' file(s).'+(i<items.length-1?' Next file pending…':'');
+    if(i<items.length-1)await new Promise(resolve=>setTimeout(resolve,900));
+  }
+  if(st)st.textContent='Upload finished: ✓ '+uploaded+' uploaded · ✕ '+failed+' failed. No files were downloaded.';
+ }catch(e){if(st)st.textContent='✕ Upload failed: '+e.message;alert('Google Drive upload could not complete: '+e.message);}
+ finally{if(btn)btn.disabled=false;}
+}
+async function refreshDriveBackup(){
+ const list=document.getElementById("driveBackupList"),btn=document.getElementById("driveBackupDownloadAll"),autoBtn=document.getElementById('driveBackupDownloadUpload'),status=document.getElementById("driveBackupStatus");if(!list)return;
+ try{
+  const items=await getDriveBackupFiles(),downloaded=driveDownloadedMap(),available=items.filter(item=>item.blob instanceof Blob);
+  list.innerHTML=items.length?items.map(item=>{const done=!!downloaded[item.id],valid=item.blob instanceof Blob,up=driveUploadStates.get(item.id)||{},upBadge=up.state==='pending'?'<span class="drive-upload-state drive-upload-pending">⏳ Pending</span>':up.state==='success'?'<span class="drive-upload-state drive-upload-success">✓ Uploaded</span>':up.state==='failed'?'<span class="drive-upload-state drive-upload-failed" title="'+escapeHTML(up.message||'Upload failed')+'">✕ Failed</span>':'';return `<div class="file-status drive-backup-item" data-drive-backup-id="${escapeHTML(String(item.id))}"><span class="drive-backup-info"><b>${escapeHTML(item.name)}</b> ${upBadge} ${done&&valid?'<span style="color:#16834a;font-weight:800">✓ Downloaded</span>':!valid?'<span style="color:#b45309;font-weight:800">⚠ Re-upload required</span>':''}<br><small>${escapeHTML(item.reportType)} · ${new Date(item.createdAt).toLocaleString()}</small>${up.state==='failed'&&up.message?'<br><small style="color:#b42318">'+escapeHTML(up.message)+'</small>':''}</span><button class="btn small ${done&&valid?'done':'secondary'}" ${valid?'':'disabled'} onclick='downloadOneDriveBackup(${JSON.stringify(item.id).replace(/</g,"\\u003c")})'>${!valid?'Re-upload CSV':done?'✓ Downloaded':'↓ Download CSV'}</button></div>`}).join(""):'<div class="file-status">No generated CSV files yet. Generate a report to add its auto-renamed CSV here.</div>';
+  if(btn){btn.disabled=!available.length;btn.textContent="↓ Download All ("+available.length+" files)";}
+  if(autoBtn)autoBtn.disabled=!available.length;
+  if(status)status.textContent=available.length+" exact-original CSV backup(s) available."+(items.length>available.length?" "+(items.length-available.length)+" older backup(s) need the source CSV re-uploaded.":"");
+ }catch(e){list.innerHTML='<div class="file-status">Backup storage unavailable: '+escapeHTML(e.message)+'</div>';if(btn)btn.disabled=true;if(status)status.textContent="Refresh failed: "+e.message;}
 }
 async function resetDriveBackup(){
+ // Backup deletion is a dedicated Drive Tool action and does not require the settings password.
+ await resetDriveBackupConfirmed();
+}
+async function resetDriveBackupConfirmed(){
  if(!confirm("Reset Backup will permanently remove all saved CSV backups from this browser. Continue?"))return;
  try{
   const db=await driveBackupDb();
@@ -2169,21 +2344,55 @@ async function resetDriveBackup(){
 }
 function r9SaveStatuses(){try{renderFlow()}catch(_){}localStorage.setItem('r9Statuses',JSON.stringify({mno:r9$('r9MnoReportStatus').value,iptsp:r9$('r9IptspReportStatus').value}));if(r9State.mno)r9Render('mno');if(r9State.iptsp)r9Render('iptsp');}
 function r9InitReporter(){const settings=getSettings();const names=settings.reporterNames&&settings.reporterNames.some(Boolean)?settings.reporterNames:["Ferdous","Shuvo","Borhan","Mamun","Imtiaj","Nazmul","Mosahid","Apu","Rahim","",""];const selected=settings.selectedReporter??-1;const grid=r9$('r9ReporterGrid');if(!grid)return;grid.innerHTML='';for(let i=0;i<11;i++){const item=document.createElement('div');item.className='reporter-item';item.innerHTML=`<input type="checkbox" name="r9ReporterSelect" value="${i}" aria-label="Select reporter"><input type="text" class="reporter-name-input" placeholder="Person ${i+1}" aria-label="Person ${i+1} name">`;const cb=item.querySelector('input[type=checkbox]'),inp=item.querySelector('input[type=text]');inp.value=names[i]||'';cb.checked=selected===i;cb.addEventListener('change',()=>{if(cb.checked)grid.querySelectorAll('input[type=checkbox]').forEach(x=>{if(x!==cb)x.checked=false});r9SaveReporter();});inp.addEventListener('input',r9SaveReporter);grid.appendChild(item);} }
-function r9SaveReporter(){const names=[...r9$('r9ReporterGrid').querySelectorAll('.reporter-name-input')].map(x=>x.value);const cb=r9$('r9ReporterGrid').querySelector('input[name="r9ReporterSelect"]:checked');const selected=cb?Number(cb.value):-1;const settings=getSettings();settings.reporterNames=names;settings.selectedReporter=selected;lsSet('opshubDLRSettings_v2',JSON.stringify(settings));document.querySelectorAll('#reporterGrid .reporter-item').forEach((item,i)=>{const inp=item.querySelector('input[type=text]'),check=item.querySelector('input[type=checkbox]');if(inp)inp.value=names[i]||'';if(check)check.checked=selected===i;});r9$('r9ReporterDisplay').textContent='Reporter: '+(selected>=0?(names[selected]||'Name not entered'):'Not selected');if(r9State.mno)r9Render('mno');if(r9State.iptsp)r9Render('iptsp');}
+function r9SaveReporter(){const names=[...r9$('r9ReporterGrid').querySelectorAll('.reporter-name-input')].map(x=>x.value);const cb=r9$('r9ReporterGrid').querySelector('input[name="r9ReporterSelect"]:checked');const selected=cb?Number(cb.value):-1;const settings=getSettings();settings.reporterNames=names;settings.selectedReporter=selected;lsSet('opshubDLRSettings_v2',JSON.stringify(settings));document.querySelectorAll('#reporterGrid .reporter-item').forEach((item,i)=>{const inp=item.querySelector('input[type=text]'),check=item.querySelector('input[type=checkbox]');if(inp)inp.value=names[i]||'';if(check)check.checked=selected===i;});r9$('r9ReporterDisplay').textContent='Report Prepared By: '+(selected>=0?(names[selected]||'Name not entered'):'Not selected');if(r9State.mno)r9Render('mno');if(r9State.iptsp)r9Render('iptsp');}
 function r9GetReporter(){const cb=r9$('r9ReporterGrid')?.querySelector('input[name="r9ReporterSelect"]:checked');if(!cb)return 'Not specified';const inp=cb.closest('.reporter-item').querySelector('input[type=text]');return inp.value.trim()||'Name not entered';}
 function r9DownloadGeneratedCSV(type){
- if(!r9Flow[type]||!r9Flow[type].gen)return alert('Please click Generate '+type.toUpperCase()+' first.');
- const d=r9State[type];if(!d)return alert('Upload the '+type.toUpperCase()+' CSV first.');
- const fname=r9SaveFile(type);if(!fname)return;
+ const d=r9State[type];if(!d||!d.file)return alert('Upload the '+type.toUpperCase()+' CSV first.');
+ const fname=r9RenamedFileName(type);
+ if(!fname)return alert('Could not create the renamed filename.');
+ // Download the original File object. No parsing, serialization, or data edits.
+ const url=URL.createObjectURL(d.file),a=document.createElement('a');
+ a.href=url;a.download=fname;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1200);
  const btn=r9$(type==='mno'?'r9MnoDownloadGeneratedBtn':'r9IptspDownloadGeneratedBtn');
- if(btn)btn.textContent='✓ Downloaded CSV';
+ if(btn)btn.textContent='✓ Original CSV Downloaded';
  const st=r9$(type==='mno'?'r9MnoUploadStatus':'r9IptspUploadStatus');
- if(st)st.textContent='✓ Uploaded · ✓ Generated · ✓ CSV downloaded: '+fname;
+ if(st)st.textContent='✓ Original CSV downloaded unchanged: '+fname;
+ if(r9Flow[type])r9Flow[type].csv=true;
+ try{renderFlow()}catch(_){}
 }
 function r9DownloadCSV(type){const d=r9State[type];if(!d)return alert('Load the CSV first.');const name=d.file.name;const blob=new Blob([d.raw],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);r9MarkBtn(type,'csv','Downloaded ✓');r9Flow[type].csv=true;try{renderFlow()}catch(_){}}
-async function r9CopyImage(type){const el=r9$(type==='mno'?'r9MnoPreview':'r9IptspPreview').firstElementChild;if(!el)return alert('Generate the report first.');try{const canvas=await html2canvas(el,{backgroundColor:'#ffffff',scale:2});canvas.toBlob(async blob=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);(r9$(type==='mno'?'r9MnoUploadStatus':'r9IptspUploadStatus').textContent='Copied ✓ Paste the image where needed.',r9MarkBtn(type,'copy','Copied ✓'),r9Flow[type].copied=true,(function(){try{logActivity('9xxx '+type.toUpperCase()+' image copied');renderFlow()}catch(_){}})())}catch(e){alert('Image copy is not supported by this browser. Try Chrome or use screenshot.')}})}catch(e){alert('Could not create report image: '+e.message)}}
+function r9CopyText(type){
+ const d=r9State[type];if(!d)return alert('আগে '+type.toUpperCase()+' CSV Upload করুন।');
+ if(!d.times||!d.times.length)return alert('CSV-তে valid timestamp পাওয়া যায়নি।');
+ const prefix=type==='mno'?'MNO':'IPTSP';
+ const fmt=dt=>{const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const p=n=>String(n).padStart(2,'0');return months[dt.getMonth()]+' '+p(dt.getDate())+', '+dt.getFullYear()+' @ '+p(dt.getHours())+':'+p(dt.getMinutes())+':'+p(dt.getSeconds())+'.'+String(dt.getMilliseconds()).padStart(3,'0')};
+ const status=(r9$(type==='mno'?'r9MnoReportStatus':'r9IptspReportStatus')?.value||'Normal').trim();
+ const reporter=r9GetReporter()==='Not specified'?'':r9GetReporter();
+ const content=prefix+',\n'+fmt(d.times[0])+' - '+fmt(d.times[d.times.length-1])+'\n\nReport Prepared By: '+reporter+'\nStatus  : '+status;
+ const fallback=()=>{const ta=document.createElement('textarea');ta.value=content;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();if(!ok)window.prompt('Copy this text:',content);return ok};
+ try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(content).then(()=>{const st=r9$(type==='mno'?'r9MnoUploadStatus':'r9IptspUploadStatus');if(st)st.textContent='✓ '+prefix+' text copied.'}).catch(()=>{fallback()})}else fallback();}
+ catch(_){fallback()}
+}
+async function r9CopyImage(type){
+ const preview=r9$(type==='mno'?'r9MnoPreview':'r9IptspPreview');
+ const el=preview&&preview.querySelector('.report');
+ if(!el)return alert('আগে '+type.toUpperCase()+' Generate করুন।');
+ const st=r9$(type==='mno'?'r9MnoUploadStatus':'r9IptspUploadStatus');
+ try{
+  if(!window.html2canvas)throw new Error('html2canvas library পাওয়া যায়নি।');
+  if(!window.isSecureContext||!navigator.clipboard||!window.ClipboardItem||!navigator.clipboard.write)throw new Error('Browser clipboard permission নেই। HTTPS-এ Chrome/Edge দিয়ে ফাইলটি খুলুন।');
+  const canvas=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true});
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Image তৈরি করা যায়নি।')),'image/png'));
+  await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+  if(st)st.textContent='✓ '+type.toUpperCase()+' image copied. এখন Ctrl+V চাপুন।';
+  if(r9MarkBtn)r9MarkBtn(type,'copy','Copied ✓');
+  if(r9Flow[type])r9Flow[type].copied=true;
+  try{logActivity('9xxx '+type.toUpperCase()+' image copied');renderFlow()}catch(_){}
+ }catch(e){if(st)st.textContent='Image copy failed: '+e.message;alert('Image copy হয়নি। '+e.message+'\nপ্রয়োজনে Preview-এর উপর right-click করে Copy image ব্যবহার করুন।')}
+}
 
-async function r9Generate(type){if(!r9State[type])return alert('Upload the '+type.toUpperCase()+' CSV first.');r9State[type].noted=true;r9Render(type);r9MarkBtn(type,'gen','Generated ✓');r9Flow[type].gen=true;const generatedDlBtn=r9$(type==='mno'?'r9MnoDownloadGeneratedBtn':'r9IptspDownloadGeneratedBtn');if(generatedDlBtn){generatedDlBtn.disabled=false;generatedDlBtn.textContent='↓ Download Generated CSV';}const backupName=r9RenamedFileName(type);if(backupName){try{await saveToDriveBackup(backupName,r9GeneratedReportCSV(type),'9xxx '+type.toUpperCase());}catch(e){console.warn('Drive Backup save failed:',e);}}try{logActivity('9xxx '+type.toUpperCase()+' report generated');renderFlow()}catch(_){};const st=r9$(type==='mno'?'r9MnoUploadStatus':'r9IptspUploadStatus');if(st)st.textContent='Report generated ✓'+(backupName?' · Saved to Drive Backup':'');await refreshDriveBackup()}
+async function r9Generate(type){if(!r9State[type])return alert('Upload the '+type.toUpperCase()+' CSV first.');r9State[type].noted=true;r9Render(type);r9MarkBtn(type,'gen','Generated ✓');r9Flow[type].gen=true;const generatedDlBtn=r9$(type==='mno'?'r9MnoDownloadGeneratedBtn':'r9IptspDownloadGeneratedBtn');if(generatedDlBtn){generatedDlBtn.disabled=false;generatedDlBtn.textContent='↓ Download Original CSV';}const backupName=r9RenamedFileName(type);if(backupName){try{await saveToDriveBackup(backupName,r9State[type].file,'9xxx '+type.toUpperCase(),r9State[type].backupId);}catch(e){console.warn('Drive Backup save failed:',e);}}try{logActivity('9xxx '+type.toUpperCase()+' report generated');renderFlow()}catch(_){};const st=r9$(type==='mno'?'r9MnoUploadStatus':'r9IptspUploadStatus');if(st)st.textContent='Report generated ✓ · Original CSV remains unchanged'+(backupName?' · Original CSV saved to Drive Backup':'');await refreshDriveBackup()}
 
 function r9AutoStatus(type){
  const d=r9State[type];if(!d)return;
@@ -2204,7 +2413,7 @@ function r9Btn(sel){return document.querySelector('#page-r9 button[onclick="'+se
 function r9BtnSel(type,kind){return {gen:"r9Generate('"+type+"')",copy:"r9CopyImage('"+type+"')",csv:"r9DownloadCSV('"+type+"')",up:"r9Upload('"+type+"')"}[kind]}
 function r9MarkBtn(type,kind,label){const b=r9Btn(r9BtnSel(type,kind));if(!b)return;if(!b.dataset.orig)b.dataset.orig=b.textContent;b.textContent=label;b.classList.add('done')}
 function r9ResetBtns(type){['gen','copy','csv','up'].forEach(k=>{const b=r9Btn(r9BtnSel(type,k));if(!b)return;if(b.dataset.orig)b.textContent=b.dataset.orig;b.classList.remove('done')});const u=r9$(type==='mno'?'r9MnoUploadStatus':'r9IptspUploadStatus');if(u)u.textContent=''}
-function r9ToggleSettings(){const p=r9$('r9Settings');if(p.style.display==='block'){p.style.display='none';return}const pass=prompt('Enter settings password');if(pass!==getSettingsPassword())return alert('Incorrect password');r9LoadCfgUI();p.style.display='block'}
+function r9ToggleSettings(){const p=r9$('r9Settings');if(p.style.display==='block'){p.style.display='none';return}askSettingsPassword(()=>{r9LoadCfgUI();p.style.display='block';})}
 function r9CheckUrl(u){if(!u)return 'Paste the Web App URL first.';if(!/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[\w-]+\/exec$/.test(u))return 'URL must look like https://script.google.com/macros/s/XXXX/exec (ends with /exec, not /dev).';return ''}
 function r9FolderUrl(){const v=((r9$('r9DriveFolderLink')&&r9$('r9DriveFolderLink').value)||driveLink()||'').trim();return /^https:\/\//i.test(v)?v:''}
 function r9RenamedFileName(type){
@@ -2265,31 +2474,64 @@ function r9Upload(type){
 }
 function r9UploadBoth(){
  const st=r9$('r9BothStatus');
- const missing=['mno','iptsp'].filter(t=>!r9State[t]).map(t=>t.toUpperCase());
- if(missing.length){alert('Please select both CSV files first. Missing: '+missing.join(' and ')+'.');return;}
+ const missing=['mno','iptsp'].filter(t=>!r9State[t]||!r9State[t].file).map(t=>t.toUpperCase());
+ if(missing.length){alert('Please select both original CSV files first. Missing: '+missing.join(' and ')+'.');return;}
  const mnoName=r9RenamedFileName('mno'),iptspName=r9RenamedFileName('iptsp');
  if(!mnoName||!iptspName){alert('A valid date/time timestamp is missing from one of the CSV files.');return;}
- const url=r9FolderUrl();if(url)window.open(url,'_blank','noopener');
- const first=r9SaveFile('mno'),second=r9SaveFile('iptsp');
- if(!first||!second){st.textContent='Could not prepare both CSV downloads. Check timestamp column settings.';return;}
- st.textContent=(url?'Drive folder opened. ':'Drive folder link is not set. ')+'Two separate CSV files downloaded: '+first+' and '+second+'. No ZIP file is created. Upload both CSV files to the opened Drive folder.';
- const ds=r9$('driveR9DownloadStatus');if(ds)ds.textContent='Downloaded separately: '+first+' · '+second;
- try{logActivity('9xxx MNO + IPTSP CSV files downloaded separately');renderFlow()}catch(_){}
+ const downloadOriginal=(type,name)=>{
+  const originalFile=r9State[type].file;
+  // Use the original uploaded File object directly: preserve its bytes/content exactly.
+  const url=URL.createObjectURL(originalFile);
+  const a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1500);
+  if(r9Flow[type])r9Flow[type].csv=true;
+  return name;
+ };
+ const first=downloadOriginal('mno',mnoName);
+ setTimeout(()=>{
+  const second=downloadOriginal('iptsp',iptspName);
+  st.textContent='Original CSV files downloaded with renamed filenames only: '+first+' and '+second+'. File contents were not changed.';
+  const ds=r9$('driveR9DownloadStatus');if(ds)ds.textContent='Original CSVs downloaded unchanged: '+first+' · '+second;
+  try{renderFlow()}catch(_){}
+ },350);
 }
 
 function confirmDriveToolLink(){
  const input=document.getElementById('driveToolLink');
  const status=document.getElementById('driveToolStatus');
- const value=(input&&input.value||'').trim();
- if(!/^https:\/\//i.test(value)){if(status)status.textContent='Please enter a valid Google Drive link starting with https://';return;}
+ const folder=(input&&input.value||'').trim();
+ const webInput=document.getElementById('driveWebAppUrl');
+ const webUrl=(webInput&&webInput.value||'').trim();
+ if(folder&&!/^https:\/\/(drive\.google\.com|docs\.google\.com)\//i.test(folder)){if(status)status.textContent='Please enter a valid Google Drive folder URL.';return;}
+ if(webUrl&&!/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[\w-]+\/exec$/i.test(webUrl)){if(status)status.textContent='Web App URL must be a deployed Google Apps Script URL ending in /exec.';return;}
+ const savedFolder=(localStorage.getItem('r9DriveFolderLink')||'').trim(),savedWeb=(localStorage.getItem('itblDriveWebAppUrl')||'').trim();
+ if(folder===savedFolder&&webUrl===savedWeb){if(status)status.textContent='No link changes to confirm.';return;}
  askSettingsPassword(()=>{
-   lsSet('r9DriveFolderLink',value);
-   const legacy=document.getElementById('r9DriveFolderLink');if(legacy)legacy.value=value;
-   if(status)status.textContent='Drive folder link confirmed and saved. This same link is now active in the 9xxx report tool.';
-   renderDrive();
+   const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px';
+   ov.innerHTML='<div style="background:#fff;border:2px solid #15803d;border-radius:12px;padding:18px;width:min(94vw,430px);color:#111"><b style="display:block;margin-bottom:10px">Confirm Link Changes</b><label style="display:block;font-size:12px;margin-bottom:5px">Enter settings password again to confirm</label><input id="driveLinkConfirmPassword" type="password" autocomplete="current-password" placeholder="Confirm settings password" style="width:100%;padding:10px;border:1px solid #aaa;border-radius:7px"><div id="driveLinkConfirmError" style="color:#dc2626;font-size:12px;min-height:18px;margin-top:6px"></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn secondary" id="driveLinkCancel">Cancel</button><button class="btn" id="driveLinkSave">Confirm &amp; Save</button></div></div>';
+   document.body.appendChild(ov);
+   const pw=document.getElementById('driveLinkConfirmPassword');pw.focus();
+   document.getElementById('driveLinkCancel').onclick=()=>ov.remove();
+   document.getElementById('driveLinkSave').onclick=()=>{
+     if(pw.value!==getSettingsPassword()){document.getElementById('driveLinkConfirmError').textContent='Password does not match. Nothing was changed.';pw.focus();pw.select();return;}
+     if(folder)lsSet('r9DriveFolderLink',folder);
+     lsSet('itblDriveWebAppUrl',webUrl);
+     const legacy=document.getElementById('r9DriveFolderLink');if(legacy&&folder)legacy.value=folder;
+     ov.remove();
+     if(status)status.textContent='Links confirmed and saved ✓ Folder and Web App URL are now available to the report tools.';
+     renderDrive();
+   };
  });
 }
-function r9OpenDrive(){const v=(r9$('r9DriveFolderLink').value||'').trim();if(!/^https:\/\//.test(v))return alert('Age Google Drive Folder Link paste korun.');try{localStorage.setItem('r9DriveFolderLink',v)}catch(e){}window.open(v,'_blank')}
+function testDriveWebApp(){
+ const input=document.getElementById('driveWebAppUrl');
+ const url=(input&&input.value||localStorage.getItem('itblDriveWebAppUrl')||'').trim();
+ if(!url)return alert('Paste and save the ITBL Auto-Upload Web App URL first.');
+ if(!/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[\w-]+\/exec$/i.test(url))return alert('Enter a deployed Google Apps Script URL ending in /exec.');
+ window.open(url,'_blank','noopener');
+}
+function r9OpenDrive(){const v=(r9$('r9DriveFolderLink').value||'').trim();if(!/^https:\/\//.test(v))return alert('Age Google Drive Folder Link paste korun.');window.open(v,'_blank','noopener')}
 
 function r9ExtractFolderId(value){if(!value)return '';const m=value.match(/folders\/([a-zA-Z0-9_-]+)/);return m?m[1]:value;}
 window.addEventListener('load',()=>{
@@ -2298,11 +2540,48 @@ window.addEventListener('load',()=>{
     if(resetPage){sessionStorage.removeItem('itblResetPageAfterReload');if(resetPage==='dlr'||resetPage==='http')switchReportTab(resetPage);else if(resetPage!=='dashboard')showPage(resetPage);}
   }catch(e){}
 });
-window.addEventListener('load',()=>{r9InitReporter();r9UpdateAutoNames();refreshDriveBackup();try{const st=JSON.parse(localStorage.getItem('r9Statuses')||'{}');if(st.mno)r9$('r9MnoReportStatus').value=st.mno;if(st.iptsp)r9$('r9IptspReportStatus').value=st.iptsp;}catch(e){}['r9MnoReportStatus','r9IptspReportStatus'].forEach(id=>r9$(id).addEventListener('input',e=>{e.target.dataset.userEdited='1';r9SaveStatuses()}));if(r9$('r9DriveEndpoint'))r9$('r9DriveEndpoint').value=localStorage.getItem('r9DriveEndpointV2')||'https://script.google.com/macros/s/AKfycbwiL48gOwxMCyxgiHXRM0W_RanPq2xVCYKl7cgmUpCrE6RuAufxvUqq4uPoLf05PG1a6g/exec';if(r9$('r9DriveFolderLink'))r9$('r9DriveFolderLink').value=localStorage.getItem('r9DriveFolderLink')||'';if(document.getElementById('driveToolLink'))document.getElementById('driveToolLink').value=localStorage.getItem('r9DriveFolderLink')||'';if(r9$('r9DriveFolderLink'))r9$('r9DriveFolderLink').addEventListener('change',()=>localStorage.setItem('r9DriveFolderLink',r9$('r9DriveFolderLink').value.trim()));});
+window.addEventListener('load',()=>{const dfl=document.getElementById('driveToolLink');if(dfl)dfl.value=localStorage.getItem('r9DriveFolderLink')||'';const dwa=document.getElementById('driveWebAppUrl');if(dwa)dwa.value=localStorage.getItem('itblDriveWebAppUrl')||'';r9InitReporter();r9UpdateAutoNames();refreshDriveBackup();try{const st=JSON.parse(localStorage.getItem('r9Statuses')||'{}');if(st.mno)r9$('r9MnoReportStatus').value=st.mno;if(st.iptsp)r9$('r9IptspReportStatus').value=st.iptsp;}catch(e){}['r9MnoReportStatus','r9IptspReportStatus'].forEach(id=>r9$(id).addEventListener('input',e=>{e.target.dataset.userEdited='1';r9SaveStatuses()}));if(r9$('r9DriveEndpoint'))r9$('r9DriveEndpoint').value=localStorage.getItem('r9DriveEndpointV2')||'https://script.google.com/macros/s/AKfycbwiL48gOwxMCyxgiHXRM0W_RanPq2xVCYKl7cgmUpCrE6RuAufxvUqq4uPoLf05PG1a6g/exec';if(r9$('r9DriveFolderLink'))r9$('r9DriveFolderLink').value=localStorage.getItem('r9DriveFolderLink')||'';if(document.getElementById('driveToolLink'))document.getElementById('driveToolLink').value=localStorage.getItem('r9DriveFolderLink')||'';if(r9$('r9DriveFolderLink'))r9$('r9DriveFolderLink').addEventListener('change',()=>localStorage.setItem('r9DriveFolderLink',r9$('r9DriveFolderLink').value.trim()));});
 
 window.addEventListener('load',()=>{try{r9LoadCfgUI()}catch(e){}
  const _df=r9$('r9DriveFolderLink');if(_df){_df.disabled=false;_df.readOnly=true;_df.type='url';_df.placeholder='Paste Google Drive folder link here';const lbl=_df.closest('.field');if(lbl){lbl.style.display='block';const l=lbl.querySelector('label');if(l)l.textContent='Google Drive Folder Link';const n=lbl.querySelector('p');if(n)n.innerHTML='Upload Both opens this folder and downloads the CSV files so you can drop them in. To change the link, use the <b>Drive</b> tool in the sidebar (password required).<span class="actions" style="display:flex;margin-top:6px"><button class="btn small" onclick="openDrive()">Open Folder</button></span>'}}
  });
+
+/* 1xxx MNO + IPTSP report generator: filter 1001-1999 errors and use DLR mapping. */
+const r1State={mno:null,iptsp:null};
+let r1Cfg=null;
+function r1$(id){return document.getElementById(id)}
+function r1DefaultCfg(){return {type:"matrix",showDesc:"yes",highLimit:1000,cClient:"clientId",cCode:"ansResponseCode",cTime:"@timestamp",cGateway:"applicableSmsGateway",mapping:Object.entries(dlrMap||DLR_ERROR_DESCRIPTIONS).map(([k,v])=>k+"="+v).join("\n")}}
+function r1GetCfg(){let saved={};try{saved=JSON.parse(localStorage.getItem("r1MnoCfg")||"{}")}catch(e){}const cfg=Object.assign(r1DefaultCfg(),saved);if(cfg.highLimit===100)cfg.highLimit=1000;return cfg}
+function r1ParseMap(t){const o={};String(t||"").split(/\r?\n/).forEach(line=>{const m=line.match(/^\s*(\d{3,5})\s*[=:\-]\s*(.+?)\s*$/);if(m)o[m[1]]=m[2]});return o}
+function r1LoadCfgUI(){r1Cfg=r1GetCfg();const ids={type:"r1ReportType",showDesc:"r1ShowDesc",cClient:"r1ColClient",cCode:"r1ColCode",cTime:"r1ColTime",cGateway:"r1ColGateway",highLimit:"r1HighLimit",mapping:"r1Mapping"};Object.keys(ids).forEach(k=>{const el=r1$(ids[k]);if(el)el.value=r1Cfg[k]??""})}
+function r1SaveCfg(){r1Cfg={type:r1$("r1ReportType").value,showDesc:r1$("r1ShowDesc").value,cClient:r1$("r1ColClient").value.trim(),cCode:r1$("r1ColCode").value.trim(),cTime:r1$("r1ColTime").value.trim(),cGateway:r1$("r1ColGateway").value.trim(),highLimit:Math.max(1,Number(r1$("r1HighLimit").value)||1000),mapping:r1$("r1Mapping").value};try{localStorage.setItem("r1MnoCfg",JSON.stringify(r1Cfg))}catch(e){}r1$("r1CfgStatus").textContent="Settings saved ✓";["mno","iptsp"].forEach(t=>{if(r1State[t])r1Render(t,false)})}
+function r1ResetMap(){r1$("r1Mapping").value=Object.entries(dlrMap||DLR_ERROR_DESCRIPTIONS).map(([k,v])=>k+"="+v).join("\n");r1SaveCfg();r1$("r1CfgStatus").textContent="Mapping reset from DLR Report ✓"}
+function r1ToggleSettings(){const p=r1$("r1Settings");if(p.style.display==="block"){p.style.display="none";return}askSettingsPassword(()=>{r1LoadCfgUI();p.style.display="block";})}
+function r1ReporterNames(){const settings=getSettings();return {names:settings.reporterNames&&settings.reporterNames.some(Boolean)?settings.reporterNames:["Ferdous","Shuvo","Borhan","Mamun","Imtiaj","Nazmul","Mosahid","Apu","Rahim","", ""],selected:settings.selectedReporter??-1}}
+function r1InitReporter(){const {names,selected}=r1ReporterNames(),grid=r1$("r1ReporterGrid");if(!grid)return;grid.innerHTML="";for(let i=0;i<11;i++){const item=document.createElement("div");item.className="reporter-item";item.innerHTML=`<input type="checkbox" name="r1ReporterSelect" value="${i}" aria-label="Select reporter"><input type="text" class="reporter-name-input" placeholder="Person ${i+1}" aria-label="Person ${i+1} name">`;const cb=item.querySelector('input[type="checkbox"]'),inp=item.querySelector('input[type="text"]');inp.value=names[i]||"";cb.checked=selected===i;cb.addEventListener("change",()=>{if(cb.checked)grid.querySelectorAll('input[type="checkbox"]').forEach(x=>{if(x!==cb)x.checked=false});r1SaveReporter()});inp.addEventListener("input",r1SaveReporter);grid.appendChild(item)}r1UpdateReporterDisplay()}
+function r1GetReporter(){const cb=r1$("r1ReporterGrid")?.querySelector('input[name="r1ReporterSelect"]:checked');if(!cb)return "Not specified";return cb.closest(".reporter-item").querySelector('input[type="text"]').value.trim()||"Name not entered"}
+function r1SaveReporter(){const grid=r1$("r1ReporterGrid");if(!grid)return;const names=[...grid.querySelectorAll(".reporter-name-input")].map(x=>x.value),cb=grid.querySelector('input[name="r1ReporterSelect"]:checked'),selected=cb?Number(cb.value):-1,settings=getSettings();settings.reporterNames=names;settings.selectedReporter=selected;lsSet("opshubDLRSettings_v2",JSON.stringify(settings));r1UpdateReporterDisplay();const g9=r9$("r9ReporterGrid");if(g9){[...g9.querySelectorAll(".reporter-name-input")].forEach((x,i)=>x.value=names[i]||"");[...g9.querySelectorAll('input[name="r9ReporterSelect"]')].forEach(x=>x.checked=Number(x.value)===selected)}["mno","iptsp"].forEach(t=>{if(r1State[t])r1Render(t,false)})}
+function r1UpdateReporterDisplay(){const el=r1$("r1ReporterDisplay");if(el)el.textContent="Report Prepared By: "+r1GetReporter()}
+function r1SaveStatuses(){try{localStorage.setItem("r1Statuses",JSON.stringify({mno:r1$("r1MnoReportStatus").value,iptsp:r1$("r1IptspReportStatus").value}))}catch(e){}["mno","iptsp"].forEach(t=>{if(r1State[t])r1Render(t,false)})}
+function r1Name(type){const d=r1State[type],dt=d&&d.times.length?d.times[0]:new Date();const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(dt);const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));return `X1_${type==="mno"?"M":"I"}_${v.year}${v.month}${v.day}_${v.hour}.csv`}
+function r1UpdateAutoNames(){const el=r1$("r1AutoNames");if(!el)return;const lines=[];if(r1State.mno)lines.push(r1Name("mno"));if(r1State.iptsp)lines.push(r1Name("iptsp"));el.value=lines.join("\n");const link=r1$("r1DriveFolderLink");if(link)link.value=localStorage.getItem("r9DriveFolderLink")||""}
+function r1Load(type){const file=r1$(type==="mno"?"r1MnoFile":"r1IptspFile").files[0];if(!file)return;const status=r1$(type==="mno"?"r1MnoStatus":"r1IptspStatus"),out=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");status.textContent="Reading CSV…";const reader=new FileReader();reader.onerror=()=>status.textContent="Could not read file.";reader.onload=()=>{try{const rows=r9ParseCSV(reader.result);if(rows.length<2)throw Error("CSV has no data rows.");const headers=rows.shift().map(x=>String(x).trim().replace(/^\uFEFF/,"").toLowerCase()),cfg=r1GetCfg(),idx=n=>headers.findIndex(x=>x===String(n||"").trim().toLowerCase()),ci=idx(cfg.cClient),ri=idx(cfg.cCode),ti=idx(cfg.cTime),gi=idx(cfg.cGateway);if(ri<0)throw Error("Response code column '"+cfg.cCode+"' was not found.");if(ci<0)throw Error("Client column '"+cfg.cClient+"' was not found.");const mapping=r1ParseMap(cfg.mapping),selected=[],times=[];rows.forEach(row=>{const dt=ti>=0?r9Date(row[ti]):null;if(dt)times.push(dt);const raw=String(row[ri]??"").trim().replace(/\.0$/,""),code=raw.replace(/^0+(?=\d)/,"");if(!/^1\d{3}$/.test(code)||code==="1000")return;selected.push({client:String(row[ci]||"Unknown").trim()||"Unknown",gateway:gi>=0?String(row[gi]||"").trim():"",code,message:mapping[code]||"Unknown Error Code"})});if(!selected.length)throw Error("No 1xxx error-code rows found in this CSV (1000 Success is excluded).");times.sort((a,b)=>a-b);const counts={},matrix={},groups={};selected.forEach(x=>{counts[x.code]=(counts[x.code]||0)+1;const key=x.client+"|||"+x.gateway;groups[key]=groups[key]||{client:x.client,gateway:x.gateway};matrix[key]=matrix[key]||{};matrix[key][x.code]=(matrix[key][x.code]||0)+1});const codes=Object.keys(counts).sort((a,b)=>Number(a)-Number(b));r1State[type]={file,originalFile:file,raw:String(reader.result),total:selected.length,times,counts,matrix,groups,codes,mapping,selected,sourceRows:rows.length,backupId:"1xxx "+type.toUpperCase()+"::"+Date.now()+"::"+Math.random().toString(36).slice(2)};saveToDriveBackup(r1Name(type),file,"1xxx "+type.toUpperCase(),r1State[type].backupId).then(()=>refreshDriveBackup()).catch(e=>console.warn("Original 1xxx CSV backup failed:",e));const dl=r1$(type==="mno"?"r1MnoDownloadBtn":"r1IptspDownloadBtn");dl.disabled=false;dl.textContent="↓ Download Original CSV";status.textContent=`✓ Uploaded: ${file.name} · ${selected.length.toLocaleString()} matching 1xxx error rows`;status.className="file-status ok";out.textContent="CSV uploaded. Click Generate to create the report.";r1UpdateAutoNames();r1Render(type,false);try{logActivity("1xxx "+type.toUpperCase()+" CSV uploaded: "+file.name)}catch(e){}}catch(e){r1State[type]=null;status.textContent="Upload error";alert("1xxx "+type.toUpperCase()+" CSV error: "+e.message);r1UpdateAutoNames()}};reader.readAsText(file)}
+function r1Render(type,generated=true){const d=r1State[type];if(!d)return;const cfg=r1GetCfg(),mapping=r1ParseMap(cfg.mapping),period=d.times.length?r9FormatDate(d.times[0])+" - "+r9FormatDate(d.times[d.times.length-1]):"Time range unavailable",status=r9Esc(r1$(type==="mno"?"r1MnoReportStatus":"r1IptspReportStatus").value||"Normal"),label=type.toUpperCase();let html='<div class="report r1-report" style="width:100%;overflow:auto;background:#fff"><div class="report-header" style="margin-bottom:8px;justify-content:flex-start"><div class="r9-report-brand"><img class="r9-report-logo" src="'+LOGO_SRC+'" alt="Infozillion Teletech BD logo"><div class="r9-report-brand-text"><strong>INFOZILLION TELETECH BD LTD.</strong><span>SERVICE ASSURANCE DEPARTMENT</span></div></div></div><h2>1xxx Error Report — '+label+'</h2><div class="period">'+r9Esc(period)+'</div>';
+ if(cfg.type==="summary"){html+='<table><thead><tr><th>Response Code</th><th>Description</th><th>Count</th></tr></thead><tbody>';d.codes.forEach(c=>html+='<tr><td>'+r9Esc(c)+'</td><td>'+r9Esc(mapping[c]||"Unknown Error Code")+'</td><td style="text-align:right">'+d.counts[c]+'</td></tr>');html+='<tr><th colspan="2">Grand Total</th><th style="text-align:right">'+d.total+'</th></tr></tbody></table>'}
+ else{const desc=cfg.showDesc==="yes";html+='<table><thead><tr><th>Client ID</th><th>Gateway</th>'+d.codes.map(c=>'<th>'+r9Esc(c)+(desc?'<br><small style="font-weight:400">'+r9Esc(mapping[c]||"Unknown Error Code")+'</small>':'')+'</th>').join("")+'<th>Grand Total</th></tr></thead><tbody>';const sums={};d.codes.forEach(c=>sums[c]=0);let grand=0;Object.keys(d.matrix).sort((a,b)=>a.localeCompare(b)).forEach(key=>{const g=d.groups[key];let total=0;html+='<tr><th>'+r9Esc(g.client)+'</th><td>'+r9Esc(g.gateway||"—")+'</td>';d.codes.forEach(c=>{const n=d.matrix[key][c]||0;total+=n;sums[c]+=n;html+='<td style="text-align:right">'+(n||"")+'</td>'});grand+=total;html+='<td style="text-align:right">'+total+'</td></tr>'});html+='<tr><th colspan="2">Grand Total</th>'+d.codes.map(c=>'<th style="text-align:right">'+sums[c]+'</th>').join("")+'<th style="text-align:right">'+grand+'</th></tr></tbody></table>'}
+ const highLimit=Math.max(1,Number(cfg.highLimit)||1000),highCodes=d.codes.filter(c=>d.counts[c]>highLimit).sort((a,b)=>d.counts[b]-d.counts[a]),highNote=d.noted&&highCodes.length?'<br><span class="high-count-note">⚠ High count: '+highCodes.map(c=>'Code '+r9Esc(c)+' — '+r9Esc(mapping[c]||'Unknown Error Code')+' = '+d.counts[c].toLocaleString()).join(' | ')+'</span>':'';html+='<div class="report-meta">Report Prepared By: '+r9Esc(r1GetReporter())+'<br>Status: '+status+highNote+'</div></div>';r1$(type==="mno"?"r1MnoPreview":"r1IptspPreview").innerHTML=html;if(generated)r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus").textContent="Report generated ✓"}
+async function r1Generate(type){const d=r1State[type];if(!d)return alert("Upload the "+type.toUpperCase()+" CSV first.");d.noted=true;["image","text"].forEach(k=>{const id="r1"+(type==="mno"?"Mno":"Iptsp")+(k==="image"?"CopyImageBtn":"CopyTextBtn"),b=r1$(id);if(b&&b.dataset.originalLabel){b.textContent=b.dataset.originalLabel;b.classList.remove("done")}});r1Render(type,true);const name=r1Name(type),st=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");try{await saveToDriveBackup(name,d.file,"1xxx "+type.toUpperCase(),d.backupId);st.textContent="Report generated ✓ · Original CSV saved unchanged (uploaded file bytes) to Drive Tool as "+name;await refreshDriveBackup()}catch(e){st.textContent="Report generated ✓ · Drive backup failed: "+e.message}try{logActivity("1xxx "+type.toUpperCase()+" report generated")}catch(e){}}
+function r1DownloadCSV(type){const d=r1State[type];if(!d)return alert("Upload the "+type.toUpperCase()+" CSV first.");const name=r1Name(type),url=URL.createObjectURL(d.file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1200);const b=r1$(type==="mno"?"r1MnoDownloadBtn":"r1IptspDownloadBtn");b.textContent="✓ Original CSV Downloaded";b.classList.add("done")}
+function r1SetCopied(type,kind,label){const id="r1"+(type==="mno"?"Mno":"Iptsp")+(kind==="image"?"CopyImageBtn":"CopyTextBtn"),b=r1$(id);if(!b)return;if(!b.dataset.originalLabel)b.dataset.originalLabel=b.textContent;b.textContent=label;b.classList.add("done");}
+function r1CopyText(type){const d=r1State[type];if(!d)return alert("Upload the "+type.toUpperCase()+" CSV first.");if(!d.times.length)return alert("No valid timestamp found in the CSV.");const prefix=type.toUpperCase(),fmt=dt=>{const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],p=n=>String(n).padStart(2,"0");return months[dt.getMonth()]+" "+p(dt.getDate())+", "+dt.getFullYear()+" @ "+p(dt.getHours())+":"+p(dt.getMinutes())+":"+p(dt.getSeconds())+"."+String(dt.getMilliseconds()).padStart(3,"0")},reporter=r1GetReporter()==="Not specified"?"":r1GetReporter(),status=(r1$(type==="mno"?"r1MnoReportStatus":"r1IptspReportStatus").value||"Normal").trim(),content=prefix+",\n"+fmt(d.times[0])+" - "+fmt(d.times[d.times.length-1])+"\n\nReport Prepared By: "+reporter+"\nStatus  : "+status;copyTextSmart(content).then(ok=>{const st=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");if(ok){r1SetCopied(type,"text","✅ Copied!");st.textContent="✓ "+prefix+" text copied.";}else st.textContent="Could not copy text.";});}
+async function r1CopyImage(type){const preview=r1$(type==="mno"?"r1MnoPreview":"r1IptspPreview"),el=preview&&preview.querySelector(".report"),st=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");if(!el)return alert("Generate the "+type.toUpperCase()+" report first.");try{if(!window.html2canvas||!navigator.clipboard||!window.ClipboardItem||!navigator.clipboard.write||!window.isSecureContext)throw Error("Image clipboard requires HTTPS or localhost and browser permission.");const captureWidth=Math.max(1,preview.clientWidth,el.clientWidth,el.scrollWidth,Math.ceil(el.getBoundingClientRect().width));const canvas=await html2canvas(el,{backgroundColor:"#ffffff",scale:2,useCORS:true,windowWidth:Math.max(document.documentElement.clientWidth,captureWidth),width:captureWidth,scrollX:0,scrollY:0,onclone:(doc)=>{const cloned=doc.querySelector("#"+preview.id+" .report");if(cloned){cloned.style.display="block";cloned.style.width=captureWidth+"px";cloned.style.minWidth=captureWidth+"px";cloned.style.maxWidth="none";cloned.style.margin="0";cloned.style.boxSizing="border-box";cloned.style.overflow="visible";const table=cloned.querySelector("table");if(table){table.style.width="100%";table.style.minWidth="100%";table.style.maxWidth="none";}}}}),blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("Could not create image.")),"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);r1SetCopied(type,"image","✅ Copied!");st.textContent="✓ "+type.toUpperCase()+" image copied in full width. Press Ctrl+V now.";}catch(e){st.textContent="Image copy failed: "+e.message;alert("Image copy failed: "+e.message)}}
+function r1FolderUrl(){const v=(localStorage.getItem("r9DriveFolderLink")||"").trim();return /^https:\/\//i.test(v)?v:""}
+function r1OpenFolder(){const url=r1FolderUrl();if(!url)return alert("Set the Google Drive folder link from the Drive Tool first.");window.open(url,"_blank","noopener")}
+function r1UploadBoth(){const missing=["mno","iptsp"].filter(t=>!r1State[t]||!r1State[t].file);if(missing.length)return alert("Please upload both 1xxx MNO and IPTSP CSV files first. Missing: "+missing.map(x=>x.toUpperCase()).join(" and ")+".");const folder=r1FolderUrl();if(folder)window.open(folder,"_blank","noopener");const download=(type)=>{const d=r1State[type],name=r1Name(type),url=URL.createObjectURL(d.file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1500);return name};const first=download("mno");setTimeout(()=>{const second=download("iptsp");r1$("r1BothStatus").textContent=(folder?"Google Drive folder opened. ":"⚠ Set the Drive folder link in Drive Tool. ")+"Downloaded: "+first+" and "+second+". Drop both files into the opened folder."},350)}
+function r1InitPage(){r1LoadCfgUI();r1InitReporter();try{const st=JSON.parse(localStorage.getItem("r1Statuses")||"{}");if(st.mno)r1$("r1MnoReportStatus").value=st.mno;if(st.iptsp)r1$("r1IptspReportStatus").value=st.iptsp}catch(e){}r1UpdateAutoNames()}
+window.addEventListener("load",()=>{try{r1InitPage()}catch(e){}});
+
+
 </script>
 </body>
 </html>
