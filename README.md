@@ -584,7 +584,14 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 <main class="content extra-page" id="page-drive" data-title="Drive" style="display:none">
   <h1 class="page-title">Google Drive Tool</h1>
   <div class="page-reset-toolbar"><button class="btn small secondary" type="button" onclick="resetCurrentPage()">🔄 Reset Page</button></div>
-  <section class="card">
+  <section class="card" id="driveLockBar">
+    <div class="card-body" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="small-note" style="flex:1;min-width:180px;margin:0">🔒 Google Drive destination is fixed and hidden. Enter the settings password to view or change it.</span>
+      <button class="btn" type="button" onclick="unlockDriveDest()">🔓 Unlock Drive Settings</button>
+      <button class="btn secondary" type="button" onclick="openDrive()">Open Drive Folder</button>
+    </div>
+  </section>
+  <section class="card" id="driveDestCard" style="display:none">
     <div class="card-title">Google Drive Destination</div>
     <div class="card-body">
       <div class="field">
@@ -601,6 +608,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
         <button class="btn" onclick="confirmDriveToolLink()">Change / Confirm Links 🔒</button>
         <button class="btn secondary" onclick="openDrive()">Open Drive Folder</button>
         <button class="btn secondary" onclick="testDriveWebApp()">Test Web App</button>
+        <button class="btn secondary" type="button" onclick="lockDriveDest()">🔒 Hide / Lock</button>
       </div>
       <div id="driveToolStatus" class="small-note" style="margin-top:10px"></div>
     </div>
@@ -892,6 +900,24 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 </div>
 </div>
 
+<script>
+/* ===== FIXED GOOGLE DRIVE DESTINATION (change only via password-protected Drive Tool) ===== */
+(function(){
+  var FIXED_FOLDER="https://drive.google.com/drive/u/7/folders/1rBZmHLKOvxlTZJQ2AN_480iT2FYMWM7H";
+  var FIXED_WEBAPP="https://script.google.com/macros/s/AKfycbyHS6A5rHDunIeBqtDtt3hrZvxZ7RjMtnwErpcJLvsaj15WXdOnEXIE_HsctGehfiuz_g/exec";
+  var FIXED_VER="fixed-v1";
+  try{
+    if(localStorage.getItem("itblDriveFixedVer")!==FIXED_VER){
+      localStorage.setItem("r9DriveFolderLink",FIXED_FOLDER);
+      localStorage.setItem("itblDriveWebAppUrl",FIXED_WEBAPP);
+      localStorage.setItem("itblDriveFixedVer",FIXED_VER);
+    }else{
+      if(!(localStorage.getItem("r9DriveFolderLink")||"").trim())localStorage.setItem("r9DriveFolderLink",FIXED_FOLDER);
+      if(!(localStorage.getItem("itblDriveWebAppUrl")||"").trim())localStorage.setItem("itblDriveWebAppUrl",FIXED_WEBAPP);
+    }
+  }catch(e){}
+})();
+</script>
 <script>
 /*
  * ITBL REPORT GENERATOR — SOURCE CODE GUIDE
@@ -2582,6 +2608,27 @@ function r1InitPage(){r1LoadCfgUI();r1InitReporter();try{const st=JSON.parse(loc
 window.addEventListener("load",()=>{try{r1InitPage()}catch(e){}});
 
 
+
+/* Password-gated visibility of the Google Drive Destination card */
+function unlockDriveDest(){
+  askSettingsPassword(function(){
+    var c=document.getElementById('driveDestCard'),b=document.getElementById('driveLockBar');
+    if(c)c.style.display='';if(b)b.style.display='none';
+    var dfl=document.getElementById('driveToolLink');if(dfl)dfl.value=localStorage.getItem('r9DriveFolderLink')||'';
+    var dwa=document.getElementById('driveWebAppUrl');if(dwa)dwa.value=localStorage.getItem('itblDriveWebAppUrl')||'';
+  });
+}
+function lockDriveDest(){
+  var c=document.getElementById('driveDestCard'),b=document.getElementById('driveLockBar');
+  if(c)c.style.display='none';if(b)b.style.display='';
+  var dfl=document.getElementById('driveToolLink');if(dfl)dfl.value='';
+  var dwa=document.getElementById('driveWebAppUrl');if(dwa)dwa.value='';
+}
+(function(){
+  var _sp=window.showPage;
+  if(typeof _sp==='function')window.showPage=function(k){try{if(k!=='drive')lockDriveDest();}catch(e){}return _sp.apply(this,arguments);};
+})();
+window.addEventListener('load',function(){setTimeout(lockDriveDest,0);});
 </script>
 </body>
 </html>
