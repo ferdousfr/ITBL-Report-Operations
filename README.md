@@ -2291,6 +2291,30 @@ async function downloadAllDriveBackup(){try{const items=(await getDriveBackupFil
 function driveFolderIdFromUrl(url){const m=String(url||'').match(/\/folders\/([a-zA-Z0-9_-]+)/);return m?m[1]:'';}
 function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]||'');r.onerror=()=>reject(r.error||new Error('Could not read original CSV bytes.'));r.readAsDataURL(blob);});}
 const driveUploadStates=new Map();
+/* ===== Duplicate-upload protection: remember what is already in Drive (per folder + file name + size + content hash) ===== */
+const DRIVE_UPLOADED_KEY='itblDriveUploadedMap';
+const driveFpCache=new Map();
+function driveUploadedMap(){try{return JSON.parse(localStorage.getItem(DRIVE_UPLOADED_KEY)||'{}')}catch(e){return {}}}
+function driveMarkUploaded(fp){const m=driveUploadedMap();m[fp]=Date.now();try{localStorage.setItem(DRIVE_UPLOADED_KEY,JSON.stringify(m))}catch(e){}}
+async function driveFingerprint(item){
+  const folderId=driveFolderIdFromUrl((localStorage.getItem('r9DriveFolderLink')||'').trim());
+  const ck=item.id+'|'+folderId;
+  if(driveFpCache.has(ck))return driveFpCache.get(ck);
+  let h='';
+  try{if(window.crypto&&crypto.subtle){const buf=await item.blob.arrayBuffer();const d=await crypto.subtle.digest('SHA-256',buf);h=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');}}catch(e){}
+  const fp=[folderId,item.name,item.blob.size,h].join('|');
+  driveFpCache.set(ck,fp);return fp;
+}
+async function syncUploadedStates(items){
+  const m=driveUploadedMap();
+  for(const item of items){
+    if(!(item.blob instanceof Blob))continue;
+    const fp=await driveFingerprint(item);
+    const cur=driveUploadStates.get(item.id);
+    if(m[fp]){if(!cur||cur.state!=='pending')driveUploadStates.set(item.id,{state:'success',message:'Already uploaded to this Drive folder',updatedAt:m[fp]});}
+    else if(cur&&cur.state==='success')driveUploadStates.delete(item.id);
+  }
+}
 function setDriveUploadState(id,state,message=''){
  driveUploadStates.set(id,{state,message,updatedAt:Date.now()});
  const row=[...document.querySelectorAll('.drive-backup-item')].find(el=>el.dataset.driveBackupId===String(id));
@@ -2315,8 +2339,11 @@ async function uploadOriginalBackupToDrive(item,endpoint,folderId){
 async function uploadAllDriveBackupToGoogleDrive(){
  const btn=document.getElementById('driveBackupDownloadUpload'),st=document.getElementById('driveBackupStatus');
  try{
-  const items=(await getDriveBackupFiles()).filter(x=>x.blob instanceof Blob);
-  if(!items.length)return alert('No exact-original CSV backups are available. Upload the source CSVs and generate the reports first.');
+  const allItems=(await getDriveBackupFiles()).filter(x=>x.blob instanceof Blob);
+  if(!allItems.length)return alert('No exact-original CSV backups are available. Upload the source CSVs and generate the reports first.');
+  const _um=driveUploadedMap(),items=[];let skipped=0;
+  for(const it of allItems){const fp=await driveFingerprint(it);if(_um[fp]){skipped++;driveUploadStates.set(it.id,{state:'success',message:'Already uploaded to this Drive folder',updatedAt:_um[fp]});}else items.push(it);}
+  if(!items.length){await refreshDriveBackup();if(st)st.textContent='✓ All '+allItems.length+' file(s) are already uploaded to Google Drive. Nothing new to upload.';return alert('All files are already uploaded to Google Drive. No duplicate upload was made.');}
   const endpoint=(localStorage.getItem('itblDriveWebAppUrl')||'').trim();
   const folderUrl=(localStorage.getItem('r9DriveFolderLink')||'').trim();
   const folderId=driveFolderIdFromUrl(folderUrl);
@@ -2328,20 +2355,20 @@ async function uploadAllDriveBackupToGoogleDrive(){
     const item=items[i];setDriveUploadState(item.id,'pending');
     if(st)st.textContent='⏳ Pending · '+(i+1)+' of '+items.length+': '+item.name;
     await refreshDriveBackup();
-    try{await uploadOriginalBackupToDrive(item,endpoint,folderId);setDriveUploadState(item.id,'success');uploaded++;}
+    try{await uploadOriginalBackupToDrive(item,endpoint,folderId);driveMarkUploaded(await driveFingerprint(item));setDriveUploadState(item.id,'success');uploaded++;}
     catch(err){setDriveUploadState(item.id,'failed',err.message);failed++;}
     await refreshDriveBackup();
     if(st)st.textContent='✓ Uploaded '+uploaded+' · ✕ Failed '+failed+' of '+items.length+' file(s).'+(i<items.length-1?' Next file pending…':'');
     if(i<items.length-1)await new Promise(resolve=>setTimeout(resolve,900));
   }
-  if(st)st.textContent='Upload finished: ✓ '+uploaded+' uploaded · ✕ '+failed+' failed. No files were downloaded.';
+  if(st)st.textContent='Upload finished: ✓ '+uploaded+' uploaded · ↷ '+skipped+' already uploaded (skipped) · ✕ '+failed+' failed. No files were downloaded.';
  }catch(e){if(st)st.textContent='✕ Upload failed: '+e.message;alert('Google Drive upload could not complete: '+e.message);}
  finally{if(btn)btn.disabled=false;}
 }
 async function refreshDriveBackup(){
  const list=document.getElementById("driveBackupList"),btn=document.getElementById("driveBackupDownloadAll"),autoBtn=document.getElementById('driveBackupDownloadUpload'),status=document.getElementById("driveBackupStatus");if(!list)return;
  try{
-  const items=await getDriveBackupFiles(),downloaded=driveDownloadedMap(),available=items.filter(item=>item.blob instanceof Blob);
+  const items=await getDriveBackupFiles();await syncUploadedStates(items);const downloaded=driveDownloadedMap(),available=items.filter(item=>item.blob instanceof Blob);
   list.innerHTML=items.length?items.map(item=>{const done=!!downloaded[item.id],valid=item.blob instanceof Blob,up=driveUploadStates.get(item.id)||{},upBadge=up.state==='pending'?'<span class="drive-upload-state drive-upload-pending">⏳ Pending</span>':up.state==='success'?'<span class="drive-upload-state drive-upload-success">✓ Uploaded</span>':up.state==='failed'?'<span class="drive-upload-state drive-upload-failed" title="'+escapeHTML(up.message||'Upload failed')+'">✕ Failed</span>':'';return `<div class="file-status drive-backup-item" data-drive-backup-id="${escapeHTML(String(item.id))}"><span class="drive-backup-info"><b>${escapeHTML(item.name)}</b> ${upBadge} ${done&&valid?'<span style="color:#16834a;font-weight:800">✓ Downloaded</span>':!valid?'<span style="color:#b45309;font-weight:800">⚠ Re-upload required</span>':''}<br><small>${escapeHTML(item.reportType)} · ${new Date(item.createdAt).toLocaleString()}</small>${up.state==='failed'&&up.message?'<br><small style="color:#b42318">'+escapeHTML(up.message)+'</small>':''}</span><button class="btn small ${done&&valid?'done':'secondary'}" ${valid?'':'disabled'} onclick='downloadOneDriveBackup(${JSON.stringify(item.id).replace(/</g,"\\u003c")})'>${!valid?'Re-upload CSV':done?'✓ Downloaded':'↓ Download CSV'}</button></div>`}).join(""):'<div class="file-status">No generated CSV files yet. Generate a report to add its auto-renamed CSV here.</div>';
   if(btn){btn.disabled=!available.length;btn.textContent="↓ Download All ("+available.length+" files)";}
   if(autoBtn)autoBtn.disabled=!available.length;
