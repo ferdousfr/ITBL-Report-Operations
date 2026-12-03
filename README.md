@@ -437,6 +437,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 #page-r1 #r1MnoPreview > .report table,#page-r1 #r1IptspPreview > .report table{display:table!important;width:100%!important;min-width:100%!important;max-width:none!important;table-layout:auto!important;border-collapse:collapse!important;}
 @media(max-width:850px){#page-r1 > section.card:has(#r1MnoPreview),#page-r1 > section.card:has(#r1IptspPreview){width:100%!important;max-width:100%!important;margin:10px 0 16px!important;}#page-r1 #r1MnoPreview,#page-r1 #r1IptspPreview{overflow-x:auto!important;}#page-r1 #r1MnoPreview > .report,#page-r1 #r1IptspPreview > .report{width:100%!important;min-width:100%!important;}}
 
+#r9ReporterDisplay,#r1ReporterDisplay{display:none!important}
 /* 1xxx report card: no frame line (also in copied image) */
 .report.r1-report,#r1MnoPreview .report,#r1IptspPreview .report{border:0!important;box-shadow:none!important;outline:0!important}
 /* ===== Maintenance / Tracking / dashboard notice ===== */
@@ -677,6 +678,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
       <div class="field"><label for="secCurrentPassword">Current Password</label><div class="password-input-wrap"><input id="secCurrentPassword" type="password" autocomplete="current-password" placeholder="Enter current password"><button class="password-toggle" type="button" onclick="togglePasswordVisibility('secCurrentPassword',this)" aria-controls="secCurrentPassword" aria-label="Show current password">Show</button></div></div>
       <div class="field"><label for="secNewPassword">New Password</label><div class="password-input-wrap"><input id="secNewPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters"><button class="password-toggle" type="button" onclick="togglePasswordVisibility('secNewPassword',this)" aria-controls="secNewPassword" aria-label="Show new password">Show</button></div></div>
       <div class="field"><label for="secConfirmPassword">Confirm New Password</label><div class="password-input-wrap"><input id="secConfirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password"><button class="password-toggle" type="button" onclick="togglePasswordVisibility('secConfirmPassword',this)" aria-controls="secConfirmPassword" aria-label="Show confirmed password">Show</button></div></div>
+      <p class="small-note sync-status"></p>
       <div id="secPasswordMessage" role="status" style="min-height:20px;margin:8px 0;color:#166534"></div>
       <button class="btn" type="button" onclick="changeSettingsPassword()">Save New Password</button>
     </div>
@@ -692,6 +694,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
       <textarea id="maintText" placeholder="e.g. Scheduled maintenance on 05 Dec 2026, 02:00–04:00 AM (BD time). SMS gateway may be unavailable."></textarea>
       <div class="actions" style="margin-top:10px"><button class="btn" onclick="maintPublish()">📢 Publish &amp; Save 🔒</button><button class="btn secondary" onclick="maintRemove()">🗑️ Remove Notice 🔒</button></div>
       <div id="maintStatus" class="small-note" style="margin-top:8px"></div>
+      <p class="small-note sync-status"></p>
     </div>
   </section>
 </main>
@@ -706,7 +709,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
     <div class="card-title"><span>Access History</span><span><button class="btn small secondary" onclick="trackExport()">↓ Export CSV</button> <button class="btn small secondary" onclick="trackClear()">🧹 Clear History 🔒</button></span></div>
     <div class="card-body">
       <div class="trk-wrap" id="trkHist"></div>
-      <p class="small-note">Every visit is logged with BD time, public IP, IP type, local/private IP (when the browser allows it), approximate location, service provider and device. History is stored in this browser only and is kept for 48 hours; older records are deleted automatically.</p>
+      <p class="small-note">Every visit is logged with BD time, public IP, IP type, local/private IP (when the browser allows it), approximate location, service provider and device. Records are kept for 72 hours and then deleted automatically.</p><p class="small-note" id="trkSource"></p>
     </div>
   </section>
 </main>
@@ -1001,6 +1004,8 @@ const LOGO_SRC="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAV4AAABmCAYAAACDdf
  * SECURITY SETTINGS — shared password for protected report settings and FAQ save
  * Password: fr  (small letters). Change SETTINGS_PASSWORD to update.
  * ============================================================ */
+/* Paste the deployed Web App URL of ITBL_Central_AppsScript.gs here (one time). Empty = this browser only. */
+const ITBL_CENTRAL="";
 const SETTINGS_PASSWORD="fr";
 const SETTINGS_PASSWORD_KEY="itblSettingsPassword";
 function getSettingsPassword(){return lsGet(SETTINGS_PASSWORD_KEY)||SETTINGS_PASSWORD;}
@@ -1012,14 +1017,20 @@ function togglePasswordVisibility(inputId,button){
   button.setAttribute("aria-label",(reveal?"Hide":"Show")+" password");
   input.focus();
 }
-function changeSettingsPassword(){
+async function changeSettingsPassword(){
   const cur=document.getElementById("secCurrentPassword"),nw=document.getElementById("secNewPassword"),cf=document.getElementById("secConfirmPassword"),msg=document.getElementById("secPasswordMessage");
   if(!cur||!nw||!cf||!msg)return;
   msg.style.color="#b91c1c";
-  if(cur.value!==getSettingsPassword()){msg.textContent="Current password is incorrect.";return;}
+  if(!ITBL_CENTRAL&&cur.value!==getSettingsPassword()){msg.textContent="Current password is incorrect.";return;}
   if(nw.value.length<6){msg.textContent="New password must be at least 6 characters.";return;}
   if(nw.value!==cf.value){msg.textContent="New password and confirmation do not match.";return;}
   if(nw.value===cur.value){msg.textContent="Choose a different password.";return;}
+  if(ITBL_CENTRAL){
+    msg.style.color="#555";msg.textContent="Saving…";
+    const r=await centralCall({action:"setpw",pw:cur.value,newpw:nw.value});
+    if(r&&r.success){lsRawSet(SETTINGS_PASSWORD_KEY,nw.value);window.__itblPw=nw.value;window.__itblPwAt=Date.now();cur.value=nw.value=cf.value="";msg.style.color="#166534";msg.textContent="Password changed successfully for all computers.";return}
+    msg.style.color="#b91c1c";msg.textContent=r&&r.wrong?"Current password is incorrect.":(r&&r.message)||"Cannot reach the server. Password not changed.";return;
+  }
   lsSet(SETTINGS_PASSWORD_KEY,nw.value);
   cur.value=nw.value=cf.value="";msg.style.color="#166534";msg.textContent="Password changed successfully. The new password is now used across all protected settings in this browser.";
 }
@@ -1035,9 +1046,19 @@ function askSettingsPassword(onOk){
   document.body.appendChild(ov);
   const inp=document.getElementById("pwInput");inp.focus();
   const close=()=>ov.remove();
-  const submit=()=>{
-    if(inp.value===getSettingsPassword()){close();onOk();}
-    else{document.getElementById("pwErr").textContent="Wrong password.";inp.value="";inp.focus();}
+  const submit=async()=>{
+    const v=inp.value,err=document.getElementById("pwErr");
+    const good=()=>{window.__itblPw=v;window.__itblPwAt=Date.now();try{lsRawSet(SETTINGS_PASSWORD_KEY,v)}catch(e){}close();onOk();};
+    const bad=()=>{err.style.color="";err.textContent="Wrong password.";inp.value="";inp.focus();};
+    if(ITBL_CENTRAL){
+      err.style.color="#555";err.textContent="Checking…";
+      const r=await centralCall({action:"verify",pw:v});
+      if(r&&r.success)return good();
+      if(r&&r.wrong)return bad();
+      if(v===getSettingsPassword())return good();
+      err.style.color="";err.textContent="Cannot reach the server. Try again.";return;
+    }
+    if(v===getSettingsPassword())good();else bad();
   };
   document.getElementById("pwOk").onclick=submit;
   document.getElementById("pwCancel").onclick=close;
@@ -1114,12 +1135,14 @@ const FAQ_V3=`<div class="faq-section-title">Getting Started</div>
 <details class="faq-item"><summary>What do Download All and Reset Backup do?</summary><div class="faq-answer"><p><b>Download All</b> downloads each CSV one after another (not a ZIP). <b>Reset Backup</b> clears only the backup list in this browser; it does not delete anything from Google Drive.</p></div></details>
 <div class="faq-section-title">Maintenance</div>
 <details class="faq-item"><summary>How do I publish a maintenance notice?</summary><div class="faq-answer"><ol><li>Open <b>Maintenance</b> and write the details in the text box.</li><li>Click <b>Publish &amp; Save</b> and enter the settings password.</li><li>The notice appears on the Dashboard.</li></ol><p>Use <b>Remove Notice</b> (password) to take it down. The text stays editable at any time.</p></div></details>
-<details class="faq-item"><summary>Who can see the maintenance notice?</summary><div class="faq-answer"><p>The notice is saved in the browser where it was published, so it shows on that browser only. To show it to every user a shared server or file is needed.</p></div></details>
+<details class="faq-item"><summary>Who can see the maintenance notice?</summary><div class="faq-answer"><p>With Central Sync connected, the published notice is shown to every user on every computer the next time the site is opened (or within about 2 minutes). Without it, the notice shows only in the browser where it was published.</p></div></details>
 <div class="faq-section-title">Tracking</div>
 <details class="faq-item"><summary>What does the Tracking menu show?</summary><div class="faq-answer"><p>For each visit: BD time, public IP, whether the IP is public or private, local/private IP (when the browser allows it), approximate location, service provider (ISP) and device (type, OS, browser, screen).</p></div></details>
 <details class="faq-item"><summary>Why is the local/private IP sometimes hidden?</summary><div class="faq-answer"><p>Modern browsers hide the real local IP behind a random .local name for privacy. It is then shown as hidden by the browser.</p></div></details>
 <details class="faq-item"><summary>How accurate is the location?</summary><div class="faq-answer"><p>Location comes from the public IP and is approximate (usually the city or the ISP hub). A VPN or proxy shows the VPN location instead.</p></div></details>
-<details class="faq-item"><summary>Where is the tracking history stored, and how do I clear it?</summary><div class="faq-answer"><p>In this browser only, and automatically for 48 hours; older records are deleted. Use <b>Export CSV</b> to save a copy before they expire. <b>Clear History</b> needs the settings password.</p></div></details>
+<details class="faq-item"><summary>How do I connect Central Sync (shared settings and tracking for every computer)?</summary><div class="faq-answer"><ol><li>Create a Google Sheet, open <b>Extensions → Apps Script</b> and paste the code from <b>ITBL_Central_AppsScript.gs</b>.</li><li>Click <b>Deploy → New deployment → Web app</b> (Execute as: Me, Who has access: Anyone) and copy the Web App URL.</li><li>Paste the URL into <code>const ITBL_CENTRAL=""</code> in the HTML file and upload the file again.</li></ol><p>The Security Settings and Maintenance pages then show <b>Central sync: connected</b>. The default settings password on the server is <b>fr</b>; change it in Security Settings.</p></div></details>
+<details class="faq-item"><summary>What does Central sync: not connected mean?</summary><div class="faq-answer"><p>The site has no server address yet, so every change and every tracking record stays in the browser where it was made. Follow the Central Sync connection steps above to share them across computers.</p></div></details>
+<details class="faq-item"><summary>Where is the tracking history stored, and how do I clear it?</summary><div class="faq-answer"><p>Every visit is kept for <b>72 hours</b>; older records are deleted automatically. With central tracking connected, visits from every computer are saved in one Google Sheet and shown here. Without it, only visits from the current browser are saved. Use <b>Export CSV</b> to save a copy before records expire. <b>Clear History</b> (password) clears this browser only. <b>Clear History</b> needs the settings password.</p></div></details>
 <div class="faq-section-title">Reset &amp; Page Refresh</div>
 <details class="faq-item"><summary>What does Reset Page do?</summary><div class="faq-answer"><p>It reloads the current page and clears the selected CSV and temporary preview. Saved settings and Drive backups are kept.</p></div></details>
 <details class="faq-item"><summary>What is the difference between Reset Page and Reset Backup?</summary><div class="faq-answer"><p><b>Reset Page</b> only reloads the page. <b>Reset Backup</b> removes the saved CSV backup list.</p></div></details>
@@ -1127,13 +1150,13 @@ const FAQ_V3=`<div class="faq-section-title">Getting Started</div>
 <details class="faq-item"><summary>When should I use View Settings?</summary><div class="faq-answer"><p>When your CSV headers differ, when you want a different report type, or when you need to edit the error-code mapping or the High count threshold (default: 100 for 9xxx, 1000 for 1xxx). A password is required.</p></div></details>
 <details class="faq-item"><summary>Can I change the report preparer name or status?</summary><div class="faq-answer"><p>Yes. Select the preparer in <b>Report Prepared By</b> and edit the MNO / IPTSP status (default: Normal). It is saved automatically.</p></div></details>
 <div class="faq-section-title">Security, Storage &amp; Troubleshooting</div>
-<details class="faq-item"><summary>How does Security Settings work?</summary><div class="faq-answer"><p>Change the settings password there. The same password protects View Settings, Drive configuration, FAQ save, Maintenance publish / remove and Tracking history clear.</p></div></details>
-<details class="faq-item"><summary>Are my settings synchronized across devices?</summary><div class="faq-answer"><p>No. Settings, backups, notice and tracking history live in the current browser. Download important files before clearing browser data or changing computers.</p></div></details>
+<details class="faq-item"><summary>How does Security Settings work?</summary><div class="faq-answer"><p>Change the settings password there. The same password protects View Settings, Drive configuration, FAQ save, Maintenance publish / remove and Tracking history clear. With Central Sync connected the password is checked on the server and a changed password works on every computer.</p></div></details>
+<details class="faq-item"><summary>Are my settings synchronized across devices?</summary><div class="faq-answer"><p>Password-protected changes (View Settings / mapping, Drive links, FAQ, Maintenance notice, password) are shared with every computer when Central Sync is connected. Uploaded CSVs, Drive Backup files and Reset Backup always stay in the current browser, so download important files before clearing browser data or changing computers.</p></div></details>
 <details class="faq-item"><summary>Why is my report not generating?</summary><div class="faq-answer"><ul><li>Check that the file is a valid CSV for the report you opened.</li><li>Check the column names in View Settings.</li><li>For 1xxx, the CSV must contain 1xxx codes other than 1000.</li></ul></div></details>
 <details class="faq-item"><summary>Why is Copy Image not pasting into another application?</summary><div class="faq-answer"><p>Open the file on HTTPS or localhost in Chrome / Edge, allow clipboard access, wait for <b>Copied</b>, then press Ctrl + V. If it still fails, right-click the preview and use Copy image.</p></div></details>
 <details class="faq-item"><summary>Can I edit, save or export this FAQ?</summary><div class="faq-answer"><p>Yes. Edit the text, click <b>Save &amp; Confirm</b> (password), or use <b>Download Word</b> for a copy. When a new FAQ version is released, your previous saved FAQ is kept as a backup in this browser.</p></div></details>
 `;
-const FAQ_VER="v4";
+const FAQ_VER="v6";
 function faqInit(){
   const ed=document.getElementById("faqEditor");if(!ed)return;
   let content=lsGet(FAQ_KEY);
@@ -2803,7 +2826,10 @@ window.addEventListener("load",maintInit);
 /* ---- Tracking: who opened this site (IP, type, location, provider, device) ---- */
 const TRK_KEY="itblTrackHistory";
 let trkLast=null;
-const TRK_KEEP_MS=48*60*60*1000;
+/* Tracking uses the same central Web App (ITBL_CENTRAL). */
+const TRK_WEBAPP=ITBL_CENTRAL;
+let trkView=null;
+const TRK_KEEP_MS=72*60*60*1000;
 function trkGet(){try{const all=JSON.parse(lsGet(TRK_KEY)||"[]"),now=Date.now(),keep=all.filter(r=>now-new Date(r.t).getTime()<TRK_KEEP_MS);if(keep.length!==all.length)lsSet(TRK_KEY,JSON.stringify(keep));return keep}catch(e){return []}}
 function ipKind(ip){
   ip=String(ip||"").trim().toLowerCase();if(!ip||ip==="unavailable")return "Unknown";
@@ -2849,7 +2875,8 @@ function trkRenderNow(){
   box.innerHTML=it("Public IP",E(r.ip)+tag(r.kind))+it("Local / Private IP",locals)+it("IP Location (approx.)",E(loc))+it("Service Provider (ISP)",E(r.isp||"Unavailable")+(r.asn?" · "+E(r.asn):""))+it("Device",E(r.device))+it("Browser",E(r.browser))+it("Screen",E(r.screen))+it("Time (Bangladesh)",E(trkBD(r.t)));
 }
 function trkRenderHist(){
-  const w=document.getElementById("trkHist");if(!w)return;const h=trkGet(),E=escapeHTML;
+  const w=document.getElementById("trkHist");if(!w)return;const h=trkView||trkGet(),E=escapeHTML;
+  const src=document.getElementById("trkSource");if(src)src.textContent=TRK_WEBAPP?(trkView?"Source: central history (all computers) · last 72 hours":"Source: this browser (central server not reachable) · last 72 hours"):"Source: this browser only · last 72 hours (central tracking not connected)";
   if(!h.length){w.innerHTML='<div class="file-status" style="padding:12px">No access history yet.</div>';return}
   w.innerHTML='<table class="trk-table"><thead><tr><th>#</th><th>Time (BD)</th><th>Public IP</th><th>Type</th><th>Local IP</th><th>Location</th><th>Service Provider</th><th>Device</th><th>Browser</th></tr></thead><tbody>'+
     h.map((r,i)=>`<tr><td>${h.length-i}</td><td>${E(trkBD(r.t))}</td><td>${E(r.ip)}</td><td>${E(r.kind)}</td><td>${E(r.local||"Hidden")}</td><td>${E(r.location||"—")}</td><td>${E(r.isp||"—")}</td><td>${E(r.device)}</td><td>${E(r.browser)}</td></tr>`).join("")+'</tbody></table>';
@@ -2862,26 +2889,88 @@ async function trackRefresh(log){
   const rec={t:new Date().toISOString(),ip:geo?geo.ip:"Unavailable",kind:geo?ipKind(geo.ip):"Unknown",local:locals.join(", "),city:geo?geo.city:"",region:geo?geo.region:"",country:geo?geo.country:"",
     location:geo?[geo.city,geo.region,geo.country].filter(Boolean).join(", "):"",isp:geo?geo.isp:"",asn:geo?geo.asn:"",device:dev.type+" · "+dev.os+(model?" · "+model:""),browser:dev.br,screen:dev.screen};
   trkLast=rec;
-  if(log){const h=trkGet();h.unshift(rec);lsSet(TRK_KEY,JSON.stringify(h.slice(0,500)))}
-  trkRenderNow();trkRenderHist();
+  if(log){const h=trkGet();h.unshift(rec);lsSet(TRK_KEY,JSON.stringify(h.slice(0,2000)));if(TRK_WEBAPP){try{await fetch(TRK_WEBAPP,{method:"POST",mode:"cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)})}catch(e){}}}
+  if(log){try{sessionStorage.setItem("itblTrkLogged","1")}catch(e){}}
+  trkRenderNow();trkRenderHist();await trkLoadCentral();
   if(st)st.textContent=geo?(log?"Visit logged ✓":"Updated."):"⚠ IP lookup failed (offline or blocked). Device details were still recorded.";
+}
+async function trkLoadCentral(){
+  if(!TRK_WEBAPP)return;
+  try{const r=await fetch(TRK_WEBAPP+(TRK_WEBAPP.includes("?")?"&":"?")+"action=list",{redirect:"follow"}),j=await r.json();
+    if(j&&j.success&&Array.isArray(j.rows)){const cut=Date.now()-TRK_KEEP_MS;trkView=j.rows.filter(x=>new Date(x.t).getTime()>=cut).sort((a,b)=>new Date(b.t)-new Date(a.t))}else trkView=null}
+  catch(e){trkView=null}
+  trkRenderHist();
 }
 function trackRender(){trkRenderNow();trkRenderHist();if(!trkLast)trackRefresh(false)}
 function trackExport(){
-  const h=trkGet();if(!h.length)return alert("No history to export.");
+  const h=trkView||trkGet();if(!h.length)return alert("No history to export.");
   const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',cols=["t","ip","kind","local","location","isp","asn","device","browser","screen"];
   const csv="\ufeff"+cols.join(",")+"\n"+h.map(r=>cols.map(c=>q(r[c])).join(",")).join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="ITBL_Tracking_History.csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1200);
 }
-function trackClear(){askSettingsPassword(()=>{if(!confirm("Clear the whole tracking history in this browser?"))return;lsSet(TRK_KEY,"[]");trkRenderHist()})}
+function trackClear(){askSettingsPassword(()=>{if(!confirm("Clear the tracking history saved in this browser?"))return;lsSet(TRK_KEY,"[]");trkRenderHist();if(TRK_WEBAPP)alert("Central history is not cleared here. It is deleted automatically after 72 hours.")})}
 window.addEventListener("load",()=>{
-  let once=false;try{once=sessionStorage.getItem("itblTrkLogged")==="1";sessionStorage.setItem("itblTrkLogged","1")}catch(e){}
+  let once=false;try{once=sessionStorage.getItem("itblTrkLogged")==="1"}catch(e){}
   trackRefresh(!once);
 });
 (function(){
   const sp=window.showPage;
-  window.showPage=function(k){const r=sp.apply(this,arguments);try{if(k==="tracking")trackRender();if(k==="maintenance")maintInit();if(k==="drive")refreshDriveBackup()}catch(e){}return r};
+  window.showPage=function(k){const r=sp.apply(this,arguments);try{if(k==="tracking"){trackRender();trkLoadCentral()}if(k==="maintenance")maintInit();if(k==="drive")refreshDriveBackup()}catch(e){}return r};
 })();
+
+
+/* ============================================================
+ * ADDED: Central Sync — password-protected changes apply on every computer
+ * (needs ITBL_CENTRAL = deployed ITBL_Central_AppsScript.gs Web App URL)
+ * ============================================================ */
+const SHARED_KEYS=["r9Cfg","r1MnoCfg","opshubDlrSettings","opshubHttpSettings","r9DriveFolderLink","itblDriveWebAppUrl","itbl_faq_html","itblMaintenanceNotice"];
+const _lsSet=Storage.prototype.setItem,_lsRem=Storage.prototype.removeItem;
+let _syncApplying=false,_pend={},_pendTimer=null;
+function lsRawSet(k,v){_lsSet.call(localStorage,k,v)}
+function skey(k){return k===FAQ_KEY?k+"@"+FAQ_VER:k}
+async function centralCall(body){
+  try{const r=await fetch(ITBL_CENTRAL,{method:"POST",mode:"cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return await r.json()}catch(e){return null}
+}
+function syncToast(t,ok){
+  const d=document.createElement("div");d.textContent=t;
+  d.style.cssText="position:fixed;right:16px;bottom:16px;z-index:100000;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;color:#fff;background:"+(ok?"#16834a":"#b45309");
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3500);
+}
+function setSyncStatus(st){
+  const t=st===true?"🌐 Central sync: connected — changes made with the password apply on every computer.":st===null?"⚠ Central sync: server not reachable — changes apply on this browser only until it reconnects.":"ℹ Central sync: not connected — changes apply on this browser only.";
+  document.querySelectorAll(".sync-status").forEach(e=>e.textContent=t);
+}
+function queuePush(k,v){
+  if(!ITBL_CENTRAL||SHARED_KEYS.indexOf(k)<0)return;
+  if(!window.__itblPw||Date.now()-window.__itblPwAt>30*60*1000)return;
+  _pend[skey(k)]=v;clearTimeout(_pendTimer);_pendTimer=setTimeout(flushPush,500);
+}
+async function flushPush(){
+  const items=_pend;_pend={};
+  const r=await centralCall({action:"set",pw:window.__itblPw,items});
+  syncToast(r&&r.success?"Saved for all computers ✓":r&&r.wrong?"Password changed elsewhere — saved on this browser only":"Server not reachable — saved on this browser only",!!(r&&r.success));
+}
+Storage.prototype.setItem=function(k,v){_lsSet.call(this,k,v);if(this===localStorage&&!_syncApplying)queuePush(k,String(v))};
+Storage.prototype.removeItem=function(k){_lsRem.call(this,k);if(this===localStorage&&!_syncApplying)queuePush(k,"")};
+async function syncShared(allowReload){
+  if(!ITBL_CENTRAL){setSyncStatus(false);return}
+  let j;
+  try{const r=await fetch(ITBL_CENTRAL+(ITBL_CENTRAL.includes("?")?"&":"?")+"action=settings",{redirect:"follow"});j=await r.json()}catch(e){setSyncStatus(null);return}
+  if(!j||!j.success){setSyncStatus(null);return}
+  setSyncStatus(true);
+  let changed=false;_syncApplying=true;
+  try{SHARED_KEYS.forEach(k=>{
+    const e=j.items&&j.items[skey(k)];if(!e)return;const cur=localStorage.getItem(k);
+    if(e.v===""){if(cur!==null){_lsRem.call(localStorage,k);changed=true}}
+    else if(cur!==e.v){_lsSet.call(localStorage,k,e.v);changed=true}
+  })}finally{_syncApplying=false}
+  if(!changed){try{sessionStorage.removeItem("itblSyncReloads")}catch(e){}return}
+  try{maintRenderBanner();maintInit()}catch(e){}
+  if(allowReload){let n=0;try{n=+sessionStorage.getItem("itblSyncReloads")||0}catch(e){}
+    if(n<2){try{sessionStorage.setItem("itblSyncReloads",String(n+1))}catch(e){}location.reload()}}
+}
+window.addEventListener("load",()=>{setSyncStatus(ITBL_CENTRAL?null:false);syncShared(true)});
+setInterval(()=>syncShared(false),120000);
 
 </script>
 </body>
