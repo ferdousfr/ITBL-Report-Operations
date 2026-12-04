@@ -846,6 +846,25 @@ mark{background:#fde68a}
       <div id="driveBackupBar" class="drive-bar" style="display:none" data-pct="0%"><div></div></div>
     </div>
   </section>
+  <section class="card" id="driveLiveCard">
+    <div class="card-title">📡 Live Drive Activity <span class="livedot">● LIVE</span></div>
+    <div class="card-body">
+      <div class="field" style="margin:0 0 10px"><label>Live Activity Web App URL (separate Apps Script)</label>
+        <input id="dlogUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+        <div class="actions" style="margin-top:6px"><button class="btn small" onclick="dlogSaveUrl()">Save URL</button><button class="btn small secondary" onclick="dlogTest()">🧪 Test Web App</button><button class="btn small secondary" onclick="dlogClearUrl()">Disconnect</button><span id="dlogUrlMsg" class="small-note" style="margin:0"></span></div>
+        <p class="small-note">A permanent URL is built into this file. Changing it needs the settings password, and the change is applied to all devices automatically (Central Sync). To use a separate app: copy the code below, deploy it as a Web App (Execute as: Me, Access: Anyone), paste the /exec URL here and click Test.</p>
+        <details><summary class="small-note" style="cursor:pointer;font-weight:700">Apps Script code for this URL</summary>
+          <textarea id="dlogCode" readonly style="width:100%;height:150px;font:12px ui-monospace,Menlo,Consolas,monospace;margin-top:6px"></textarea>
+          <div class="actions" style="margin-top:6px"><button class="btn small secondary" onclick="dlogCopyCode()">Copy code</button></div>
+        </details>
+      </div>
+      <p class="small-note" id="dlogSource"></p>
+      <div id="dlogChips" class="ht-chips" style="margin-bottom:8px"></div>
+      <div id="dlogList" class="ht-wrap"></div>
+      <div class="actions" style="margin-top:10px"><button class="btn small secondary" onclick="dlogRefresh(true)">↻ Refresh now</button><span id="dlogRefMsg" class="small-note" style="margin:0 0 0 8px"></span></div>
+      <p class="small-note">Shows which browser or device saved, downloaded, is uploading, uploaded or failed each CSV (last 72 hours). The CSV bytes stay in the browser that generated them until uploaded; once uploaded they are in the shared Google Drive folder.</p>
+    </div>
+  </section>
 </main>
 
 <!-- OTHERS : future report generator tool goes inside this section -->
@@ -3295,7 +3314,7 @@ window.addEventListener("load",()=>{
  * ADDED: Central Sync — password-protected changes apply on every computer
  * (needs ITBL_CENTRAL = deployed ITBL_Central_AppsScript.gs Web App URL)
  * ============================================================ */
-const SHARED_KEYS=["r9Cfg","r1MnoCfg","opshubDlrSettings","opshubHttpSettings","r9DriveFolderLink","itblDriveWebAppUrl","itbl_faq_html","itblMaintenanceNotice"];
+const SHARED_KEYS=["r9Cfg","r1MnoCfg","opshubDlrSettings","opshubHttpSettings","r9DriveFolderLink","itblDriveWebAppUrl","itbl_faq_html","itblMaintenanceNotice","itblDriveLogUrl"];
 const _lsSet=Storage.prototype.setItem,_lsRem=Storage.prototype.removeItem;
 let _syncApplying=false,_pend={},_pendTimer=null;
 function lsRawSet(k,v){_lsSet.call(localStorage,k,v)}
@@ -3346,12 +3365,14 @@ async function syncShared(allowReload){
   })}finally{_syncApplying=false}
   if(!changed){try{sessionStorage.removeItem("itblSyncReloads")}catch(e){}return true}
   try{maintRenderBanner();maintInit()}catch(e){}
+  try{dlogInitUrl();dlogRefresh()}catch(e){}
   if(allowReload){let n=0;try{n=+sessionStorage.getItem("itblSyncReloads")||0}catch(e){}
     if(n<2){try{sessionStorage.setItem("itblSyncReloads",String(n+1))}catch(e){}location.reload()}}
   return true;
 }
 async function syncPushAll(){
   if(!ITBL_CENTRAL)return false;const items={};
+  if(localStorage.getItem("itblDriveLogUrl")===null)items["itblDriveLogUrl"]="";
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isShared(k)){const v=localStorage.getItem(k);if(v!=null&&v.length<=200000)items[skey(k)]=v}}
   setSyncStatus("pending");const r=await centralCall({action:"set",pw:centralPw(),items});
   setSyncStatus(r&&r.success?true:null);if(r&&r.success)try{lsRawSet("itblLastSync",new Date().toISOString())}catch(e){}
@@ -3877,7 +3898,7 @@ setInterval(maintWmSync,600);
 function mp2Count(){const t=document.getElementById("mpInput"),c=document.getElementById("mp2Count");if(t&&c){const v=t.value;c.textContent=(v?v.split(/\r?\n/).length:0)+" lines · "+v.length+" chars"}}
 
 /* ===== v3: Central Control ===== */
-const CENTRAL_APPS_SCRIPT="/**\n * ITBL Central Control \u2014 Google Apps Script (Web App)  v3\n * Deploy: Extensions > Apps Script > paste > Deploy > New deployment > Web app\n *         Execute as: Me   |   Who has access: Anyone\n * After ANY change: Deploy > Manage deployments > Edit > Version: New version > Deploy.\n */\nvar VER = 4;\nvar DEFAULT_PW = 'fr';\nvar DEFAULT_SHEET_ID = '1ds7YKJJr_6doOgHAGEtLa9BotEh90_oCAI5Cpj2gUrs';\nvar KEEP_MS = 72 * 60 * 60 * 1000;\nvar CHUNK = 40000;\nvar TCOLS = ['t', 'ip', 'kind', 'local', 'location', 'isp', 'asn', 'device', 'browser', 'screen', 'bdTime'];\nvar SCOLS = ['key', 'part', 'value', 'updated'];\n\nfunction P_() { return PropertiesService.getScriptProperties(); }\nfunction pw_() { return P_().getProperty('PW') || DEFAULT_PW; }\nfunction ss_() {\n  var id = P_().getProperty('SHEET_ID') || DEFAULT_SHEET_ID;\n  if (id) return SpreadsheetApp.openById(id);\n  var a = SpreadsheetApp.getActiveSpreadsheet();\n  if (a) return a;\n  var n = SpreadsheetApp.create('ITBL Central Control');\n  P_().setProperty('SHEET_ID', n.getId());\n  return n;\n}\nfunction tab_(name, cols) {\n  var s = ss_(), t = s.getSheetByName(name);\n  if (!t) t = s.insertSheet(name);\n  var h = t.getRange(1, 1, 1, cols.length);\n  h.setNumberFormat('@');\n  var cur = h.getValues()[0].join('|');\n  if (cur !== cols.join('|')) { h.setValues([cols]); t.setFrozenRows(1); }\n  return t;\n}\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\n\nfunction readSettings_() {\n  var t = tab_('Settings', SCOLS), n = t.getLastRow(), map = {}, items = {};\n  if (n < 2) return items;\n  var v = t.getRange(2, 1, n - 1, 4).getValues();\n  for (var i = 0; i < v.length; i++) {\n    var k = String(v[i][0]); if (!k) continue;\n    var e = map[k] || (map[k] = { parts: [], t: '' });\n    e.parts[Number(v[i][1]) || 0] = String(v[i][2]); e.t = String(v[i][3]);\n  }\n  Object.keys(map).forEach(function (k) { items[k] = { v: map[k].parts.join(''), t: map[k].t }; });\n  return items;\n}\nfunction writeSettings_(changes) {\n  var t = tab_('Settings', SCOLS), n = t.getLastRow(), keep = [], now = new Date().toISOString();\n  if (n >= 2) {\n    var v = t.getRange(2, 1, n - 1, 4).getValues();\n    for (var i = 0; i < v.length; i++) if (!Object.prototype.hasOwnProperty.call(changes, String(v[i][0]))) keep.push(v[i]);\n  }\n  Object.keys(changes).forEach(function (k) {\n    var val = String(changes[k]);\n    if (val === '') return;\n    for (var p = 0, c = 0; p < val.length; p += CHUNK, c++) keep.push([k, c, val.substr(p, CHUNK), now]);\n  });\n  if (n >= 2) t.getRange(2, 1, n - 1, 4).clearContent();\n  if (keep.length) { var r = t.getRange(2, 1, keep.length, 4); r.setNumberFormat('@'); r.setValues(keep.map(function (x) { return [String(x[0]), String(x[1]), String(x[2]), String(x[3])]; })); }\n}\nfunction trackRows_() {\n  var t = tab_('Tracking', TCOLS), n = t.getLastRow(), rows = [], cut = Date.now() - KEEP_MS, keep = [], changed = false;\n  if (n < 2) return rows;\n  var v = t.getRange(2, 1, n - 1, TCOLS.length).getDisplayValues();\n  for (var i = 0; i < v.length; i++) {\n    var r = {}; for (var c = 0; c < TCOLS.length; c++) r[TCOLS[c]] = String(v[i][c]);\n    var ts = new Date(r.t).getTime();\n    if (isNaN(ts) || ts >= cut) { rows.push(r); keep.push(v[i]); } else changed = true;\n  }\n  if (changed) {\n    t.getRange(2, 1, n - 1, TCOLS.length).clearContent();\n    if (keep.length) { var g = t.getRange(2, 1, keep.length, TCOLS.length); g.setNumberFormat('@'); g.setValues(keep); }\n  }\n  return rows;\n}\nfunction bdFmt_(iso) {\n  var d = new Date(iso); if (isNaN(d.getTime())) d = new Date();\n  return Utilities.formatDate(d, 'Asia/Dhaka', 'dd MMM yyyy, hh:mm:ss a') + ' (BDT, UTC+6)';\n}\nfunction addTrack_(b) {\n  b.bdTime = bdFmt_(b.t);\n  var t = tab_('Tracking', TCOLS), row = t.getLastRow() + 1;\n  var g = t.getRange(row, 1, 1, TCOLS.length);\n  g.setNumberFormat('@');\n  g.setValues([TCOLS.map(function (k) { return String(b[k] == null ? '' : b[k]); })]);\n  SpreadsheetApp.flush();\n}\n\nfunction doGet(e) {\n  var a = (e && e.parameter && e.parameter.action) || 'ping';\n  try {\n    if (a === 'settings') return out_({ success: true, ver: VER, items: readSettings_() });\n    if (a === 'list') { var r = trackRows_(); return out_({ success: true, ver: VER, rows: r }); }\n    var s = ss_(); tab_('Settings', SCOLS); var tt = tab_('Tracking', TCOLS);\n    return out_({ success: true, ping: true, ver: VER, sheetName: s.getName(), sheetUrl: s.getUrl(), sheetId: s.getId(), tracked: Math.max(0, tt.getLastRow() - 1) });\n  } catch (err) { return out_({ success: false, ver: VER, message: String(err) }); }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock(); lock.waitLock(20000);\n  try {\n    var b = JSON.parse((e.postData && e.postData.contents) || '{}');\n    if (!b.action) { addTrack_(b); return out_({ success: true, ver: VER }); }\n    if (b.pw !== pw_()) return out_({ success: false, wrong: true });\n    if (b.action === 'verify') return out_({ success: true });\n    if (b.action === 'setpw') { P_().setProperty('PW', String(b.newpw)); return out_({ success: true }); }\n    if (b.action === 'set') { writeSettings_(b.items || {}); return out_({ success: true }); }\n    if (b.action === 'setsheet') {\n      var m = String(b.sheet || '').match(/[-\\w]{25,}/); if (!m) return out_({ success: false, message: 'Invalid Google Sheet link / ID' });\n      var s = SpreadsheetApp.openById(m[0]); P_().setProperty('SHEET_ID', m[0]);\n      tab_('Settings', SCOLS); tab_('Tracking', TCOLS);\n      return out_({ success: true, sheetName: s.getName(), sheetUrl: s.getUrl(), sheetId: m[0] });\n    }\n    return out_({ success: false, message: 'Unknown action' });\n  } catch (err) { return out_({ success: false, message: String(err) }); }\n  finally { lock.releaseLock(); }\n}\n";
+const CENTRAL_APPS_SCRIPT="/**\n * ITBL Central Control \u2014 Google Apps Script (Web App)  v5\n * Deploy: Extensions > Apps Script > paste > Deploy > New deployment > Web app\n *         Execute as: Me   |   Who has access: Anyone\n * After ANY change: Deploy > Manage deployments > Edit > Version: New version > Deploy.\n */\nvar VER = 5;\nvar DEFAULT_PW = 'fr';\nvar DEFAULT_SHEET_ID = '1ds7YKJJr_6doOgHAGEtLa9BotEh90_oCAI5Cpj2gUrs';\nvar KEEP_MS = 72 * 60 * 60 * 1000;\nvar CHUNK = 40000;\nvar TCOLS = ['t', 'ip', 'kind', 'local', 'location', 'isp', 'asn', 'device', 'browser', 'screen', 'bdTime'];\nvar SCOLS = ['key', 'part', 'value', 'updated'];\nvar DCOLS = ['t', 'event', 'file', 'type', 'size', 'msg', 'who', 'ip', 'bdTime'];\n\nfunction P_() { return PropertiesService.getScriptProperties(); }\nfunction pw_() { return P_().getProperty('PW') || DEFAULT_PW; }\nfunction ss_() {\n  var id = P_().getProperty('SHEET_ID') || DEFAULT_SHEET_ID;\n  if (id) return SpreadsheetApp.openById(id);\n  var a = SpreadsheetApp.getActiveSpreadsheet();\n  if (a) return a;\n  var n = SpreadsheetApp.create('ITBL Central Control');\n  P_().setProperty('SHEET_ID', n.getId());\n  return n;\n}\nfunction tab_(name, cols) {\n  var s = ss_(), t = s.getSheetByName(name);\n  if (!t) t = s.insertSheet(name);\n  var h = t.getRange(1, 1, 1, cols.length);\n  h.setNumberFormat('@');\n  var cur = h.getValues()[0].join('|');\n  if (cur !== cols.join('|')) { h.setValues([cols]); t.setFrozenRows(1); }\n  return t;\n}\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\n\nfunction readSettings_() {\n  var t = tab_('Settings', SCOLS), n = t.getLastRow(), map = {}, items = {};\n  if (n < 2) return items;\n  var v = t.getRange(2, 1, n - 1, 4).getValues();\n  for (var i = 0; i < v.length; i++) {\n    var k = String(v[i][0]); if (!k) continue;\n    var e = map[k] || (map[k] = { parts: [], t: '' });\n    e.parts[Number(v[i][1]) || 0] = String(v[i][2]); e.t = String(v[i][3]);\n  }\n  Object.keys(map).forEach(function (k) { items[k] = { v: map[k].parts.join(''), t: map[k].t }; });\n  return items;\n}\nfunction writeSettings_(changes) {\n  var t = tab_('Settings', SCOLS), n = t.getLastRow(), keep = [], now = new Date().toISOString();\n  if (n >= 2) {\n    var v = t.getRange(2, 1, n - 1, 4).getValues();\n    for (var i = 0; i < v.length; i++) if (!Object.prototype.hasOwnProperty.call(changes, String(v[i][0]))) keep.push(v[i]);\n  }\n  Object.keys(changes).forEach(function (k) {\n    var val = String(changes[k]);\n    if (val === '') return;\n    for (var p = 0, c = 0; p < val.length; p += CHUNK, c++) keep.push([k, c, val.substr(p, CHUNK), now]);\n  });\n  if (n >= 2) t.getRange(2, 1, n - 1, 4).clearContent();\n  if (keep.length) { var r = t.getRange(2, 1, keep.length, 4); r.setNumberFormat('@'); r.setValues(keep.map(function (x) { return [String(x[0]), String(x[1]), String(x[2]), String(x[3])]; })); }\n}\nfunction trackRows_() {\n  var t = tab_('Tracking', TCOLS), n = t.getLastRow(), rows = [], cut = Date.now() - KEEP_MS, keep = [], changed = false;\n  if (n < 2) return rows;\n  var v = t.getRange(2, 1, n - 1, TCOLS.length).getDisplayValues();\n  for (var i = 0; i < v.length; i++) {\n    var r = {}; for (var c = 0; c < TCOLS.length; c++) r[TCOLS[c]] = String(v[i][c]);\n    var ts = new Date(r.t).getTime();\n    if (isNaN(ts) || ts >= cut) { rows.push(r); keep.push(v[i]); } else changed = true;\n  }\n  if (changed) {\n    t.getRange(2, 1, n - 1, TCOLS.length).clearContent();\n    if (keep.length) { var g = t.getRange(2, 1, keep.length, TCOLS.length); g.setNumberFormat('@'); g.setValues(keep); }\n  }\n  return rows;\n}\nfunction bdFmt_(iso) {\n  var d = new Date(iso); if (isNaN(d.getTime())) d = new Date();\n  return Utilities.formatDate(d, 'Asia/Dhaka', 'dd MMM yyyy, hh:mm:ss a') + ' (BDT, UTC+6)';\n}\nfunction addTrack_(b) {\n  b.bdTime = bdFmt_(b.t);\n  var t = tab_('Tracking', TCOLS), row = t.getLastRow() + 1;\n  var g = t.getRange(row, 1, 1, TCOLS.length);\n  g.setNumberFormat('@');\n  g.setValues([TCOLS.map(function (k) { return String(b[k] == null ? '' : b[k]); })]);\n  SpreadsheetApp.flush();\n}\n\nfunction driveRows_() {\n  var t = tab_('DriveLog', DCOLS), n = t.getLastRow(), rows = [], cut = Date.now() - KEEP_MS, keep = [], changed = false;\n  if (n < 2) return rows;\n  var v = t.getRange(2, 1, n - 1, DCOLS.length).getDisplayValues();\n  for (var i = 0; i < v.length; i++) {\n    var r = {}; for (var c = 0; c < DCOLS.length; c++) r[DCOLS[c]] = String(v[i][c]);\n    var ts = new Date(r.t).getTime();\n    if (isNaN(ts) || ts >= cut) { rows.push(r); keep.push(v[i]); } else changed = true;\n  }\n  if (changed) {\n    t.getRange(2, 1, n - 1, DCOLS.length).clearContent();\n    if (keep.length) { var g = t.getRange(2, 1, keep.length, DCOLS.length); g.setNumberFormat('@'); g.setValues(keep); }\n  }\n  return rows;\n}\nfunction addDrive_(b) {\n  b.bdTime = bdFmt_(b.t);\n  var t = tab_('DriveLog', DCOLS), row = t.getLastRow() + 1;\n  var g = t.getRange(row, 1, 1, DCOLS.length);\n  g.setNumberFormat('@');\n  g.setValues([DCOLS.map(function (k) { return String(b[k] == null ? '' : b[k]); })]);\n  SpreadsheetApp.flush();\n}\n\nfunction doGet(e) {\n  var a = (e && e.parameter && e.parameter.action) || 'ping';\n  try {\n    if (a === 'settings') return out_({ success: true, ver: VER, items: readSettings_() });\n    if (a === 'list') { var r = trackRows_(); return out_({ success: true, ver: VER, rows: r }); }\n    if (a === 'drivelist') { return out_({ success: true, ver: VER, rows: driveRows_() }); }\n    var s = ss_(); tab_('Settings', SCOLS); var tt = tab_('Tracking', TCOLS);\n    return out_({ success: true, ping: true, drivelog: true, ver: VER, sheetName: s.getName(), sheetUrl: s.getUrl(), sheetId: s.getId(), tracked: Math.max(0, tt.getLastRow() - 1) });\n  } catch (err) { return out_({ success: false, ver: VER, message: String(err) }); }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock(); lock.waitLock(20000);\n  try {\n    var b = JSON.parse((e.postData && e.postData.contents) || '{}');\n    if (!b.action) { addTrack_(b); return out_({ success: true, ver: VER }); }\n    if (b.action === 'drivelog') { addDrive_(b); return out_({ success: true, ver: VER }); }\n    if (b.pw !== pw_()) return out_({ success: false, wrong: true });\n    if (b.action === 'verify') return out_({ success: true });\n    if (b.action === 'setpw') { P_().setProperty('PW', String(b.newpw)); return out_({ success: true }); }\n    if (b.action === 'set') { writeSettings_(b.items || {}); return out_({ success: true }); }\n    if (b.action === 'setsheet') {\n      var m = String(b.sheet || '').match(/[-\\w]{25,}/); if (!m) return out_({ success: false, message: 'Invalid Google Sheet link / ID' });\n      var s = SpreadsheetApp.openById(m[0]); P_().setProperty('SHEET_ID', m[0]);\n      tab_('Settings', SCOLS); tab_('Tracking', TCOLS);\n      return out_({ success: true, sheetName: s.getName(), sheetUrl: s.getUrl(), sheetId: m[0] });\n    }\n    return out_({ success: false, message: 'Unknown action' });\n  } catch (err) { return out_({ success: false, message: String(err) }); }\n  finally { lock.releaseLock(); }\n}\n";
 const DEFAULT_SHEET_URL="https://docs.google.com/spreadsheets/d/1ds7YKJJr_6doOgHAGEtLa9BotEh90_oCAI5Cpj2gUrs/edit";
 let _ccOpen=false;
 function ccEsc(x){return escapeHTML(x)}
@@ -3977,6 +3998,146 @@ async function homeTrkRefresh(){try{await trkLoadCentral()}catch(e){}homeTrkRend
   if(typeof sd==="function")window.showDashboard=function(){const r=sd.apply(this,arguments);try{homeTrkRender();homeTrkRefresh()}catch(e){}return r};
   window.addEventListener("load",function(){setTimeout(function(){homeTrkRender();homeTrkRefresh()},1500)});
   setInterval(function(){const d=document.getElementById("homeDashboard");if(d&&d.style.display!=="none"&&!document.hidden)homeTrkRefresh()},30000);
+})();
+
+/* ===== Live Drive Activity: shared (central) log of who saved / downloaded / uploaded / failed which CSV ===== */
+const DLOG_KEY="itblDriveLog",DLOG_KEEP=72*3600*1000;
+function dlogBrowserId(){let id="";try{id=localStorage.getItem("itblBrowserId")||"";if(!id){id=Math.random().toString(36).slice(2,6).toUpperCase();_lsSet.call(localStorage,"itblBrowserId",id)}}catch(e){id="----"}return id}
+function dlogWho(){let d={br:"Browser",os:"",type:""};try{d=trkDevice()}catch(e){}return d.br+" \u00b7 "+d.os+" \u00b7 "+d.type+" \u00b7 #"+dlogBrowserId()}
+function dlogLocal(){try{return JSON.parse(localStorage.getItem(DLOG_KEY)||"[]")}catch(e){return[]}}
+function dlogSaveLocal(a){try{_lsSet.call(localStorage,DLOG_KEY,JSON.stringify(a.slice(0,300)))}catch(e){}}
+let _dlogCentral=null,_dlogOk=false;
+const DLOG_BAKED="https://script.google.com/macros/s/AKfycbzPgWJl-uqkzMaNkzbLLIqnpjyBUdXOn7FudDyqGxVzM7f5BF0_0D0bq-B8lHUQE1j-/exec"; /* optional: paste the Drive Live Log /exec URL here so every device gets it with the file */
+const DLOG_APPS_SCRIPT="/**\n * ITBL Drive Live Log - separate Google Apps Script (Web App)  v1\n * Deploy: Extensions > Apps Script > paste > Deploy > New deployment > Web app\n *         Execute as: Me   |   Who has access: Anyone\n * After ANY change: Deploy > Manage deployments > Edit > Version: New version > Deploy.\n * Paste the /exec URL in Drive Tool > Live Drive Activity > Web App URL, then click Test.\n */\nvar VER = 1;\nvar SHEET_ID = '1ds7YKJJr_6doOgHAGEtLa9BotEh90_oCAI5Cpj2gUrs'; // Google Sheet that stores the log\nvar KEEP_MS = 72 * 60 * 60 * 1000;\nvar DCOLS = ['t', 'event', 'file', 'type', 'size', 'msg', 'who', 'ip', 'bdTime'];\n\nfunction ss_() {\n  var P = PropertiesService.getScriptProperties();\n  var id = P.getProperty('SHEET_ID') || SHEET_ID;\n  if (id) return SpreadsheetApp.openById(id);\n  var a = SpreadsheetApp.getActiveSpreadsheet();\n  if (a) return a;\n  var n = SpreadsheetApp.create('ITBL Drive Live Log');\n  P.setProperty('SHEET_ID', n.getId());\n  return n;\n}\nfunction tab_() {\n  var s = ss_(), t = s.getSheetByName('DriveLog');\n  if (!t) t = s.insertSheet('DriveLog');\n  var h = t.getRange(1, 1, 1, DCOLS.length);\n  h.setNumberFormat('@');\n  if (h.getValues()[0].join('|') !== DCOLS.join('|')) { h.setValues([DCOLS]); t.setFrozenRows(1); }\n  return t;\n}\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\nfunction bdFmt_(iso) {\n  var d = new Date(iso); if (isNaN(d.getTime())) d = new Date();\n  return Utilities.formatDate(d, 'Asia/Dhaka', 'dd MMM yyyy, hh:mm:ss a') + ' (BDT, UTC+6)';\n}\nfunction rows_() {\n  var t = tab_(), n = t.getLastRow(), rows = [], cut = Date.now() - KEEP_MS, keep = [], changed = false;\n  if (n < 2) return rows;\n  var v = t.getRange(2, 1, n - 1, DCOLS.length).getDisplayValues();\n  for (var i = 0; i < v.length; i++) {\n    var r = {}; for (var c = 0; c < DCOLS.length; c++) r[DCOLS[c]] = String(v[i][c]);\n    var ts = new Date(r.t).getTime();\n    if (isNaN(ts) || ts >= cut) { rows.push(r); keep.push(v[i]); } else changed = true;\n  }\n  if (changed) {\n    t.getRange(2, 1, n - 1, DCOLS.length).clearContent();\n    if (keep.length) { var g = t.getRange(2, 1, keep.length, DCOLS.length); g.setNumberFormat('@'); g.setValues(keep); }\n  }\n  return rows;\n}\nfunction add_(b) {\n  b.bdTime = bdFmt_(b.t);\n  var t = tab_(), row = t.getLastRow() + 1, g = t.getRange(row, 1, 1, DCOLS.length);\n  g.setNumberFormat('@');\n  g.setValues([DCOLS.map(function (k) { return String(b[k] == null ? '' : b[k]); })]);\n  SpreadsheetApp.flush();\n}\nfunction doGet(e) {\n  var a = (e && e.parameter && e.parameter.action) || 'ping';\n  try {\n    if (a === 'drivelist') return out_({ success: true, ver: VER, rows: rows_() });\n    var s = ss_(), t = tab_();\n    return out_({ success: true, ping: true, drivelog: true, ver: VER, sheetName: s.getName(), sheetUrl: s.getUrl(), rows: Math.max(0, t.getLastRow() - 1) });\n  } catch (err) { return out_({ success: false, ver: VER, message: String(err) }); }\n}\nfunction doPost(e) {\n  var lock = LockService.getScriptLock(); lock.waitLock(20000);\n  try {\n    var b = JSON.parse((e.postData && e.postData.contents) || '{}');\n    if (b.action === 'drivelog') { add_(b); return out_({ success: true, ver: VER }); }\n    return out_({ success: false, message: 'Unknown action' });\n  } catch (err) { return out_({ success: false, message: String(err) }); }\n  finally { lock.releaseLock(); }\n}\n";
+function dlogOwnUrl(){try{return (localStorage.getItem("itblDriveLogUrl")||"").trim()||DLOG_BAKED}catch(e){return DLOG_BAKED}}
+function dlogUrl(){return dlogOwnUrl()||ITBL_CENTRAL||""}
+async function driveLogEvent(event,file,extra){
+  extra=extra||{};
+  const rec={t:new Date().toISOString(),event:event,file:file||"",type:extra.type||"",size:String(extra.size||""),msg:String(extra.msg||"").slice(0,300),who:dlogWho(),ip:(typeof trkLast!=="undefined"&&trkLast&&trkLast.ip)||""};
+  const a=dlogLocal();a.unshift(rec);dlogSaveLocal(a);dlogRender();
+  const u=dlogUrl();if(u){try{await fetch(u,{method:"POST",mode:"cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action:"drivelog"},rec))});setTimeout(dlogRefresh,1200)}catch(e){}}
+}
+async function dlogRefresh(manual){
+  const u=dlogUrl(),msg=document.getElementById("dlogRefMsg");
+  if(manual&&msg){msg.style.color="";msg.textContent="\u23f3 Refreshing\u2026"}
+  let ok=false,err="";
+  if(u){
+    for(let k=0;k<2&&!ok;k++){
+      const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
+      try{
+        const r=await fetch(u+(u.includes("?")?"&":"?")+"action=drivelist&_="+Date.now(),{redirect:"follow",cache:"no-store",signal:c.signal}),j=await r.json();
+        if(j&&j.success&&Array.isArray(j.rows)){_dlogCentral=j.rows;ok=true}else err=(j&&j.message)||"Unexpected reply (no Drive Live Log support in this deployment)";
+      }catch(e){err=e.name==="AbortError"?"timeout":e.message}
+      finally{clearTimeout(tm)}
+      if(!ok&&k===0)await new Promise(r=>setTimeout(r,800));
+    }
+  }else err="No Web App URL";
+  _dlogOk=ok;if(!ok)_dlogCentral=null;
+  if(manual&&msg){msg.style.color=ok?"#16834a":"#b91c1c";msg.textContent=ok?"\u2713 Updated "+new Date().toLocaleTimeString():"\u2715 "+err}
+  dlogRender();
+  return ok;
+}
+/* auto-reconnect: retry when the tab becomes visible, the network returns, or every 20 s while not connected */
+window.addEventListener("online",()=>{dlogRefresh()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)dlogRefresh()});
+setInterval(()=>{if(!_dlogOk&&!document.hidden)dlogRefresh()},20000);
+function dlogRows(){
+  const cut=Date.now()-DLOG_KEEP,seen=new Set(),out=[];
+  (_dlogCentral||[]).concat(dlogLocal()).forEach(r=>{const k=[r.event,r.file,r.who,Math.floor(new Date(r.t).getTime()/1000)].join("|");if(seen.has(k))return;seen.add(k);if(new Date(r.t).getTime()>=cut)out.push(r)});
+  return out.sort((a,b)=>new Date(b.t)-new Date(a.t));
+}
+function dlogRender(){
+  const list=document.getElementById("dlogList");if(!list)return;
+  const E=escapeHTML,rows=dlogRows(),me="#"+dlogBrowserId(),src=document.getElementById("dlogSource");
+  if(src)src.innerHTML=dlogUrl()?(_dlogOk?'<span style="color:#16834a;font-weight:bold">\u2713 Connected</span> \u00b7 live from all browsers and devices':'<span style="color:#b45309;font-weight:bold">\u23f3 Central not reachable</span> \u00b7 showing this browser only (deploy the Drive Live Log code, or update the Central script to version 5, then click Test)'):'<span style="color:#b91c1c;font-weight:bold">\u2715 Not connected</span> \u00b7 showing this browser only';
+  const latest={};rows.forEach(r=>{const k=r.file+"|"+r.who;if(!latest[k])latest[k]=r});
+  const stale=Date.now()-10*60000;let up=0;Object.values(latest).forEach(r=>{if(r.event==="uploading"&&new Date(r.t).getTime()>stale)up++});
+  const cnt=ev=>rows.filter(r=>r.event===ev).length,chips=document.getElementById("dlogChips");
+  if(chips)chips.innerHTML='<span class="ht-chip">\u2b06 Uploading now: '+up+'</span><span class="ht-chip">\u2713 Uploaded: '+cnt("uploaded")+'</span><span class="ht-chip">\u2715 Failed: '+cnt("failed")+'</span><span class="ht-chip">\u2193 Downloaded: '+cnt("downloaded")+'</span><span class="ht-chip">\ud83d\udcbe Saved: '+cnt("saved")+'</span>';
+  const lab=r=>{const old=r.event==="uploading"&&new Date(r.t).getTime()<=stale;return old?"\u26a0 Upload not finished":({test:"\ud83e\uddea Test",saved:"\ud83d\udcbe Saved to backup",downloaded:"\u2193 Downloaded",uploading:"\u2b06 Uploading\u2026",uploaded:"\u2713 Uploaded",failed:"\u2715 Failed",reset:"\ud83e\uddf9 Backup reset"})[r.event]||E(r.event)};
+  const col=r=>({uploaded:"#16834a",failed:"#b42318",uploading:"#1d4ed8",downloaded:"#0e7490",saved:"#475569",reset:"#92400e"})[r.event]||"#202b45";
+  if(!rows.length){list.innerHTML='<div class="file-status" style="padding:10px">No Drive activity yet. It appears here as soon as a CSV is saved, downloaded or uploaded.</div>';return}
+  list.innerHTML='<table class="ht-table"><thead><tr><th>Time (BD)</th><th>File</th><th>Status</th><th>Browser / Device</th><th>Note</th></tr></thead><tbody>'+rows.slice(0,40).map(r=>{const mine=String(r.who||"").endsWith(me);
+    return '<tr><td>'+E(trkBD(r.t))+'</td><td title="'+E(r.file)+'"><b>'+E(r.file||"\u2014")+'</b></td><td style="color:'+col(r)+';font-weight:700">'+lab(r)+'</td><td>'+E(r.who||"")+(mine?' <span class="ht-chip" style="padding:0 7px">this browser</span>':'')+'</td><td title="'+E(r.msg||"")+'">'+E([r.type,r.size?fmtSize(r.size):"",r.msg].filter(Boolean).join(" \u00b7 "))+'</td></tr>'}).join("")+'</tbody></table>';
+}
+(function(){
+  /* upload status changes (single + Upload All) -> log */
+  const sdus=window.setDriveUploadState;
+  if(typeof sdus==="function")window.setDriveUploadState=function(id,state,message){
+    const r=sdus.apply(this,arguments);
+    try{const ev={pending:"uploading",success:"uploaded",failed:"failed"}[state];
+      if(ev){const row=[...document.querySelectorAll(".drive-backup-item")].find(el=>el.dataset.driveBackupId===String(id)),b=row&&row.querySelector("b");
+        driveLogEvent(ev,b?b.textContent:String(id),{msg:state==="failed"?message:""})}}catch(e){}
+    return r};
+  /* download */
+  const dl=window.downloadDriveBackupItem;
+  if(typeof dl==="function")window.downloadDriveBackupItem=function(item){
+    const r=dl.apply(this,arguments);try{if(item&&item.blob instanceof Blob)driveLogEvent("downloaded",item.name,{type:item.reportType,size:item.blob.size})}catch(e){}return r};
+  /* saved after Generate */
+  const sv=window.saveToDriveBackup;
+  if(typeof sv==="function")window.saveToDriveBackup=async function(name,file,type){
+    const ok=await sv.apply(this,arguments);try{if(ok&&file)driveLogEvent("saved",name,{type:type,size:file.size})}catch(e){}return ok};
+  /* reset */
+  const rs=window.resetDriveBackupConfirmed;
+  if(typeof rs==="function")window.resetDriveBackupConfirmed=async function(){
+    let before=0,after=0;try{before=(await getDriveBackupFiles()).length}catch(e){}
+    const r=await rs.apply(this,arguments);
+    try{after=(await getDriveBackupFiles()).length;if(before>0&&after===0)driveLogEvent("reset","",{msg:before+" file(s) removed"})}catch(e){}return r};
+  /* open Drive page -> refresh; poll while it is open */
+  const sp=window.showPage;
+  if(typeof sp==="function")window.showPage=function(k){const r=sp.apply(this,arguments);try{if(k==="drive")dlogRefresh()}catch(e){}return r};
+  setInterval(function(){const pg=document.getElementById("page-drive");if(pg&&pg.style.display!=="none"&&!document.hidden)dlogRefresh()},8000);
+  window.addEventListener("load",function(){setTimeout(dlogRender,800)});
+})();
+
+/* ---- Live Drive Activity: separate Web App URL (save / test / disconnect / code) ---- */
+function dlogMsg(cls,t){const m=document.getElementById("dlogUrlMsg");if(m){m.className="small-note "+cls;m.textContent=t}}
+function dlogInitUrl(){const i=document.getElementById("dlogUrl"),c=document.getElementById("dlogCode");if(i&&document.activeElement!==i)i.value=dlogOwnUrl();if(c&&!c.value)c.value=DLOG_APPS_SCRIPT}
+function dlogSaveUrl(){
+  const u=(document.getElementById("dlogUrl").value||"").trim();
+  if(!ccValidUrl(u))return dlogMsg("cc-bad","\u2715 Enter a valid Apps Script /exec URL.");
+  needPerm(async function(){
+    try{localStorage.setItem("itblDriveLogUrl",u)}catch(e){}
+    dlogMsg("","\u23f3 Saving for all devices\u2026");
+    const shared=ITBL_CENTRAL?await syncPushAll():false;
+    const ok=await dlogTest();
+    if(ok)dlogMsg("cc-ok",shared?"\u2713 Saved for ALL devices (they update within ~1 minute) \u00b7 Web App works":"\u2713 Saved on this browser only (Central Sync not reachable) \u00b7 Web App works");
+    else if(shared)dlogMsg("cc-bad","\u26a0 Saved for all devices, but the test failed \u2014 see the reason, fix the Apps Script, redeploy as New version.");
+    dlogRefresh(true);
+  });
+}
+function dlogClearUrl(){
+  needPerm(async function(){
+    if(!confirm("Remove the saved Live Activity URL on ALL devices? The permanent built-in URL will be used again."))return;
+    try{localStorage.removeItem("itblDriveLogUrl")}catch(e){}
+    document.getElementById("dlogUrl").value=dlogOwnUrl();
+    dlogMsg("","\u23f3 Removing on all devices\u2026");
+    const shared=ITBL_CENTRAL?await syncPushAll():false;
+    dlogMsg("cc-ok",shared?"\u2713 Reset on all devices \u00b7 built-in URL active":"\u2713 Reset on this browser \u00b7 built-in URL active");
+    dlogRefresh(true);
+  });
+}
+async function dlogTest(){
+  const u=(document.getElementById("dlogUrl").value||dlogUrl()||"").trim();
+  if(!u)return dlogMsg("cc-bad","\u2715 Paste the Web App URL first (or connect Central Sync).");
+  if(!ccValidUrl(u))return dlogMsg("cc-bad","\u2715 URL must look like https://script.google.com/macros/s/\u2026/exec");
+  dlogMsg("","\u23f3 Testing\u2026");
+  const get=async q=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u+(u.includes("?")?"&":"?")+q,{redirect:"follow",signal:c.signal});return await r.json()}finally{clearTimeout(tm)}};
+  try{
+    const p=await get("action=ping");
+    if(!p||!p.success)throw Error((p&&p.message)||"Unexpected reply");
+    const tag="TEST-"+Math.random().toString(36).slice(2,6),t=new Date().toISOString();
+    await fetch(u,{method:"POST",mode:"cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"drivelog",t:t,event:"test",file:tag,type:"",size:"",msg:"Connection test",who:dlogWho(),ip:""})});
+    const l=await get("action=drivelist");
+    if(l&&l.success&&(l.rows||[]).some(x=>x.file===tag)){dlogMsg("cc-ok","\u2713 Web App works \u00b7 test row written and read back"+(p.sheetName?" \u00b7 Sheet: "+p.sheetName:""));return true}
+    var why=!p.ver?"This URL is not the Central/Live Log script (looks like the Drive upload script). Paste the Central Sync URL or the Live Log script URL here.":(p.ver<5&&!p.drivelog?"Deployed script is old (v"+p.ver+"). Paste the new code and Deploy > Manage deployments > Edit > Version: New version.":"Script v"+p.ver+" answered but the test row was not read back. Check the DriveLog tab and that the script owner can edit the Sheet.");dlogMsg("cc-bad","\u2715 "+why);return false;
+  }catch(e){dlogMsg("cc-bad","\u2715 Not reachable: "+e.message+" \u2014 check the deployment access is \u201cAnyone\u201d.");return false}
+}
+function dlogCopyCode(){copyTextSmart(DLOG_APPS_SCRIPT).then(ok=>alert(ok?"Apps Script code copied.":"Copy failed."))}
+(function(){
+  const sp=window.showPage;
+  if(typeof sp==="function")window.showPage=function(k){const r=sp.apply(this,arguments);try{if(k==="drive")dlogInitUrl()}catch(e){}return r};
+  window.addEventListener("load",function(){setTimeout(dlogInitUrl,900)});
 })();
 </script>
 </body>
