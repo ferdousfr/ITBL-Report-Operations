@@ -840,13 +840,20 @@ mark{background:#fde68a}
       <div class="actions" style="margin-top:14px">
         <button class="btn" id="driveBackupDownloadAll" onclick="downloadAllDriveBackup()" disabled>↓ Download All (0 files)</button>
         <button class="btn" id="driveBackupDownloadUpload" onclick="uploadAllDriveBackupToGoogleDrive()" disabled>☁ Upload All to Google Drive</button>
+        <button class="btn danger" id="driveBackupCancel" onclick="driveCancelUpload()" style="display:none;background:#b91c1c;color:#fff;border-color:#b91c1c">✖ Cancel upload</button>
         <button class="btn secondary" id="driveBackupReset" onclick="resetDriveBackup()">🧹 Reset Backup</button>
       </div>
       <div id="driveBackupStatus" class="small-note" style="margin-top:8px"></div>
       <div id="driveBackupBar" class="drive-bar" style="display:none" data-pct="0%"><div></div></div>
     </div>
   </section>
-  <section class="card" id="driveLiveCard">
+  <section class="card" id="driveLiveLockBar">
+    <div class="card-body" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="small-note" style="flex:1;min-width:180px;margin:0">🔒 Live Drive Activity is locked. Enter the settings password to view it.</span>
+      <button class="btn" type="button" onclick="unlockDriveLive()">🔓 Unlock Live Drive Activity</button>
+    </div>
+  </section>
+  <section class="card" id="driveLiveCard" style="display:none">
     <div class="card-title">📡 Live Drive Activity <span class="livedot">● LIVE</span></div>
     <div class="card-body">
       <div class="field" style="margin:0 0 10px"><label>Live Activity Web App URL (separate Apps Script)</label>
@@ -2753,13 +2760,14 @@ function setDriveUploadState(id,state,message=''){
  const badge=driveBadgeFor(id);
  if(badge){badge.className='drive-upload-state drive-upload-'+state;badge.textContent=driveBadgeText(state,message,state==='pending'?0:undefined);badge.title=message||badge.textContent;}
  driveRowBar(id,state==='pending'?0:null);
+ try{driveRowCancelBtn(id,state==='pending'||state==='queued')}catch(e){}
 }
 function driveRowBar(id,p){const row=[...document.querySelectorAll('.drive-backup-item')].find(el=>el.dataset.driveBackupId===String(id));if(!row)return;const info=row.querySelector('.drive-backup-info');if(!info)return;let b=info.querySelector('.drive-rowbar');if(p==null){if(b)b.remove();return}if(!b){b=document.createElement('div');b.className='drive-rowbar';b.innerHTML='<div></div>';info.appendChild(b)}b.firstChild.style.width=p+'%'}
 async function refreshDriveBackup(){
  const list=document.getElementById("driveBackupList"),btn=document.getElementById("driveBackupDownloadAll"),autoBtn=document.getElementById('driveBackupDownloadUpload'),status=document.getElementById("driveBackupStatus");if(!list)return;
  try{
   const items=await getDriveBackupFiles();await syncUploadedStates(items);const downloaded=driveDownloadedMap(),available=items.filter(item=>item.blob instanceof Blob);
-  list.innerHTML=items.length?items.map(item=>{const done=!!downloaded[item.id],valid=item.blob instanceof Blob,up=driveUploadStates.get(item.id)||{},upBadge=up.state==='pending'?'<span class="drive-upload-state drive-upload-pending">⬆ Uploading…'+(up.pct!=null?' '+up.pct+'%':'')+'</span>':up.state==='queued'?'<span class="drive-upload-state drive-upload-queued">⏳ Waiting '+escapeHTML(up.message||'')+'</span>':up.state==='success'?'<span class="drive-upload-state drive-upload-success">✓ Uploaded</span>':up.state==='failed'?'<span class="drive-upload-state drive-upload-failed" title="'+escapeHTML(up.message||'Upload failed')+'">✕ Failed</span>':'';return `<div class="file-status drive-backup-item" data-drive-backup-id="${escapeHTML(String(item.id))}"><span class="drive-backup-info"><b>${escapeHTML(item.name)}</b> ${item.blob instanceof Blob?'<span class="drive-size">'+fmtSize(item.blob.size)+'</span>':''} ${upBadge} ${done&&valid?'<span style="color:#16834a;font-weight:800">✓ Downloaded</span>':!valid?'<span style="color:#b45309;font-weight:800">⚠ Re-upload required</span>':''}<br><small>${escapeHTML(item.reportType)} · ${new Date(item.createdAt).toLocaleString()}</small>${up.state==='failed'&&up.message?'<br><small style="color:#b42318">'+escapeHTML(up.message)+'</small>':''}${up.state==='pending'?'<div class="drive-rowbar"><div style="width:'+(up.pct||0)+'%"></div></div>':''}</span><button class="btn small ${done&&valid?'done':'secondary'}" ${valid?'':'disabled'} onclick='downloadOneDriveBackup(${JSON.stringify(item.id).replace(/</g,"\\u003c")})'>${!valid?'Re-upload CSV':done?'✓ Downloaded':'↓ Download CSV'}</button>${valid?`<button class="btn small" onclick='uploadOneDriveBackup(${JSON.stringify(item.id).replace(/</g,"\\u003c")})'>☁ Upload</button>`:''}</div>`}).join(""):'<div class="file-status">No generated CSV files yet. Generate a report to add its auto-renamed CSV here.</div>';
+  list.innerHTML=items.length?items.map(item=>{const done=!!downloaded[item.id],valid=item.blob instanceof Blob,up=driveUploadStates.get(item.id)||{},upBadge=up.state==='pending'?'<span class="drive-upload-state drive-upload-pending">⬆ Uploading…'+(up.pct!=null?' '+up.pct+'%':'')+'</span>':up.state==='queued'?'<span class="drive-upload-state drive-upload-queued">⏳ Waiting '+escapeHTML(up.message||'')+'</span>':up.state==='success'?'<span class="drive-upload-state drive-upload-success">✓ Uploaded</span>':up.state==='failed'?'<span class="drive-upload-state drive-upload-failed" title="'+escapeHTML(up.message||'Upload failed')+'">✕ Failed</span>':'';return `<div class="file-status drive-backup-item" data-drive-backup-id="${escapeHTML(String(item.id))}"><span class="drive-backup-info"><b>${escapeHTML(item.name)}</b> ${item.blob instanceof Blob?'<span class="drive-size">'+fmtSize(item.blob.size)+'</span>':''} ${upBadge} ${done&&valid?'<span style="color:#16834a;font-weight:800">✓ Downloaded</span>':!valid?'<span style="color:#b45309;font-weight:800">⚠ Re-upload required</span>':''}<br><small>${escapeHTML(item.reportType)} · ${new Date(item.createdAt).toLocaleString()}</small>${up.state==='failed'&&up.message?'<br><small style="color:#b42318">'+escapeHTML(up.message)+'</small>':''}${up.state==='pending'?'<div class="drive-rowbar"><div style="width:'+(up.pct||0)+'%"></div></div>':''}</span><button class="btn small ${done&&valid?'done':'secondary'}" ${valid?'':'disabled'} onclick='downloadOneDriveBackup(${JSON.stringify(item.id).replace(/</g,"\\u003c")})'>${!valid?'Re-upload CSV':done?'✓ Downloaded':'↓ Download CSV'}</button>${valid?`<button class="btn small" ${up.state==='pending'||up.state==='queued'?'disabled':''} onclick='uploadOneDriveBackup(${JSON.stringify(item.id).replace(/</g,"\\u003c")})'>☁ Upload</button><button class="btn small drive-cancel-one" ${(up.state==='pending'||up.state==='queued')?'':'disabled'} style="${(up.state==='pending'||up.state==='queued')?'background:#b91c1c;color:#fff;border-color:#b91c1c':'background:#e5e7eb;color:#9ca3af;border-color:#d1d5db;cursor:not-allowed'};margin-left:6px" onclick='driveCancelOne(${JSON.stringify(item.id).replace(/</g,"\\u003c")})'>✖ Cancel</button>`:''}</div>`}).join(""):'<div class="file-status">No generated CSV files yet. Generate a report to add its auto-renamed CSV here.</div>';
   if(btn){btn.disabled=!available.length;btn.textContent="↓ Download All ("+available.length+" files)";}
   if(autoBtn)autoBtn.disabled=!available.length;
   if(status)status.textContent=available.length+" exact-original CSV backup(s) available."+(items.length>available.length?" "+(items.length-available.length)+" older backup(s) need the source CSV re-uploaded.":"");
@@ -3137,6 +3145,23 @@ function lockDriveDest(){
   if(typeof _sp==='function')window.showPage=function(k){try{if(k!=='drive')lockDriveDest();}catch(e){}return _sp.apply(this,arguments);};
 })();
 window.addEventListener('load',function(){setTimeout(lockDriveDest,0);});
+/* Password-gated Live Drive Activity card (same settings password) */
+function unlockDriveLive(){
+  askSettingsPassword(function(){
+    var c=document.getElementById('driveLiveCard'),b=document.getElementById('driveLiveLockBar');
+    if(c)c.style.display='';if(b)b.style.display='none';
+    try{dlogInitUrl();dlogRender();dlogRefresh()}catch(e){}
+  });
+}
+function lockDriveLive(){
+  var c=document.getElementById('driveLiveCard'),b=document.getElementById('driveLiveLockBar');
+  if(c)c.style.display='none';if(b)b.style.display='';
+}
+(function(){
+  var _sp2=window.showPage;
+  if(typeof _sp2==='function')window.showPage=function(k){try{if(k!=='drive')lockDriveLive();}catch(e){}return _sp2.apply(this,arguments);};
+})();
+window.addEventListener('load',function(){setTimeout(lockDriveLive,0);});
 
 /* ============================================================
  * ADDED: 1xxx dashboard flow, Drive single-file upload, Maintenance notice, Tracking
@@ -3178,9 +3203,10 @@ async function uploadOneDriveBackup(id){
     const c=driveCfg();if(!c.ok)return alert(DRIVE_CFG_MSG);
     const fp=await driveFingerprint(item);
     if(driveUploadedMap()[fp]){if(st)st.textContent="↷ "+item.name+" is already uploaded to this Drive folder.";return alert("This file is already uploaded to Google Drive. No duplicate upload was made.")}
-    setDriveUploadState(item.id,"pending");if(st)st.textContent="⏳ Uploading "+item.name+"…";
+    DRV_CTX.delete(item.id);driveCtx(item.id);driveCancelBtn(true);setDriveUploadState(item.id,"pending");if(st)st.textContent="⏳ Uploading "+item.name+"…";
     try{await uploadOriginalBackupToDrive(item,c.endpoint,c.folderId,p=>{driveSetPct(item.id,p);if(st)st.textContent="⬆ Uploading "+item.name+" — "+p+"%";const bar=document.getElementById("driveBackupBar");if(bar){bar.style.display="block";bar.firstChild.style.width=p+"%";bar.setAttribute("data-pct",p+"%")}});{const bar=document.getElementById("driveBackupBar");if(bar)setTimeout(()=>{bar.style.display="none"},2500)}driveMarkUploaded(fp);setDriveUploadState(item.id,"success");driveFlagFlow(item);if(st)st.textContent="✓ Uploaded: "+item.name}
-    catch(err){setDriveUploadState(item.id,"failed",err.message);if(st)st.textContent="✕ Failed: "+err.message}
+    catch(err){if(err.cancelled){setDriveUploadState(item.id,"failed","Cancelled by user");if(st)st.textContent="\u23f9 Upload cancelled: "+item.name;const bar=document.getElementById("driveBackupBar");if(bar)bar.style.display="none"}else{setDriveUploadState(item.id,"failed",err.message);if(st)st.textContent="✕ Failed: "+err.message}}
+    finally{DRV_CTX.delete(item.id);driveCancelBtn(false)}
     await refreshDriveBackup();
   }catch(e){if(st)st.textContent="✕ "+e.message}
 }
@@ -3430,17 +3456,43 @@ function doPost(e){
     return out({success:true});
   }catch(err){return out({success:false,message:String(err)});}
 }`;
-function drivePost(endpoint,payload,onUp){
+const DRV_CANCEL={on:false,fns:new Set()};
+function driveCancelErr(){const e=new Error("Upload cancelled by user");e.cancelled=true;return e}
+const DRV_CTX=new Map();
+function driveCtx(id){let c=DRV_CTX.get(id);if(!c){c={on:false,fns:new Set()};DRV_CTX.set(id,c)}return c}
+function driveCheckCancel(ctx){if(DRV_CANCEL.on||(ctx&&ctx.on))throw driveCancelErr()}
+function driveCancelOne(id){
+  const c=driveCtx(id);c.on=true;c.fns.forEach(f=>{try{f()}catch(e){}});
+  const s0=driveUploadStates.get(id);
+  if(s0&&s0.state==="queued")setDriveUploadState(id,"failed","Cancelled by user");
+  else{const st=document.getElementById("driveBackupStatus");if(st)st.textContent="\u23f9 Cancelling this file\u2026"}
+}
+function driveRowCancelBtn(id,show){
+  const row=[...document.querySelectorAll(".drive-backup-item")].find(el=>el.dataset.driveBackupId===String(id));if(!row)return;
+  const up=[...row.querySelectorAll("button")].find(b=>/uploadOneDriveBackup/.test(b.getAttribute("onclick")||""));
+  let c=row.querySelector(".drive-cancel-one");
+  if(!c&&up){c=document.createElement("button");c.className="btn small drive-cancel-one";c.textContent="\u2716 Cancel";c.onclick=()=>driveCancelOne(id);up.insertAdjacentElement("afterend",c)}
+  if(up)up.disabled=!!show;
+  if(c){c.disabled=!show;c.style.cssText=(show?"background:#b91c1c;color:#fff;border-color:#b91c1c":"background:#e5e7eb;color:#9ca3af;border-color:#d1d5db;cursor:not-allowed")+";margin-left:6px"}
+}
+function driveCancelBtn(show){const b=document.getElementById("driveBackupCancel");if(b){b.style.display=show?"":"none";b.disabled=false;b.textContent="\u2716 Cancel upload"}}
+function driveCancelUpload(){
+  if(!DRV_CANCEL.on&&!confirm("Cancel the running upload? Files already uploaded stay in Drive; the rest will be marked Cancelled."))return;
+  DRV_CANCEL.on=true;DRV_CANCEL.fns.forEach(f=>{try{f()}catch(e){}});DRV_CTX.forEach(c=>{c.on=true;c.fns.forEach(f=>{try{f()}catch(e){}})});
+  const b=document.getElementById("driveBackupCancel");if(b){b.disabled=true;b.textContent="Cancelling\u2026"}
+  const st=document.getElementById("driveBackupStatus");if(st)st.textContent="\u23f9 Cancelling upload\u2026";
+}
+function drivePost(endpoint,payload,onUp,ctx){
   /* XHR gives real upload progress (0-1). If the browser blocks XHR before any byte is sent, fall back to fetch. */
-  const body=JSON.stringify(payload);
-  const viaFetch=async()=>{const r=await fetch(endpoint,{method:"POST",mode:"cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body});const t=await r.text();if(!r.ok)throw new Error("Server returned HTTP "+r.status+(t?" · "+t.slice(0,160):""));if(onUp)onUp(1);return driveParse(t)};
+  const body=JSON.stringify(payload),F=ctx?ctx.fns:DRV_CANCEL.fns,isC=()=>DRV_CANCEL.on||(ctx&&ctx.on);
+  const viaFetch=async()=>{driveCheckCancel(ctx);const ac=new AbortController(),ab=()=>ac.abort();F.add(ab);let r,t;try{r=await fetch(endpoint,{method:"POST",mode:"cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body,signal:ac.signal});t=await r.text()}catch(e){if(isC())throw driveCancelErr();throw e}finally{F.delete(ab)}if(!r.ok)throw new Error("Server returned HTTP "+r.status+(t?" · "+t.slice(0,160):""));if(onUp)onUp(1);return driveParse(t)};
   if(!onUp||typeof XMLHttpRequest==="undefined")return viaFetch();
   return new Promise((resolve,reject)=>{
-    const x=new XMLHttpRequest();let sent=false;
+    driveCheckCancel(ctx);const x=new XMLHttpRequest();let sent=false;const ab=()=>{x.abort();reject(driveCancelErr())};F.add(ab);const done=()=>F.delete(ab);
     x.open("POST",endpoint,true);x.setRequestHeader("Content-Type","text/plain;charset=utf-8");
     if(x.upload)x.upload.onprogress=e=>{if(e.lengthComputable&&e.loaded>0){sent=true;onUp(Math.min(.99,e.loaded/e.total))}};
-    x.onerror=()=>{if(!sent)viaFetch().then(resolve,reject);else reject(new Error("Network error while uploading to the Apps Script Web App."))};
-    x.onload=()=>{const t=x.responseText||"";if(x.status<200||x.status>=300)return reject(new Error("Server returned HTTP "+x.status+(t?" · "+t.slice(0,160):"")));try{onUp(1);resolve(driveParse(t))}catch(e){reject(e)}};
+    x.onerror=()=>{done();if(isC())return reject(driveCancelErr());if(!sent)viaFetch().then(resolve,reject);else reject(new Error("Network error while uploading to the Apps Script Web App."))};
+    x.onload=()=>{done();const t=x.responseText||"";if(x.status<200||x.status>=300)return reject(new Error("Server returned HTTP "+x.status+(t?" · "+t.slice(0,160):"")));try{onUp(1);resolve(driveParse(t))}catch(e){reject(e)}};
     x.send(body);
   });
 }
@@ -3450,28 +3502,28 @@ function driveParse(t){
   return j===true?{success:true}:j;
 }
 async function uploadOriginalBackupToDrive(item,endpoint,folderId,onProgress){
-  const size=item.blob.size,mime=item.blob.type||"text/csv";let hi=0;
+  const size=item.blob.size,mime=item.blob.type||"text/csv",ctx=driveCtx(item.id),dp=(pl,cb)=>drivePost(endpoint,pl,cb,ctx);let hi=0;
   const say=p=>{if(!onProgress)return;p=Math.max(hi,Math.min(100,Math.round(p)));hi=p;onProgress(p)};
   say(0);
   if(size<=DRIVE_LEGACY_MAX){
     const base64=await blobToBase64(item.blob);
-    await drivePost(endpoint,{fileName:item.name,mimeType:mime,base64,folderId,reportType:item.reportType},f=>say(f*95));say(100);return true;
+    await dp({fileName:item.name,mimeType:mime,base64,folderId,reportType:item.reportType},f=>say(f*95));say(100);return true;
   }
   let init=null,oldScript=false;
-  try{init=await drivePost(endpoint,{action:"init",fileName:item.name,mimeType:mime,size,folderId,reportType:item.reportType})}
+  try{init=await dp({action:"init",fileName:item.name,mimeType:mime,size,folderId,reportType:item.reportType})}
   catch(e){if(/missing filename|base64/i.test(e.message))oldScript=true;else throw e}
   if(oldScript||(init&&!init.sessionUrl)){
     /* Old Apps Script (no chunk support): send the file in one request. Works up to ~35 MB. */
     if(size>35*1048576)throw new Error("Your deployed Apps Script is the old version and cannot take files above 35 MB. Drive Tool → Large-File Upload → copy the new code, redeploy, then save the new Web App URL.");
     const base64=await blobToBase64(item.blob);
-    await drivePost(endpoint,{fileName:item.name,mimeType:mime,base64,folderId,reportType:item.reportType},f=>say(f*95));say(100);return true;
+    await dp({fileName:item.name,mimeType:mime,base64,folderId,reportType:item.reportType},f=>say(f*95));say(100);return true;
   }
   if(!init.sessionUrl)throw new Error("Large file (>"+fmtSize(DRIVE_LEGACY_MAX)+") needs the new Apps Script. Drive Tool → Large-File Upload → copy the code, redeploy, paste the new URL.");
   for(let off=0;off<size;off+=DRIVE_CHUNK){
-    const end=Math.min(off+DRIVE_CHUNK,size),base64=await blobToBase64(item.blob.slice(off,end));let ok=false,last;
+    driveCheckCancel(ctx);const end=Math.min(off+DRIVE_CHUNK,size),base64=await blobToBase64(item.blob.slice(off,end));let ok=false,last;
     for(let a=0;a<4&&!ok;a++){
-      try{last=await drivePost(endpoint,{action:"chunk",sessionUrl:init.sessionUrl,start:off,end:end-1,total:size,mimeType:mime,base64},f=>say((off+(end-off)*f*.95)/size*100));ok=true}
-      catch(e){if(a===3)throw e;await new Promise(r=>setTimeout(r,1200*(a+1)))}
+      try{last=await dp({action:"chunk",sessionUrl:init.sessionUrl,start:off,end:end-1,total:size,mimeType:mime,base64},f=>say((off+(end-off)*f*.95)/size*100));ok=true}
+      catch(e){if(e.cancelled||DRV_CANCEL.on||ctx.on||a===3)throw e;await new Promise(r=>setTimeout(r,1200*(a+1)))}
     }
     say(end/size*100);
     if(end>=size&&last&&last.done===false)throw new Error("Drive did not confirm the final chunk.");
@@ -3493,21 +3545,23 @@ async function uploadAllDriveBackupToGoogleDrive(){
     for(const it of all){const fp=await driveFingerprint(it);if(um[fp]){skipped++;driveUploadStates.set(it.id,{state:"success",message:"Already uploaded",updatedAt:um[fp]})}else items.push(it)}
     if(!items.length){await refreshDriveBackup();if(st)st.textContent="✓ All "+all.length+" file(s) already uploaded. Nothing new.";return alert("All files are already uploaded. No duplicate upload was made.")}
     const c=driveCfg();if(!c.ok)return alert(DRIVE_CFG_MSG);
-    if(btn)btn.disabled=true;
-    const total=items.reduce((s,x)=>s+x.blob.size,0),prog={};let up=0,fail=0,idx=0;
+    if(btn)btn.disabled=true;DRV_CANCEL.on=false;DRV_CANCEL.fns.clear();driveCancelBtn(true);
+    const total=items.reduce((s,x)=>s+x.blob.size,0),prog={};let up=0,fail=0,idx=0,canc=0;
     items.forEach((it,i)=>setDriveUploadState(it.id,"queued","#"+(i+1)+" of "+items.length));
     let curNo=0,curName="";
     const t0=Date.now(),show=()=>{if(!st)return;const done=Object.values(prog).reduce((s,x)=>s+x,0),sec=(Date.now()-t0)/1000;const pctAll=total?Math.min(100,Math.round(done/total*100)):0,bar=document.getElementById("driveBackupBar");if(bar){bar.style.display="block";bar.firstChild.style.width=pctAll+"%";bar.setAttribute("data-pct",pctAll+"%")}st.textContent="⬆ Uploading "+curNo+" of "+items.length+(curName?" — "+curName:"")+" · "+pctAll+"% · "+fmtSize(done)+" / "+fmtSize(total)+" · ✓ "+up+" · ✕ "+fail+" of "+items.length+" file(s)"+(sec>2&&done?" · "+fmtSize(done/sec)+"/s":"")};
-    const worker=async()=>{while(idx<items.length){const item=items[idx++];curNo=idx;curName=item.name;setDriveUploadState(item.id,"pending");driveMarkNow(item.id);prog[item.id]=0;
+    const worker=async()=>{while(idx<items.length){if(DRV_CANCEL.on)break;const item=items[idx++];{const cx0=DRV_CTX.get(item.id);if(cx0&&cx0.on){DRV_CTX.delete(item.id);setDriveUploadState(item.id,"failed","Cancelled by user");canc++;continue}}curNo=idx;curName=item.name;setDriveUploadState(item.id,"pending");driveMarkNow(item.id);prog[item.id]=0;
       try{await uploadOriginalBackupToDrive(item,c.endpoint,c.folderId,p=>{prog[item.id]=item.blob.size*p/100;driveSetPct(item.id,p);show()});driveMarkUploaded(await driveFingerprint(item));setDriveUploadState(item.id,"success");driveFlagFlow(item);up++}
-      catch(err){setDriveUploadState(item.id,"failed",err.message);fail++}
-      prog[item.id]=item.blob.size;driveMarkNow(null);show()}};
+      catch(err){setDriveUploadState(item.id,"failed",err.cancelled?"Cancelled by user":err.message);if(err.cancelled)canc++;else fail++}
+      DRV_CTX.delete(item.id);prog[item.id]=item.blob.size;driveMarkNow(null);show()}};
     show();await Promise.all(Array.from({length:Math.min(DRIVE_PARALLEL,items.length)},worker));
+    if(DRV_CANCEL.on){items.slice(idx).forEach(it=>setDriveUploadState(it.id,"failed","Cancelled by user"))}
     await refreshDriveBackup();
     {const bar=document.getElementById("driveBackupBar");if(bar){bar.firstChild.style.width="100%";bar.setAttribute("data-pct","100%");setTimeout(()=>{bar.style.display="none"},4000)}}
-    if(st)st.textContent="Upload finished: ✓ "+up+" uploaded · ↷ "+skipped+" already uploaded · ✕ "+fail+" failed · "+fmtSize(total)+" in "+Math.round((Date.now()-t0)/1000)+"s.";
+    if(DRV_CANCEL.on){if(st)st.textContent="\u23f9 Upload cancelled: \u2713 "+up+" uploaded before cancel \u00b7 "+(items.length-up-fail)+" cancelled \u00b7 \u2715 "+fail+" failed. Click Upload All to resume the remaining files.";{const bar=document.getElementById("driveBackupBar");if(bar)bar.style.display="none"}return}
+    if(st)st.textContent="Upload finished: ✓ "+up+" uploaded · ↷ "+skipped+" already uploaded · ✕ "+fail+" failed"+(canc?" · \u23f9 "+canc+" cancelled":"")+" · "+fmtSize(total)+" in "+Math.round((Date.now()-t0)/1000)+"s.";
   }catch(e){if(st)st.textContent="✕ Upload failed: "+e.message;alert("Google Drive upload could not complete: "+e.message)}
-  finally{if(btn)btn.disabled=false}
+  finally{if(btn)btn.disabled=false;driveCancelBtn(false);DRV_CANCEL.on=false}
 }
 function driveSetPct(id,p){const cur=driveUploadStates.get(id)||{};driveUploadStates.set(id,Object.assign({},cur,{state:"pending",pct:p,updatedAt:Date.now()}));const b=driveBadgeFor(id);if(b){b.className="drive-upload-state drive-upload-pending";b.textContent="⬆ Uploading… "+p+"%"}driveRowBar(id,p)}
 function driveMarkNow(id){document.querySelectorAll(".drive-backup-item.drive-now").forEach(e=>e.classList.remove("drive-now"));if(id==null)return;const r=[...document.querySelectorAll(".drive-backup-item")].find(e=>e.dataset.driveBackupId===String(id));if(r){r.classList.add("drive-now");try{r.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}}
