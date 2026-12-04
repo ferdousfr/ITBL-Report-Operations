@@ -481,7 +481,7 @@ html,body{width:100%;max-width:none!important;margin:0!important;padding:0!impor
 .mp-chip{font-size:11px;padding:4px 10px;border-radius:99px;background:#eef0f6;color:#475069}
 .mp-rule{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #eceae0;font-size:13px}.mp-rule:last-child{border:0}.mp-rule b{min-width:62px;color:#4f46e5}
 .mp-kbd{font:11px ui-monospace,monospace;border:1px solid #cfcbbd;border-radius:5px;padding:2px 7px;background:#fff}
-/* ===== v2: A2P FAQ ===== */
+/* ===== v2: A2P Error Analysis ===== */
 .a2p-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:900px){.a2p-grid{grid-template-columns:1fr}}
 .a2p-drop{border:2px dashed #b9b5a5;border-radius:12px;padding:18px;text-align:center;background:#fff;margin-bottom:10px}.a2p-drop.on{border-color:#15803d;background:#f0fdf4}
@@ -526,8 +526,8 @@ mark{background:#fde68a}
 .x1-foot{margin-top:18px;font:700 15px/1.9 ui-monospace,Menlo,Consolas,monospace;color:#000}.x1-status{color:#15803d;background:#dcfce7;border-radius:5px;padding:1px 8px;font-weight:800}
 
 /* 1xxx header: no rowspan (html2canvas dropped rowspan header text); cells are joined visually */
-#page-r1 .report.x1 .x1-table thead tr th.hd-top{border-bottom-color:#d9dffa!important}
-#page-r1 .report.x1 .x1-table thead tr:nth-child(2) th.hd-bot{background:#d9dffa!important;border-top-color:#d9dffa!important}
+#page-r1 .report.x1 .x1-table thead th.x1-c,#page-r1 .report.x1 .x1-table thead th.x1-gt{background:#d9dffa!important;vertical-align:middle}
+#page-r1 .report.x1 .x1-table thead tr:nth-child(2) th.sub{background:#eceffd!important}
 /* ===== v5: compact preview cards ===== */
 #page-r1 .report.x1 .x1-table th,#page-r1 .report.x1 .x1-table td{padding:4px 8px!important;line-height:1.25!important;font-size:12px!important}
 #page-r1 .report.x1{padding:16px 18px!important}#page-r1 .report.x1 h2{font-size:24px!important;margin:4px 0!important}
@@ -537,6 +537,57 @@ mark{background:#fde68a}
 #page-r9 .report th,#page-r9 .report td{padding:4px 8px!important;line-height:1.25!important;font-size:12px!important}
 #page-r9 .report{padding:14px 16px!important}#page-r9 .report h2{font-size:22px!important;margin:4px 0!important}
 #page-r9 .report-meta{margin-top:8px!important;line-height:1.5!important}
+</style>
+
+<style id="v3-style">
+/* generate button turns green */
+.btn.gen-done,.btn.secondary.gen-done{background:#16834a!important;color:#fff!important;border:1px solid #0f6b3a!important}
+.btn.gen-done::after{content:" ✓"}
+/* maintenance watermark example */
+.maint-wm{position:relative}
+.maint-wm textarea{width:100%;min-height:150px;background:transparent;position:relative;z-index:1}
+.maint-wm::after{content:attr(data-wm);position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px 34px;font-size:17px;font-weight:700;line-height:1.5;color:rgba(32,43,69,.17);transform:rotate(-4deg);pointer-events:none;user-select:none}
+.maint-wm.has::after{display:none}
+/* central control */
+.cc-dot{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;font-size:10px;font-weight:800;margin-left:4px;color:#fff;background:#b91c1c;vertical-align:middle;padding:0 3px}
+.cc-dot.on{background:#16834a}.cc-dot.pending{background:#d97706}
+.cc-status{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:12px;border:2px solid #b91c1c;background:#fef2f2;margin-bottom:14px}
+.cc-status.on{border-color:#16834a;background:#ecfdf3}.cc-status.pending{border-color:#d97706;background:#fffbeb}
+.cc-badge{font-size:15px;font-weight:800;padding:7px 14px;border-radius:99px;color:#fff;background:#b91c1c}
+.cc-status.on .cc-badge{background:#16834a}.cc-status.pending .cc-badge{background:#d97706}
+.cc-legend{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.cc-legend span{font-size:12px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid #d6d3c8}
+.cc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.cc-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.cc-in{width:100%;box-sizing:border-box;padding:10px;border:1px solid #bdb9aa;border-radius:8px;font-size:13px}
+.cc-ok{color:#166534;font-weight:800}.cc-bad{color:#b91c1c;font-weight:800}
+.cc-code{width:100%;height:150px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:8px;box-sizing:border-box;border:1px solid #d6d3c8;border-radius:8px}
+/* MNP redesign */
+#page-mnp .mp2-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;padding:22px 26px;border-radius:16px;margin-bottom:16px;color:#fff;background:linear-gradient(120deg,#0f172a 0%,#1e1b4b 55%,#312e81 100%);position:relative;overflow:hidden}
+#page-mnp .mp2-hero::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(250,204,21,.35),transparent 70%)}
+#page-mnp .mp2-eyebrow{font-size:11px;letter-spacing:2.5px;color:#facc15;font-weight:800}
+#page-mnp .mp2-hero h2{margin:4px 0 4px;font-size:28px;color:#fff}
+#page-mnp .mp2-hero p{margin:0;color:#c7d2fe;font-size:13px}
+#page-mnp .mp2-steps{display:flex;gap:8px;position:relative;z-index:1}
+#page-mnp .mp2-steps span{padding:8px 14px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}
+#page-mnp .mp2-steps span.on{background:#facc15;color:#1e1b4b;border-color:#facc15}
+#page-mnp .mp-wrap{grid-template-columns:minmax(0,1fr) 320px}
+#page-mnp .mp2-console{border-radius:14px;overflow:hidden;border:1px solid #1e293b;background:#0f172a;box-shadow:0 8px 24px rgba(15,23,42,.18)}
+#page-mnp .mp2-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#1e293b;color:#94a3b8;font:12px ui-monospace,Menlo,Consolas,monospace}
+#page-mnp .mp2-bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+#page-mnp .mp2-bar i:nth-child(1){background:#ef4444}#page-mnp .mp2-bar i:nth-child(2){background:#f59e0b}#page-mnp .mp2-bar i:nth-child(3){background:#22c55e}
+#page-mnp .mp2-bar em{margin-left:auto;font-style:normal;color:#64748b}
+#page-mnp .mp-ta,#page-mnp textarea.mp-ta{border:0!important;border-radius:0!important;background:#0f172a!important;color:#a7f3d0!important;min-height:330px;outline:none;caret-color:#facc15;display:block}#page-mnp .mp-wrap{margin-bottom:16px}
+#page-mnp .mp-ta::placeholder{color:#475569}
+#page-mnp .mp2-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 14px;background:#111c33;border-top:1px solid #1e293b}
+#page-mnp .mp2-foot .mp-chip{background:#1e293b;color:#94a3b8}
+#page-mnp .mp2-foot .sp{flex:1}
+#page-mnp .mp2-foot .btn{background:#facc15;color:#1e1b4b;border:0;font-weight:800}
+#page-mnp .mp2-foot .btn.secondary{background:#1e293b;color:#cbd5e1}
+#page-mnp .mp2-rules{display:grid;gap:10px}
+#page-mnp .mp2-rule{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #e5e7f2;border-left:5px solid var(--c,#6366f1)}
+#page-mnp .mp2-rule .ic{font-size:20px;line-height:1}#page-mnp .mp2-rule b{display:block;font-size:13px;color:#1e1b4b}#page-mnp .mp2-rule span{font-size:12px;color:#5b6478}
+#page-mnp .mp2-tip{margin-top:10px;font-size:12px;color:#5b6478;text-align:center}
+.a2p-tbl{border-collapse:collapse;width:100%;font-size:13px}.a2p-tbl th,.a2p-tbl td{border:1px solid #cfd4e2;padding:7px 9px;vertical-align:top;text-align:left}.a2p-tbl th{background:#e8ecfb;position:sticky;top:0}.a2p-tbl tr:nth-child(even) td{background:#fafbff}.a2p-tbl td div{margin:1px 0}
 </style>
 </head>
 <body>
@@ -558,7 +609,8 @@ mark{background:#fde68a}
     <div class="nav" data-view="security" onclick="showPage('security')">🔐 Security Settings</div>
     <div class="nav" data-view="maintenance" onclick="showPage('maintenance')">🛠️ Maintenance</div>
     <div class="nav" data-view="tracking" onclick="showPage('tracking')">📡 Tracking</div>
-    <div class="nav" data-view="a2pfaq" onclick="showPage('a2pfaq')">📚 A2P FAQ</div>
+    <div class="nav" data-view="a2pfaq" onclick="showPage('a2pfaq')">📚 A2P Error Analysis</div>
+    <div class="nav" data-view="central" onclick="showPage('central')">🎛️ Central Control <span id="ccDot" class="cc-dot" title="Central sync status"></span></div>
     <div class="nav" data-view="others" onclick="showPage('others')">❓ FAQ</div>
     <div class="nav" data-view="contact" onclick="showPage('contact')">☎️ Contact</div>
 </aside>
@@ -577,7 +629,7 @@ mark{background:#fde68a}
 <div class="tabs">
     <span data-tab="summary" onclick="showPage('summary')">📊 Daily Operational Summary</span><span data-tab="r9" onclick="showPage('r9')">🚨 9xxx Report</span><span data-tab="r1" onclick="showPage('r1')">🔢 1xxx Report</span>
     <span id="tabHttp" onclick="switchReportTab('http')">🌐 4xx/5xx Report</span><span id="tabDLR" class="active" onclick="switchReportTab('dlr')">📨 DLR Report</span>
-    <span data-tab="delay" onclick="showPage('delay')">⏱️ Delay Report</span><span data-tab="mnp" onclick="showPage('mnp')">🔄 MNP Status Report</span><span data-tab="drive" onclick="showPage('drive')">☁️ Drive Tool</span><span data-tab="security" onclick="showPage('security')">🔐 Security Settings</span><span data-tab="maintenance" onclick="showPage('maintenance')">🛠️ Maintenance</span><span data-tab="tracking" onclick="showPage('tracking')">📡 Tracking</span><span data-tab="a2pfaq" onclick="showPage('a2pfaq')">📚 A2P FAQ</span><span data-tab="others" onclick="showPage('others')">❓ FAQ</span><span data-tab="contact" onclick="showPage('contact')">Contact</span>
+    <span data-tab="delay" onclick="showPage('delay')">⏱️ Delay Report</span><span data-tab="mnp" onclick="showPage('mnp')">🔄 MNP Status Report</span><span data-tab="drive" onclick="showPage('drive')">☁️ Drive Tool</span><span data-tab="security" onclick="showPage('security')">🔐 Security Settings</span><span data-tab="maintenance" onclick="showPage('maintenance')">🛠️ Maintenance</span><span data-tab="tracking" onclick="showPage('tracking')">📡 Tracking</span><span data-tab="a2pfaq" onclick="showPage('a2pfaq')">📚 A2P Error Analysis</span><span data-tab="central" onclick="showPage('central')">🎛️ Central Control</span><span data-tab="others" onclick="showPage('others')">❓ FAQ</span><span data-tab="contact" onclick="showPage('contact')">Contact</span>
 </div>
 
 <section id="homeDashboard" class="home-dashboard">
@@ -697,19 +749,21 @@ mark{background:#fde68a}
 <!-- MNP STATUS REPORT -->
 <main class="content extra-page" id="page-mnp" data-title="MNP Status Report" style="display:none">
   <div class="page-reset-toolbar"><button class="btn small secondary" type="button" onclick="resetCurrentPage()">🔄 Reset Page</button></div>
+  <div class="mp2-hero"><div><div class="mp2-eyebrow">SERVER HEALTH · NAGIOS</div><h2>MNP Status Report</h2><p>Paste raw Nagios output and get a clean Disk · Memory · Swap summary, ready to copy.</p></div><div class="mp2-steps"><span class="on">1 Paste</span><span>2 Generate</span><span>3 Copy</span></div></div>
   <div class="mp-wrap">
-    <section class="card"><div class="card-title">📋 Paste Raw Nagios Data</div><div class="card-body">
-      <textarea id="mpInput" class="mp-ta" spellcheck="false" placeholder="drmnpspdciptspslaveserver&#10;Disk&#10;WARNING 05-15-2026 23:41:54   0d 12h 35m 7s   1/1   DISK WARNING - free space: / 6910 MB (67% inode=97%): /var/lib/postgresql 77754 MB (15% inode=99%):&#10;&#10;proda2pdndserver2&#10;Memory&#10;WARNING 05-15-2026 23:46:24   52d 22h 1/1   Memory WARNING. 81% used. Using 6422 MB out of 7896 MB"></textarea>
-      <div class="mp-bar"><span class="mp-chip">≤ 20% free only</span><span class="mp-chip">Auto 9 AM / 6 PM</span><span class="mp-chip">All partitions</span><span class="mp-chip">Any hostname</span><span class="sp"></span><button class="btn secondary" onclick="mpClear()">Clear</button><button class="btn" onclick="mpGenerate()">▶ Generate Report</button></div>
-    </div></section>
-    <div><section class="card"><div class="card-title">Report Rules</div><div class="card-body">
-      <div class="mp-rule"><b>Disk</b><span>Partitions with ≤ 20% free space only</span></div>
-      <div class="mp-rule"><b>Memory</b><span>Always included — shows used MB and %</span></div>
-      <div class="mp-rule"><b>Swap</b><span>Always included — shows free MB and %</span></div>
-      <div class="mp-rule"><b>Dedup</b><span>One entry per host per service type</span></div>
-      <div class="mp-rule"><b>Time</b><span>Snapped to nearest 09:00 AM or 06:00 PM</span></div>
-      <div class="mp-rule"><b>Skip</b><span>PING, HTTP, SSH and other services ignored</span></div></div></section>
-      <section class="card" style="margin-top:12px"><div class="card-body"><span class="mp-kbd">Ctrl</span> + <span class="mp-kbd">Enter</span> to generate</div></section></div>
+    <div class="mp2-console">
+      <div class="mp2-bar"><i></i><i></i><i></i><span>nagios_input.txt</span><em id="mp2Count">0 lines · 0 chars</em></div>
+      <textarea id="mpInput" class="mp-ta" spellcheck="false" oninput="mp2Count()" placeholder="drmnpspdciptspslaveserver&#10;Disk&#10;WARNING 05-15-2026 23:41:54   0d 12h 35m 7s   1/1   DISK WARNING - free space: / 6910 MB (67% inode=97%): /var/lib/postgresql 77754 MB (15% inode=99%):&#10;&#10;proda2pdndserver2&#10;Memory&#10;WARNING 05-15-2026 23:46:24   52d 22h 1/1   Memory WARNING. 81% used. Using 6422 MB out of 7896 MB"></textarea>
+      <div class="mp2-foot"><span class="mp-chip">≤ 20% free only</span><span class="mp-chip">Auto 9 AM / 6 PM</span><span class="mp-chip">All partitions</span><span class="sp"></span><span class="mp-kbd">Ctrl</span><span class="mp-kbd">Enter</span><button class="btn secondary" onclick="mpClear();mp2Count()">Clear</button><button class="btn" onclick="mpGenerate()">▶ Generate Report</button></div>
+    </div>
+    <div><div class="mp2-rules">
+      <div class="mp2-rule" style="--c:#ef4444"><span class="ic">💽</span><div><b>Disk</b><span>Partitions with ≤ 20% free space only</span></div></div>
+      <div class="mp2-rule" style="--c:#6366f1"><span class="ic">🧠</span><div><b>Memory</b><span>Always included — shows used MB and %</span></div></div>
+      <div class="mp2-rule" style="--c:#0ea5e9"><span class="ic">🔁</span><div><b>Swap</b><span>Always included — shows free MB and %</span></div></div>
+      <div class="mp2-rule" style="--c:#22c55e"><span class="ic">🧹</span><div><b>Dedup</b><span>One entry per host per service type</span></div></div>
+      <div class="mp2-rule" style="--c:#f59e0b"><span class="ic">🕘</span><div><b>Time</b><span>Snapped to nearest 09:00 AM or 06:00 PM</span></div></div>
+      <div class="mp2-rule" style="--c:#94a3b8"><span class="ic">⏭️</span><div><b>Skip</b><span>PING, HTTP, SSH and other services ignored</span></div></div>
+    </div></div>
   </div>
   <section class="card"><div class="card-title"><span>Generated Report</span><span class="actions" style="margin:0"><button class="btn small secondary" id="mpCopyTxt" onclick="mpCopyText()">📋 Copy Text</button><button class="btn small secondary" id="mpCopyImg" onclick="mpCopyImage()">🖼️ Copy Image</button><button class="btn small secondary" onclick="mpDownload()">↓ Download TXT</button></span></div><div class="card-body"><div id="mpOut"><div class="file-status">Paste Nagios data and click Generate Report.</div></div><div id="mpMsg" class="small-note"></div></div></section>
 </main>
@@ -819,7 +873,7 @@ mark{background:#fde68a}
     <div class="card-title">Maintenance Notice</div>
     <div class="card-body">
       <p class="small-note" style="margin-top:0">Write the maintenance details (date, time, affected service). The text is editable. Click <b>Publish &amp; Save</b> and enter the settings password to show it as a notice on the Dashboard.</p>
-      <textarea id="maintText" placeholder="e.g. Scheduled maintenance on 05 Dec 2026, 02:00–04:00 AM (BD time). SMS gateway may be unavailable."></textarea>
+      <div class="maint-wm" id="maintWm" data-wm="EXAMPLE — ⚙️ Maintenance Notice: The website is currently undergoing scheduled maintenance and system updates. Some features may be temporarily unavailable. We apologize for the inconvenience"><textarea id="maintText" placeholder="Write the notice here…" oninput="document.getElementById('maintWm').classList.toggle('has',!!this.value.trim())"></textarea></div>
       <div class="actions" style="margin-top:10px"><button class="btn" onclick="maintPublish()">📢 Publish &amp; Save 🔒</button><button class="btn secondary" onclick="maintRemove()">🗑️ Remove Notice 🔒</button></div>
       <div id="maintStatus" class="small-note" style="margin-top:8px"></div>
       <p class="small-note sync-status"></p>
@@ -843,12 +897,46 @@ mark{background:#fde68a}
 </main>
 
 <!-- CONTACT -->
-<main class="content extra-page" id="page-a2pfaq" data-title="A2P FAQ" style="display:none">
-  <section class="card"><div class="card-title">A2P FAQ — Word · Excel · PDF</div><div class="card-body">
-    <p class="small-note" style="margin-top:0">Upload a Word (.docx), Excel (.xlsx / .xls / .csv) or PDF file. It is read here and <b>saved automatically</b> in this browser. Uploading or deleting needs the security password (kept unlocked for 5 minutes).</p>
+<!-- CENTRAL CONTROL -->
+<main class="content extra-page" id="page-central" data-title="Central Control" style="display:none">
+  <section class="card" id="ccLock"><div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="small-note" style="flex:1;min-width:200px;margin:0">🔒 Central Control is protected. Enter the settings password to open it.</span><button class="btn" onclick="ccUnlock()">🔓 Unlock Central Control</button></div></section>
+  <div id="ccBody" style="display:none">
+    <div class="cc-status" id="ccStatus"><span class="cc-badge" id="ccBadge">✕ Not connected</span><div><b id="ccStatusTxt">Central sync is not connected.</b><div class="small-note" id="ccWhen" style="margin:3px 0 0"></div></div><div class="cc-legend"><span>✓ Connected</span><span>⏳ Pending</span><span>✕ Not connected</span></div></div>
+    <div class="cc-grid">
+      <section class="card"><div class="card-title">🔗 Web App URL (Google Apps Script)</div><div class="card-body">
+        <input class="cc-in" id="ccUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+        <div class="cc-row"><button class="btn" onclick="ccSaveUrl()">Save URL</button><button class="btn secondary" onclick="ccTest()">🧪 Test Web App</button><button class="btn secondary" onclick="ccClearUrl()">Disconnect</button><span id="ccUrlMsg" class="small-note" style="margin:0"></span></div>
+        <p class="small-note">Saved on this browser. To give every new device the URL automatically, click <b>Copy hard-code line</b> and paste it into <code>CENTRAL_BAKED</code> in the HTML file once.</p>
+        <div class="cc-row"><button class="btn small secondary" onclick="ccCopyBaked()">Copy hard-code line</button></div>
+      </div></section>
+      <section class="card"><div class="card-title">📊 Google Sheet</div><div class="card-body">
+        <input class="cc-in" id="ccSheet" type="text" placeholder="Google Sheet link or ID (https://docs.google.com/spreadsheets/d/…)">
+        <div class="cc-row"><button class="btn" onclick="ccSaveSheet()">Save &amp; Link Sheet</button><button class="btn secondary" onclick="ccOpenSheet()">↗ Open Sheet</button><span id="ccSheetMsg" class="small-note" style="margin:0"></span></div>
+        <p class="small-note">The sheet stores two tabs: <b>Settings</b> (all synced settings) and <b>Tracking</b> (IP tracking, 72 h). Share the sheet with the account that deployed the script.</p>
+        <div class="small-note" id="ccSheetInfo"></div>
+      </div></section>
+      <section class="card"><div class="card-title">🔄 Sync everywhere</div><div class="card-body">
+        <p class="small-note" style="margin-top:0">Any change you save is pushed to the central sheet automatically; every browser/device pulls it within about a minute.</p>
+        <div class="cc-row"><button class="btn" onclick="ccPush()">⬆ Push all settings now</button><button class="btn secondary" onclick="ccPull()">⬇ Pull now</button></div>
+        <div id="ccSyncMsg" class="small-note"></div><div id="ccKeys" class="small-note"></div>
+      </div></section>
+      <section class="card"><div class="card-title">📡 IP Tracking (central)</div><div class="card-body">
+        <div id="ccTrk" class="small-note" style="margin-top:0">—</div>
+        <div class="cc-row"><button class="btn" onclick="ccTestTracking()">🧪 Test Tracking (write + read)</button><button class="btn secondary" onclick="showPage('tracking')">Open Tracking</button></div><div id="ccTrkTest" class="small-note"></div>
+        <p class="small-note">Every visit (public/local IP, location, ISP, device) is written to the central Tracking tab, so one history covers all computers.</p>
+      </div></section>
+    </div>
+    <section class="card" style="margin-top:14px"><div class="card-title"><span>🧾 Apps Script code (paste in Google Apps Script)</span><button class="btn small secondary" onclick="ccCopyCode()">Copy code</button></div><div class="card-body"><textarea id="ccCode" class="cc-code" readonly></textarea><div class="actions" style="margin-top:8px"><button class="btn small secondary" onclick="ccLock()">🔒 Lock Central Control</button></div></div></section>
+  </div>
+</main>
+
+
+<main class="content extra-page" id="page-a2pfaq" data-title="A2P Error Analysis" style="display:none">
+  <section class="card"><div class="card-title">A2P Error Analysis — Error Description (CP ↔ ANS) · Word · Excel · PDF</div><div class="card-body">
+    <p class="small-note" style="margin-top:0"><b>📌 Error Description (CP ↔ ANS, 1xxx &amp; 9xxx codes)</b> is permanently built in as text and opens automatically. You can also upload a Word (.docx), Excel (.xlsx / .xls / .csv) or PDF file. It is read here and <b>saved automatically</b> in this browser. Uploading or deleting needs the security password (kept unlocked for 5 minutes).</p>
     <div class="a2p-grid">
       <div><div class="a2p-drop" id="a2pDrop"><div style="font-size:26px">📂</div><div>Drag &amp; drop files here or</div><input type="file" id="a2pFile" accept=".docx,.doc,.xlsx,.xls,.csv,.pdf" multiple onchange="a2pUploadFiles(this.files)" style="margin-top:8px;max-width:100%"></div>
-        <input type="search" id="a2pSearch" placeholder="Search files and content…" oninput="a2pRender()" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #bdb9aa;border-radius:8px"><div id="a2pList"></div><div id="a2pStatus" class="small-note" style="margin-top:8px"></div></div>
+        <input type="search" id="a2pSearch" placeholder="Search files and content…" oninput="a2pRender();if(a2pOpenId)a2pView(a2pOpenId)" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #bdb9aa;border-radius:8px"><div id="a2pList"></div><div id="a2pStatus" class="small-note" style="margin-top:8px"></div></div>
       <div id="a2pViewer"></div>
     </div></div></section>
 </main>
@@ -1143,7 +1231,8 @@ const LOGO_SRC="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAV4AAABmCAYAAACDdf
  * Password: fr  (small letters). Change SETTINGS_PASSWORD to update.
  * ============================================================ */
 /* Paste the deployed Web App URL of ITBL_Central_AppsScript.gs here (one time). Empty = this browser only. */
-const ITBL_CENTRAL="";
+const CENTRAL_BAKED="";  /* optional: paste the deployed /exec URL here so every device gets it with the file */
+let ITBL_CENTRAL=(function(){try{return (localStorage.getItem("itblCentralUrl")||"").trim()||CENTRAL_BAKED}catch(e){return CENTRAL_BAKED}})();
 const SETTINGS_PASSWORD="fr";
 const SETTINGS_PASSWORD_KEY="itblSettingsPassword";
 function getSettingsPassword(){return lsGet(SETTINGS_PASSWORD_KEY)||SETTINGS_PASSWORD;}
@@ -1188,13 +1277,14 @@ function askSettingsPassword(onOk){
     const v=inp.value,err=document.getElementById("pwErr");
     const good=()=>{window.__itblPw=v;window.__itblPwAt=Date.now();try{lsRawSet(SETTINGS_PASSWORD_KEY,v)}catch(e){}close();onOk();};
     const bad=()=>{err.style.color="";err.textContent="Wrong password.";inp.value="";inp.focus();};
+    if(v===SETTINGS_PASSWORD||v===getSettingsPassword()){if(!ITBL_CENTRAL)return good();const q=await Promise.race([centralCall({action:"verify",pw:v}),new Promise(r=>setTimeout(()=>r(null),4000))]);if(!q||q.success)return good()}
     if(ITBL_CENTRAL){
       err.style.color="#555";err.textContent="Checking…";
       const r=await centralCall({action:"verify",pw:v});
       if(r&&r.success)return good();
       if(r&&r.wrong)return bad();
-      if(v===getSettingsPassword())return good();
-      err.style.color="";err.textContent="Cannot reach the server. Try again.";return;
+      if(v===getSettingsPassword()||v===SETTINGS_PASSWORD)return good();
+      err.style.color="";err.textContent="Wrong password.";inp.value="";inp.focus();return;
     }
     if(v===getSettingsPassword())good();else bad();
   };
@@ -1254,7 +1344,7 @@ const FAQ_DEFAULT=`
 `;
 /* FAQ EDITOR: edits stay in memory until Save & Confirm is password-authorized. */
 const FAQ_V3=`<div class="faq-section-title">Getting Started</div>
-<details class="faq-item"><summary>What does the left menu contain, and in what order?</summary><div class="faq-answer"><ol><li><b>🏠 Dashboard</b> – KPI tiles, charts, automatic analysis and workflow status.</li><li><b>📊 Daily Operational Summary</b> – shortcut to the report generators.</li><li><b>🧰 Report Tools</b> – 9xxx Report, 1xxx Report, 4xx/5xx Report, DLR Report, Delay Report.</li><li><b>🔄 MNP Status Report</b> – builds the disk / memory / swap report from raw Nagios data.</li><li><b>☁️ Drive Tool</b> – backup of generated CSV files and upload to Google Drive.</li><li><b>🔐 Security Settings</b> – change the settings password.</li><li><b>🛠️ Maintenance</b> – publish a maintenance notice on the Dashboard.</li><li><b>📡 Tracking</b> – access history of this tool.</li><li><b>📚 A2P FAQ</b> – searchable library of uploaded Word / Excel / PDF files.</li><li><b>❓ FAQ</b> – this help page.</li><li><b>☎️ Contact</b> – support contact details.</li></ol><p>The topics below follow the same order as this menu.</p></div></details>
+<details class="faq-item"><summary>What does the left menu contain, and in what order?</summary><div class="faq-answer"><ol><li><b>🏠 Dashboard</b> – KPI tiles, charts, automatic analysis and workflow status.</li><li><b>📊 Daily Operational Summary</b> – shortcut to the report generators.</li><li><b>🧰 Report Tools</b> – 9xxx Report, 1xxx Report, 4xx/5xx Report, DLR Report, Delay Report.</li><li><b>🔄 MNP Status Report</b> – builds the disk / memory / swap report from raw Nagios data.</li><li><b>☁️ Drive Tool</b> – backup of generated CSV files and upload to Google Drive.</li><li><b>🔐 Security Settings</b> – change the settings password.</li><li><b>🛠️ Maintenance</b> – publish a maintenance notice on the Dashboard.</li><li><b>📡 Tracking</b> – access history of this tool.</li><li><b>📚 A2P Error Analysis</b> – searchable library of uploaded Word / Excel / PDF files.</li><li><b>❓ FAQ</b> – this help page.</li><li><b>☎️ Contact</b> – support contact details.</li></ol><p>The topics below follow the same order as this menu.</p></div></details>
 <details class="faq-item"><summary>How do I create a report?</summary><div class="faq-answer"><ol><li>Open the required report from the left menu (<b>Report Tools</b>).</li><li>Select the correct CSV in the MNO or IPTSP upload box and wait for the upload status.</li><li>Click <b>Generate</b> to build the preview and check it.</li><li>Use <b>Copy Image</b> or <b>Copy Text</b> and paste into email, WhatsApp or Teams.</li></ol><div class="faq-tip"><b>Best practice:</b> confirm that you selected the correct reporting period and operator file before generating.</div></div></details>
 <details class="faq-item"><summary>What does Upload → Generate → Copied mean?</summary><div class="faq-answer"><p>The Live Flow indicator tracks each step: <b>Upload</b> (CSV read), <b>Generate</b> (preview built), <b>Copied</b> (image or text copied). 9xxx and 1xxx also track <b>CSV</b> (file downloaded) and <b>Drive ☁</b> (file sent to Google Drive). A step stays inactive until you perform it.</p></div></details>
 <details class="faq-item"><summary>Which browser should I use?</summary><div class="faq-answer"><p>Use the latest <b>Chrome or Edge</b>, opened on HTTPS or localhost. Copy Image needs clipboard permission, and the preview zoom feature uses the browser's CSS zoom.</p></div></details>
@@ -1309,7 +1399,7 @@ const FAQ_V3=`<div class="faq-section-title">Getting Started</div>
 
 <div class="faq-section-title">🔐 Security Settings</div>
 <details class="faq-item"><summary>How does Security Settings work?</summary><div class="faq-answer"><p>It changes the settings password used by DLR, 4xx/5xx, 9xxx, 1xxx and Drive settings in this browser. Enter the current password, the new password twice, and click <b>Save New Password</b>.</p></div></details>
-<details class="faq-item"><summary>Which actions need the security password?</summary><div class="faq-answer"><p>View Settings, Drive links, Maintenance notice, Tracking clear, FAQ save and A2P FAQ upload / delete. After a correct entry it stays unlocked for 5 minutes.</p></div></details>
+<details class="faq-item"><summary>Which actions need the security password?</summary><div class="faq-answer"><p>View Settings, Drive links, Maintenance notice, Tracking clear, FAQ save and A2P Error Analysis upload / delete. After a correct entry it stays unlocked for 5 minutes.</p></div></details>
 <details class="faq-item"><summary>Are my settings synchronized across devices?</summary><div class="faq-answer"><p>With Central Sync connected, password-protected settings (mapping, Drive links, FAQ, Maintenance notice, password) are shared with every computer. Uploaded CSVs and Drive Backup files always stay in the current browser.</p></div></details>
 
 <div class="faq-section-title">🛠️ Maintenance</div>
@@ -1322,9 +1412,13 @@ const FAQ_V3=`<div class="faq-section-title">Getting Started</div>
 <details class="faq-item"><summary>How do I connect Central Sync?</summary><div class="faq-answer"><ol><li>Create a Google Sheet, open <b>Extensions → Apps Script</b> and paste the <b>ITBL_Central_AppsScript.gs</b> code.</li><li>Click <b>Deploy → New deployment → Web app</b> (Execute as: Me, Access: Anyone) and copy the URL.</li><li>Paste it into <code>const ITBL_CENTRAL=""</code> in the HTML file and upload the file again.</li></ol><p>“Central sync: not connected” means this URL is empty or unreachable; settings then stay local to this browser.</p></div></details>
 <details class="faq-item"><summary>How do I clear tracking history?</summary><div class="faq-answer"><p>Click <b>🧹 Clear History</b> and enter the settings password.</p></div></details>
 
-<div class="faq-section-title">📚 A2P FAQ</div>
-<details class="faq-item"><summary>What is A2P FAQ and how do I use it?</summary><div class="faq-answer"><p>Upload Word (.docx), Excel (.xlsx / .xls / .csv) or PDF files (drag &amp; drop or select). They are read in the page and auto-saved in this browser. Search finds text inside Word / Excel files. Upload and delete need the security password.</p></div></details>
+<div class="faq-section-title">📚 A2P Error Analysis</div>
+<details class="faq-item"><summary>What is A2P Error Analysis and how do I use it?</summary><div class="faq-answer"><p>Upload Word (.docx), Excel (.xlsx / .xls / .csv) or PDF files (drag &amp; drop or select). They are read in the page and auto-saved in this browser. Search finds text inside Word / Excel files. Upload and delete need the security password.</p></div></details>
 
+<div class="faq-section-title">🎛️ Central Control</div>
+<details class="faq-item"><summary>What is Central Control and who can open it?</summary><div class="faq-answer"><p>It manages <b>Central Sync</b> (Google Apps Script + Google Sheet). Opening the page needs the settings password. Status shows <b>✓ Connected</b>, <b>⏳ Pending</b> or <b>✕ Not connected</b>.</p></div></details>
+<details class="faq-item"><summary>How do I connect it?</summary><div class="faq-answer"><ol><li>Open Central Control and copy the Apps Script code shown there.</li><li>Create a Google Sheet → Extensions → Apps Script → paste → Deploy as Web app (Anyone).</li><li>Paste the /exec URL, click <b>Save</b>, then <b>Test Web App</b>. Optionally link a Google Sheet.</li></ol></div></details>
+<details class="faq-item"><summary>What gets synchronised across browsers and devices?</summary><div class="faq-answer"><p>Every saved setting (report settings, reporter names, statuses, mappings, Drive links, FAQ, Maintenance notice) and the IP tracking history. Other devices receive changes automatically within about a minute.</p></div></details>
 <div class="faq-section-title">❓ FAQ</div>
 <details class="faq-item"><summary>Can I search, edit, save or export this FAQ?</summary><div class="faq-answer"><ul><li><b>Search</b> – type in the search box; <b>Expand All / Collapse All</b> opens or closes every topic.</li><li><b>Edit</b> – the FAQ text is editable; changes stay temporary until you click <b>Save &amp; Confirm</b> and enter the password.</li><li><b>↓ Download Word</b> exports a separate copy.</li></ul></div></details>
 
@@ -1336,7 +1430,7 @@ const FAQ_V3=`<div class="faq-section-title">Getting Started</div>
 <details class="faq-item"><summary>Why is Copy Image not pasting, or the pasted image incomplete?</summary><div class="faq-answer"><ul><li>Open the file on HTTPS or localhost in Chrome / Edge and allow clipboard access.</li><li>Wait for <b>Copied</b> before pressing Ctrl+V.</li><li>Copy Image copies the full report regardless of preview size or zoom. If it still fails, right-click the preview and use <b>Copy image</b>.</li></ul></div></details>
 <details class="faq-item"><summary>The preview is too small or too large – what can I do?</summary><div class="faq-answer"><p>Use the zoom controls in the preview title (− / 100% / + / ⛶) or double-click the preview. Click <b>100%</b> to return to normal size.</p></div></details>
 `;
-const FAQ_VER="v9";
+const FAQ_VER="v10";
 function faqInit(){
   const ed=document.getElementById("faqEditor");if(!ed)return;
   let content=lsGet(FAQ_KEY);
@@ -2887,8 +2981,8 @@ function r1Render(type,generated=true){
     d.selected.forEach(x=>{const g=nm(x.gateway),c=nm(x.client),k=x.code;gwSet[g]=1;(gwCodes[g]=gwCodes[g]||{})[k]=1;clients[c]=1;((cnt[c]=cnt[c]||{})[g]=cnt[c][g]||{})[k]=(cnt[c][g][k]||0)+1});
     const gws=Object.keys(gwSet).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())),cl=Object.keys(clients).sort(),
       codesOf=g=>Object.keys(gwCodes[g]).sort((a,b)=>a==="null"?1:b==="null"?-1:Number(a)-Number(b)),desc=cfg.showDesc==="yes";
-    h+='<div class="dy-scroll"><table class="x1-table"><thead><tr><th class="corner hd-top">Count of ansResponseCode</th>'+gws.map(g=>'<th colspan="'+(codesOf(g).length+1)+'">'+r9Esc(g)+'</th>').join("")+'<th class="hd-top"></th></tr><tr><th class="hd-bot"></th>'
-      +gws.map(g=>codesOf(g).map(c=>'<th class="sub">'+r9Esc(c)+(desc&&mapping[c]?'<small>'+r9Esc(mapping[c])+'</small>':'')+'</th>').join("")+'<th class="sub">'+r9Esc(g)+' Total</th>').join("")+'<th class="hd-bot">Grand Total</th></tr></thead><tbody>';
+    h+='<div class="dy-scroll"><table class="x1-table"><thead><tr><th class="corner x1-c" rowspan="2">Count of ansResponseCode</th>'+gws.map(g=>'<th colspan="'+(codesOf(g).length+1)+'">'+r9Esc(g)+'</th>').join("")+'<th class="x1-gt" rowspan="2">Grand Total</th></tr><tr>'
+      +gws.map(g=>codesOf(g).map(c=>'<th class="sub">'+r9Esc(c)+(desc&&mapping[c]?'<small>'+r9Esc(mapping[c])+'</small>':'')+'</th>').join("")+'<th class="sub">'+r9Esc(g)+' Total</th>').join("")+'</tr></thead><tbody>';
     const colSum={},gwSum={};let grand=0;
     cl.forEach(c=>{let rt=0;h+='<tr><th>'+r9Esc(c)+'</th>';
       gws.forEach(g=>{let gt=0;codesOf(g).forEach(k=>{const n=(cnt[c][g]||{})[k]||0;gt+=n;colSum[g+"|"+k]=(colSum[g+"|"+k]||0)+n;h+='<td class="n">'+(n||"")+'</td>'});gwSum[g]=(gwSum[g]||0)+gt;rt+=gt;h+='<td class="n gt">'+(gt||"")+'</td>'});
@@ -3020,7 +3114,6 @@ window.addEventListener("load",maintInit);
 const TRK_KEY="itblTrackHistory";
 let trkLast=null;
 /* Tracking uses the same central Web App (ITBL_CENTRAL). */
-const TRK_WEBAPP=ITBL_CENTRAL;
 let trkView=null;
 const TRK_KEEP_MS=72*60*60*1000;
 function trkGet(){try{const all=JSON.parse(lsGet(TRK_KEY)||"[]"),now=Date.now(),keep=all.filter(r=>now-new Date(r.t).getTime()<TRK_KEEP_MS);if(keep.length!==all.length)lsSet(TRK_KEY,JSON.stringify(keep));return keep}catch(e){return []}}
@@ -3069,7 +3162,7 @@ function trkRenderNow(){
 }
 function trkRenderHist(){
   const w=document.getElementById("trkHist");if(!w)return;const h=trkView||trkGet(),E=escapeHTML;
-  const src=document.getElementById("trkSource");if(src)src.textContent=TRK_WEBAPP?(trkView?"Source: central history (all computers) · last 72 hours":"Source: this browser (central server not reachable) · last 72 hours"):"Source: this browser only · last 72 hours (central tracking not connected)";
+  const src=document.getElementById("trkSource");if(src)src.textContent=ITBL_CENTRAL?(trkView?"Source: central history (all computers) · last 72 hours":"Source: this browser (central server not reachable) · last 72 hours"):"Source: this browser only · last 72 hours (central tracking not connected)";
   if(!h.length){w.innerHTML='<div class="file-status" style="padding:12px">No access history yet.</div>';return}
   w.innerHTML='<table class="trk-table"><thead><tr><th>#</th><th>Time (BD)</th><th>Public IP</th><th>Type</th><th>Local IP</th><th>Location</th><th>Service Provider</th><th>Device</th><th>Browser</th></tr></thead><tbody>'+
     h.map((r,i)=>`<tr><td>${h.length-i}</td><td>${E(trkBD(r.t))}</td><td>${E(r.ip)}</td><td>${E(r.kind)}</td><td>${E(r.local||"Hidden")}</td><td>${E(r.location||"—")}</td><td>${E(r.isp||"—")}</td><td>${E(r.device)}</td><td>${E(r.browser)}</td></tr>`).join("")+'</tbody></table>';
@@ -3082,14 +3175,14 @@ async function trackRefresh(log){
   const rec={t:new Date().toISOString(),ip:geo?geo.ip:"Unavailable",kind:geo?ipKind(geo.ip):"Unknown",local:locals.join(", "),city:geo?geo.city:"",region:geo?geo.region:"",country:geo?geo.country:"",
     location:geo?[geo.city,geo.region,geo.country].filter(Boolean).join(", "):"",isp:geo?geo.isp:"",asn:geo?geo.asn:"",device:dev.type+" · "+dev.os+(model?" · "+model:""),browser:dev.br,screen:dev.screen};
   trkLast=rec;
-  if(log){const h=trkGet();h.unshift(rec);lsSet(TRK_KEY,JSON.stringify(h.slice(0,2000)));if(TRK_WEBAPP){try{await fetch(TRK_WEBAPP,{method:"POST",mode:"cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)})}catch(e){}}}
+  if(log){const h=trkGet();h.unshift(rec);lsSet(TRK_KEY,JSON.stringify(h.slice(0,2000)));if(ITBL_CENTRAL){try{await fetch(ITBL_CENTRAL,{method:"POST",mode:"cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)})}catch(e){}}}
   if(log){try{sessionStorage.setItem("itblTrkLogged","1")}catch(e){}}
   trkRenderNow();trkRenderHist();await trkLoadCentral();
   if(st)st.textContent=geo?(log?"Visit logged ✓":"Updated."):"⚠ IP lookup failed (offline or blocked). Device details were still recorded.";
 }
 async function trkLoadCentral(){
-  if(!TRK_WEBAPP)return;
-  try{const r=await fetch(TRK_WEBAPP+(TRK_WEBAPP.includes("?")?"&":"?")+"action=list",{redirect:"follow"}),j=await r.json();
+  if(!ITBL_CENTRAL)return;
+  try{const r=await fetch(ITBL_CENTRAL+(ITBL_CENTRAL.includes("?")?"&":"?")+"action=list",{redirect:"follow"}),j=await r.json();
     if(j&&j.success&&Array.isArray(j.rows)){const cut=Date.now()-TRK_KEEP_MS;trkView=j.rows.filter(x=>new Date(x.t).getTime()>=cut).sort((a,b)=>new Date(b.t)-new Date(a.t))}else trkView=null}
   catch(e){trkView=null}
   trkRenderHist();
@@ -3101,7 +3194,7 @@ function trackExport(){
   const csv="\ufeff"+cols.join(",")+"\n"+h.map(r=>cols.map(c=>q(r[c])).join(",")).join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="ITBL_Tracking_History.csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1200);
 }
-function trackClear(){askSettingsPassword(()=>{if(!confirm("Clear the tracking history saved in this browser?"))return;lsSet(TRK_KEY,"[]");trkRenderHist();if(TRK_WEBAPP)alert("Central history is not cleared here. It is deleted automatically after 72 hours.")})}
+function trackClear(){askSettingsPassword(()=>{if(!confirm("Clear the tracking history saved in this browser?"))return;lsSet(TRK_KEY,"[]");trkRenderHist();if(ITBL_CENTRAL)alert("Central history is not cleared here. It is deleted automatically after 72 hours.")})}
 window.addEventListener("load",()=>{
   let once=false;try{once=sessionStorage.getItem("itblTrkLogged")==="1"}catch(e){}
   trackRefresh(!once);
@@ -3122,53 +3215,69 @@ let _syncApplying=false,_pend={},_pendTimer=null;
 function lsRawSet(k,v){_lsSet.call(localStorage,k,v)}
 function skey(k){return k===FAQ_KEY?k+"@"+FAQ_VER:k}
 async function centralCall(body){
-  try{const r=await fetch(ITBL_CENTRAL,{method:"POST",mode:"cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return await r.json()}catch(e){return null}
+  try{const _c=new AbortController();setTimeout(()=>_c.abort(),8000);const r=await fetch(ITBL_CENTRAL,{signal:_c.signal,method:"POST",mode:"cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return await r.json()}catch(e){return null}
 }
 function syncToast(t,ok){
   const d=document.createElement("div");d.textContent=t;
   d.style.cssText="position:fixed;right:16px;bottom:16px;z-index:100000;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;color:#fff;background:"+(ok?"#16834a":"#b45309");
   document.body.appendChild(d);setTimeout(()=>d.remove(),3500);
 }
+const SYNC_EXCLUDE=/^(itblCentralUrl|itblCentralSheet|itblTrackHistory|itblSettingsPassword|itblDriveFixedVer|itbl_faq_ver|itbl_faq_html_backup_prev|itblDriveDownloadedMap|itblDriveUploadedMap|r9DriveEndpointV2|itblLastSync)$/;
+function isShared(k){return !!k&&!SYNC_EXCLUDE.test(k)&&!/uploaded/i.test(k)}
+function centralPw(){return window.__itblPw||lsGet(SETTINGS_PASSWORD_KEY)||SETTINGS_PASSWORD}
+let _ccState="off",_ccAt=0;
 function setSyncStatus(st){
-  const t=st===true?"🌐 Central sync: connected — changes made with the password apply on every computer.":st===null?"⚠ Central sync: server not reachable — changes apply on this browser only until it reconnects.":"ℹ Central sync: not connected — changes apply on this browser only.";
+  _ccState=st===true?"on":st==="pending"?"pending":st===null?"pending":"off";_ccAt=Date.now();
+  const t=_ccState==="on"?"🌐 Central sync: ✓ connected — changes apply on every browser and device.":_ccState==="pending"?"⏳ Central sync: pending — server not reachable yet, retrying. Changes are kept on this browser meanwhile.":"ℹ Central sync: ✕ not connected — changes apply on this browser only.";
   document.querySelectorAll(".sync-status").forEach(e=>e.textContent=t);
+  const dot=document.getElementById("ccDot");if(dot){dot.className="cc-dot "+_ccState;dot.textContent=_ccState==="on"?"✓":_ccState==="pending"?"⏳":"✕"}
+  if(typeof ccPaintStatus==="function")ccPaintStatus();
 }
 function queuePush(k,v){
-  if(!ITBL_CENTRAL||SHARED_KEYS.indexOf(k)<0)return;
-  if(!window.__itblPw||Date.now()-window.__itblPwAt>30*60*1000)return;
-  _pend[skey(k)]=v;clearTimeout(_pendTimer);_pendTimer=setTimeout(flushPush,500);
+  if(!ITBL_CENTRAL||!isShared(k)||String(v).length>200000)return;
+  _pend[skey(k)]=v;setSyncStatus("pending");clearTimeout(_pendTimer);_pendTimer=setTimeout(flushPush,500);
 }
 async function flushPush(){
   const items=_pend;_pend={};
-  const r=await centralCall({action:"set",pw:window.__itblPw,items});
+  const r=await centralCall({action:"set",pw:centralPw(),items});
+  setSyncStatus(r&&r.success?true:null);if(r&&r.success){try{lsRawSet("itblLastSync",new Date().toISOString())}catch(e){}}
   syncToast(r&&r.success?"Saved for all computers ✓":r&&r.wrong?"Password changed elsewhere — saved on this browser only":"Server not reachable — saved on this browser only",!!(r&&r.success));
 }
 Storage.prototype.setItem=function(k,v){_lsSet.call(this,k,v);if(this===localStorage&&!_syncApplying)queuePush(k,String(v))};
 Storage.prototype.removeItem=function(k){_lsRem.call(this,k);if(this===localStorage&&!_syncApplying)queuePush(k,"")};
 async function syncShared(allowReload){
-  if(!ITBL_CENTRAL){setSyncStatus(false);return}
+  if(!ITBL_CENTRAL){setSyncStatus(false);return false}
   let j;
-  try{const r=await fetch(ITBL_CENTRAL+(ITBL_CENTRAL.includes("?")?"&":"?")+"action=settings",{redirect:"follow"});j=await r.json()}catch(e){setSyncStatus(null);return}
-  if(!j||!j.success){setSyncStatus(null);return}
-  setSyncStatus(true);
+  try{const r=await fetch(ITBL_CENTRAL+(ITBL_CENTRAL.includes("?")?"&":"?")+"action=settings",{redirect:"follow"});j=await r.json()}catch(e){setSyncStatus(null);return false}
+  if(!j||!j.success){setSyncStatus(null);return false}
+  setSyncStatus(true);try{lsRawSet("itblLastSync",new Date().toISOString())}catch(e){}
   let changed=false;_syncApplying=true;
-  try{SHARED_KEYS.forEach(k=>{
-    const e=j.items&&j.items[skey(k)];if(!e)return;const cur=localStorage.getItem(k);
+  try{Object.keys(j.items||{}).forEach(sk=>{
+    let k=sk;if(sk.indexOf("@")>0){const p=sk.split("@");if(p[1]!==FAQ_VER)return;k=p[0]}
+    if(!isShared(k))return;const e=j.items[sk];if(!e)return;const cur=localStorage.getItem(k);
     if(e.v===""){if(cur!==null){_lsRem.call(localStorage,k);changed=true}}
     else if(cur!==e.v){_lsSet.call(localStorage,k,e.v);changed=true}
   })}finally{_syncApplying=false}
-  if(!changed){try{sessionStorage.removeItem("itblSyncReloads")}catch(e){}return}
+  if(!changed){try{sessionStorage.removeItem("itblSyncReloads")}catch(e){}return true}
   try{maintRenderBanner();maintInit()}catch(e){}
   if(allowReload){let n=0;try{n=+sessionStorage.getItem("itblSyncReloads")||0}catch(e){}
     if(n<2){try{sessionStorage.setItem("itblSyncReloads",String(n+1))}catch(e){}location.reload()}}
+  return true;
+}
+async function syncPushAll(){
+  if(!ITBL_CENTRAL)return false;const items={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isShared(k)){const v=localStorage.getItem(k);if(v!=null&&v.length<=200000)items[skey(k)]=v}}
+  setSyncStatus("pending");const r=await centralCall({action:"set",pw:centralPw(),items});
+  setSyncStatus(r&&r.success?true:null);if(r&&r.success)try{lsRawSet("itblLastSync",new Date().toISOString())}catch(e){}
+  return !!(r&&r.success);
 }
 window.addEventListener("load",()=>{setSyncStatus(ITBL_CENTRAL?null:false);syncShared(true)});
-setInterval(()=>syncShared(false),120000);
+setInterval(()=>syncShared(false),45000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncShared(false)});
 
 </script>
 <script>
 /* =====================================================================
-   v2 ADDITIONS — Delay Report · MNP Status · A2P FAQ · Fast Drive upload
+   v2 ADDITIONS — Delay Report · MNP Status · A2P Error Analysis · Fast Drive upload
    ===================================================================== */
 function fmtSize(n){n=Number(n)||0;if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(n<10240?1:0)+" KB";if(n<1073741824)return (n/1048576).toFixed(n<10485760?2:1)+" MB";return (n/1073741824).toFixed(2)+" GB"}
 function brightenCanvas(c){try{const o=document.createElement("canvas");o.width=c.width;o.height=c.height;const x=o.getContext("2d");x.filter="brightness(1.08) contrast(1.02)";x.drawImage(c,0,0);return o}catch(e){return c}}
@@ -3433,7 +3542,7 @@ async function mpCopyImage(){const el=mp$("mpOut").querySelector(".mp-report");i
 function mpDownload(){if(!mpLast)return alert("Generate the report first.");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([mpLast],{type:"text/plain"}));a.download="MNP_Status_Report.txt";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
 function mpInit(){const t=mp$("mpInput");if(t&&!t.dataset.k){t.dataset.k=1;t.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="Enter"){e.preventDefault();mpGenerate()}})}}
 
-/* ---------------- A2P FAQ (Word / Excel / PDF — read + auto-save) ---------------- */
+/* ---------------- A2P Error Analysis (Word / Excel / PDF — read + auto-save) ---------------- */
 const A2P_DB="itbl-a2pfaq-v1",A2P_ST="docs";let a2pOpenId=null,a2pUrl=null;
 function a2pDb(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(Error("IndexedDB is not supported."));const q=indexedDB.open(A2P_DB,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(A2P_ST))q.result.createObjectStore(A2P_ST,{keyPath:"id"})};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function a2pAll(){const db=await a2pDb();const r=await new Promise((res,rej)=>{const q=db.transaction(A2P_ST).objectStore(A2P_ST).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)});db.close();return r.sort((a,b)=>b.savedAt-a.savedAt)}
@@ -3456,7 +3565,7 @@ function a2pUploadFiles(files){
     const st=mp$("a2pStatus");let ok=0;
     for(const f of files){
       try{st.textContent="⏳ Reading "+f.name+" ("+fmtSize(f.size)+")…";const c=await a2pConvert(f);const it={id:"a2p_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name:f.name,kind:c.kind,size:f.size,blob:f,html:c.html,text:c.text,savedAt:Date.now()};await a2pPut(it);a2pOpenId=it.id;ok++}
-      catch(e){alert("A2P FAQ — "+f.name+": "+e.message)}
+      catch(e){alert("A2P Error Analysis — "+f.name+": "+e.message)}
     }
     st.innerHTML=ok?'<span class="a2p-up">✅ Uploaded — '+ok+' file(s) read and auto-saved in this browser.</span>':'⚠ Nothing was uploaded.';await a2pRender();if(a2pOpenId)a2pView(a2pOpenId);
   });
@@ -3466,19 +3575,19 @@ async function a2pRender(){
   const list=mp$("a2pList"),q=(mp$("a2pSearch").value||"").trim().toLowerCase();let items=[];
   try{items=await a2pAll()}catch(e){list.innerHTML='<div class="file-status">Storage unavailable: '+escapeHTML(e.message)+"</div>";return}
   const f=items.filter(x=>!q||x.name.toLowerCase().includes(q)||(x.text||"").toLowerCase().includes(q)),ic={docx:"📄",doc:"📄",xlsx:"📊",xls:"📊",csv:"📊",pdf:"📕"};
-  list.innerHTML=f.length?f.map(x=>'<div class="a2p-item'+(x.id===a2pOpenId?" on":"")+'" onclick="a2pView(\''+x.id+'\')"><span class="a2p-ic">'+(ic[x.kind]||"📎")+'</span><span class="a2p-nm"><b>'+escapeHTML(x.name)+'</b> <span class="trk-tag">✓ Uploaded</span><small>'+fmtSize(x.size)+" · saved "+new Date(x.savedAt).toLocaleString()+'</small></span><button class="btn small secondary" title="Download" onclick="event.stopPropagation();a2pDownload(\''+x.id+'\')">↓</button><button class="btn small secondary" title="Delete" onclick="event.stopPropagation();a2pRemove(\''+x.id+'\')">🗑</button></div>').join(""):'<div class="file-status">'+(items.length?"No matching file.":"No A2P FAQ file yet. Upload a Word, Excel or PDF file — it is read and saved automatically.")+"</div>";
+  list.innerHTML=f.length?f.map(x=>'<div class="a2p-item'+(x.id===a2pOpenId?" on":"")+'" onclick="a2pView(\''+x.id+'\')"><span class="a2p-ic">'+(ic[x.kind]||"📎")+'</span><span class="a2p-nm"><b>'+escapeHTML(x.name)+'</b> '+(x.builtin?'<span class="trk-tag">📌 Permanent</span>':'<span class="trk-tag">✓ Uploaded</span>')+'<small>'+fmtSize(x.size)+(x.builtin?" · built-in · opens automatically":" · saved "+new Date(x.savedAt).toLocaleString())+'</small></span><button class="btn small secondary" title="Download" onclick="event.stopPropagation();a2pDownload(\''+x.id+'\')">↓</button>'+(x.builtin?'':'<button class="btn small secondary" title="Delete" onclick="event.stopPropagation();a2pRemove(\''+x.id+'\')">🗑</button>')+'</div>').join(""):'<div class="file-status">'+(items.length?"No matching file.":"No A2P Error Analysis file yet. Upload a Word, Excel or PDF file — it is read and saved automatically.")+"</div>";
 }
 async function a2pView(id){
   const box=mp$("a2pViewer");a2pOpenId=id;if(a2pUrl){URL.revokeObjectURL(a2pUrl);a2pUrl=null}
   const it=(await a2pAll()).find(x=>x.id===id);if(!it){box.innerHTML="";return}
   let body;if(it.kind==="pdf"){a2pUrl=URL.createObjectURL(new Blob([it.blob],{type:"application/pdf"}));body='<iframe class="a2p-pdf" src="'+a2pUrl+'" title="'+escapeHTML(it.name)+'"></iframe>'}else body='<div class="a2p-doc">'+(it.html||'<p class="small-note">No readable content.</p>')+"</div>";
-  box.innerHTML='<div class="a2p-vh"><b>'+escapeHTML(it.name)+'</b><span class="small-note" style="margin:0">'+fmtSize(it.size)+" · auto-saved ✓</span></div>"+body;
+  box.innerHTML='<div class="a2p-vh"><b>'+escapeHTML(it.name)+'</b><span class="small-note" style="margin:0">'+fmtSize(it.size)+(it.builtin?" · 📌 permanent":" · auto-saved ✓")+"</span></div>"+body;
   const q=(mp$("a2pSearch").value||"").trim();if(q&&it.kind!=="pdf")a2pHighlight(box.querySelector(".a2p-doc"),q);
   a2pRender();
 }
 function a2pHighlight(root,q){if(!root||!q)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),hits=[];let n;while((n=w.nextNode()))if(n.nodeValue.toLowerCase().includes(q.toLowerCase()))hits.push(n);hits.forEach(n=>{const s=n.nodeValue,i=s.toLowerCase().indexOf(q.toLowerCase()),sp=document.createElement("span");sp.innerHTML=escapeHTML(s.slice(0,i))+"<mark>"+escapeHTML(s.slice(i,i+q.length))+"</mark>"+escapeHTML(s.slice(i+q.length));n.replaceWith(...sp.childNodes)});const m=root.querySelector("mark");if(m)m.scrollIntoView({block:"center"})}
 async function a2pDownload(id){const it=(await a2pAll()).find(x=>x.id===id);if(!it)return;const a=document.createElement("a");a.href=URL.createObjectURL(it.blob);a.download=it.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-function a2pRemove(id){needPerm(async()=>{if(!confirm("Delete this file from A2P FAQ?"))return;await a2pDel(id);if(a2pOpenId===id){a2pOpenId=null;mp$("a2pViewer").innerHTML=""}await a2pRender()})}
+function a2pRemove(id){if(id==="a2p_builtin_cpans")return alert("This PDF is permanently built in and cannot be deleted.");needPerm(async()=>{if(!confirm("Delete this file from A2P Error Analysis?"))return;await a2pDel(id);if(a2pOpenId===id){a2pOpenId=null;mp$("a2pViewer").innerHTML=""}await a2pRender()})}
 async function a2pInit(){const z=mp$("a2pDrop");if(z&&!z.dataset.k){z.dataset.k=1;["dragover","dragenter"].forEach(ev=>z.addEventListener(ev,e=>{e.preventDefault();z.classList.add("on")}));["dragleave","drop"].forEach(ev=>z.addEventListener(ev,e=>{e.preventDefault();z.classList.remove("on")}));z.addEventListener("drop",e=>a2pUploadFiles(e.dataTransfer.files))}await a2pRender();if(!a2pOpenId){const l=await a2pAll().catch(()=>[]);if(l[0])a2pView(l[0].id)}}
 
 /* hook new pages into navigation */
@@ -3626,5 +3735,142 @@ section.card.pz-full .pz-viewport{flex:1;min-height:0;max-height:none!important}
 })();
 </script>
 
+
+<script>
+/* ===== v3: auto-generate on upload, green Generate button ===== */
+(function(){
+  const q=sel=>document.querySelector(sel),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const T=[
+    {inp:"mnoFile",btn:"button[onclick=\"generateReport('mno')\"]",run:()=>generateReport("mno"),err:()=>/^Error/i.test((q("#message")||{}).textContent||"")},
+    {inp:"iptspFile",btn:"button[onclick=\"generateReport('iptsp')\"]",run:()=>generateReport("iptsp"),err:()=>/^Error/i.test((q("#message")||{}).textContent||"")},
+    {inp:"httpFile",btn:"button[onclick=\"generateHTTPReport()\"]",run:()=>generateHTTPReport(),err:()=>/error|invalid|no .*found/i.test((q("#httpMessage")||{}).textContent||"")&&!/generated/i.test((q("#httpMessage")||{}).textContent||"")},
+    {inp:"r9MnoFile",btn:"button[onclick=\"r9Generate('mno')\"]",st:()=>r9State.mno,run:()=>r9Generate("mno")},
+    {inp:"r9IptspFile",btn:"button[onclick=\"r9Generate('iptsp')\"]",st:()=>r9State.iptsp,run:()=>r9Generate("iptsp")},
+    {inp:"r1MnoFile",btn:"#r1MnoGenerateBtn",st:()=>r1State.mno,run:()=>r1Generate("mno")},
+    {inp:"r1IptspFile",btn:"#r1IptspGenerateBtn",st:()=>r1State.iptsp,run:()=>r1Generate("iptsp")},
+    {inp:"dyMnoFile",btn:"button[onclick=\"dyGenerate('mno')\"]",st:()=>dyState.mno,run:()=>dyGenerate("mno")},
+    {inp:"dyIptspFile",btn:"button[onclick=\"dyGenerate('iptsp')\"]",st:()=>dyState.iptsp,run:()=>dyGenerate("iptsp")}
+  ];
+  const mark=(t,on)=>{const b=q(t.btn);if(b)b.classList.toggle("gen-done",!!on)};
+  async function waitFor(fn,ms){const t0=Date.now();while(Date.now()-t0<ms){if(fn())return true;await sleep(40)}return false}
+  document.addEventListener("change",async e=>{
+    const t=T.find(x=>x.inp===(e.target&&e.target.id));if(!t)return;
+    mark(t,false);if(!e.target.files||!e.target.files[0])return;
+    const prev=t.st?t.st():null;
+    if(t.st){if(!await waitFor(()=>{const v=t.st();return v&&v!==prev},60000))return}else await sleep(30);
+    try{await t.run()}catch(err){console.warn("auto-generate failed",err);return}
+    await sleep(60);if(t.err&&t.err())return;mark(t,true);
+  },true);
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;const t=T.find(x=>{const el=q(x.btn);return el===b});if(!t)return;setTimeout(()=>{if(!(t.err&&t.err()))mark(t,true)},700)},true);
+})();
+
+/* ===== v3: A2P Error Analysis — permanent built-in PDF ===== */
+const A2P_BUILTIN_ID="a2p_builtin_cpans";
+let _a2pBuiltin=null;
+function a2pBuiltinItem(){
+  if(_a2pBuiltin)return _a2pBuiltin;
+  const D1=[["1000", "Success", "ALL CP to ANS", "N/A"], ["1001", "IP Blacklist", "ALL CP to ANS", "Is ANS receiving request from CP IP?|YES: AGG needs to communicate ANS.|NO: CP will escalate to L2 and NETWORK."], ["1002", "Invalid Username", "Send SMS, Check Delivery, Check Balance, Check CLI", "Is AGG using Correct Username?|YES: AGG needs to communicate ANS.|NO: AGG needs to communicate ANS."], ["1003", "Invalid Password", "", "Is AGG using Correct Password?|YES: AGG needs to communicate ANS.|NO: AGG needs to communicate ANS."], ["1004", "Parameter missing", "ALL CP to ANS", "Is CP sending request with valid parameters?|YES: CP will communicate ANS.|NO: CP will escalate to L2."], ["1005", "Invalid Parameter", "ALL CP to ANS", "Is CP sending request with valid parameters?|YES: CP will communicate ANS.|NO: CP will escalate to L2."], ["1006", "CLI/Masking Invalid", "Send SMS CP to ANS", "Is CP sending request with correct CLI and BILLMSISDN?|YES: AGG will communicate ANS.|NO: CP will escalate to L2."], ["1007", "Account Barred", "Send SMS, Check Delivery, Check Balance, Check CLI", "AGG will communicate ANS."], ["1008", "Insufficient Balance", "Send SMS", "AGG will communicate ANS."], ["1009", "DND User", "Send SMS", "AGG will communicate ANS."], ["1010", "Invalid MSISDN", "Send SMS", "Is CP sending request with valid MSISDN?|YES: AGG will communicate ANS.|NO: CP will escalate to L2."], ["1011", "Duplicate Transaction ID", "ALL CP to ANS", "Is CP sending request with unique clienttransid?|YES: CP will communicate ANS.|NO: CP will escalate to L2."], ["1012", "Message lengths exceed", "Send SMS", "AGG will communicate ANS."], ["1013", "No Request found", "Check Delivery (CP to ANS)", "Is operatortransid exist where operatortransid = serverReferenceCode?|YES: CP will communicate ANS.|CP will escalate to L2."], ["1014", "Delivery pending", "Send SMS", "AGG will communicate ANS. (If ANS repeatedly returns errors multiple time or shows fluctuations, CP need to contact ANS.)"], ["1015", "TPS Limit Exceeded", "Send SMS", "AGG will communicate ANS."], ["1016", "Number Barred", "Send SMS", "AGG will communicate ANS."], ["1017", "API is not allowed for user", "Send SMS, Check Delivery, Check Balance, Check CLI", "Is ANS receiving request from CP IP?|YES: AGG needs to communicate ANS.|NO: CP will escalate to L2 and NETWORK."], ["1018", "No Live Campaign", "Send SMS", "AGG will communicate ANS."], ["1019", "Messagebody Invalid", "Send SMS", "AGG will communicate ANS."], ["1020", "Internal Server Error", "ALL CP to ANS", "CP will communicate ANS."], ["1021", "CLI/Masking Already Exists", "Send CLI/SenderID", "ANS will communicate CP.|Is CLI-BILLMSISDN pair exists and active for AGG?|YES: CP will notify ANS.|NO: CP will escalate to L2."], ["1050", "Allowed campaigns limit exceeded", "Send SMS", "AGG will communicate ANS."], ["1051", "Allowed SMS quota is completed", "Send SMS", "AGG will communicate ANS."], ["1052", "Submission record not found", "DLR Callback", "Is ANS sending request with existing messageID?|YES: CP will escalate to L2.|NO: CP will communicate ANS."], ["1053", "Invalid Transaction Id", "ALL CP to ANS", "Is transaction Id valid and unique?|YES: CP will communicate ANS.|NO: CP will escalate to L2."], ["1054", "MSISDN Limit Exceeded", "Send SMS", "Is CP sending request within MSISDN limit?|YES: CP will communicate ANS.|NO: CP will escalate to L2."]],D2=[["9000", "Request successful!", "Request is processed successfully", "Request is successfully received and is in progress", "Request is processed successfully"], ["9001", "Required field missing! : {Field Name}", "Mandatory field not provided in request payload, eg: apiKey, username, password, cli etc.", "@", "@"], ["9002", "Client credentials mismatch!", "Provided client username-billMSISDN does not match with any billMSISDN entry registered in MNPSP", "@", "N/A"], ["9003", "Out of balance!", "Client balance is less than 0 or minimum balance required", "@", "N/A"], ["9004", "Insufficient balance!", "Client does not have enough balance to process the request", "Client does not have enough balance to process all of the requested destination numbers", "N/A"], ["9005", "Client not found!", "No active client found by provided master key/ secondary api key", "@", "@"], ["9006", "Invalid source IP!", "Request IP did not match with registered whitelisted IP", "@", "@"], ["9007", "Invalid bill MSISDN!", "Requested Bill MSISDN was not found in registered list", "@", "N/A"], ["9008", "Invalid CLI!", "Requested CLI- billMSISDN-apiKey mapping did not match with registered list", "@", "N/A"], ["9009", "Missing destination MSISDN!", "If no destination MSISDN is provided for broadcasting message", "@", "N/A"], ["9010", "Max limit for destination MSISDN exceeds!", "If more than 1 destination MSISDN is provided", "If more than 999 destination MSISDN is provided", "If more than 1 destination MSISDN is provided"], ["9011", "MNO server failure!", "Failed to get response from MNO", "N/A", "Failed to get response from MNO"], ["9012", "Dipping failure!", "Dipping server was unreachable or responded with malformed data", "@", "N/A"], ["9013", "Invalid Content!", "N/A", "Possible reason: 1 - Campaign id not provided (empty/null); 2 - wrong campaign id (invalid id); 3 - Campaign date not started yet; 4 - Campaign date expired; 5 - Campaign is not in approved state; 6 - content different from approved one (in dynamic) etc.", "N/A"], ["9014", "Invalid keyword!", "N/A", "Spam word detected in dynamic campaign", "N/A"], ["9015", "DND server failure!", "N/A", "DND server was unreachable or responded with malformed data", "N/A"], ["9016", "Invalid check delivery request!", "N/A", "N/A", "If no record found in SMS delivery history for given serverReference and billMsisdn/ billMsisdnSecondary"], ["9017", "Invalid check balance request!", "N/A", "N/A", "If invalid MNO short hand is provided"], ["9018", "Invalid check CLI request!", "N/A", "N/A", "If invalid MNO short hand is provided"], ["9019", "Invalid transaction type!", "If transactionType is not set to T", "If transactionType is not set to P", "N/A"], ["9020", "Invalid message type!", "If invalid messageType is provided. Possible Values: 1 - English Text, 2 - English Flash, 3 - Unicode Bangla, 4 - Unicode Flash Bangla", "@", "N/A"], ["9099", "Server failure!", "MNPSP server failure", "MNPSP server failure", "N/A"]],E=escapeHTML;
+  const act=a=>a.split("|").map(x=>/^(YES|NO):/.test(x)?'<div><b>'+E(x.split(":")[0])+':</b>'+E(x.slice(x.indexOf(":")+1))+'</div>':'<div>'+E(x)+'</div>').join("");
+  let h='<h3 style="margin:0 0 6px">CP ↔ ANS Error Codes (1xxx)</h3><p class="small-note" style="margin:0 0 10px">Error code, description, API it applies to, and the action points.</p><div style="overflow:auto"><table class="a2p-tbl"><thead><tr><th>Code</th><th>Error Description</th><th>Applies to API</th><th>Action Points</th></tr></thead><tbody>'+D1.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+E(r[1])+'</td><td>'+E(r[2])+'</td><td>'+act(r[3])+'</td></tr>').join("")+'</tbody></table></div>';
+  h+='<h3 style="margin:22px 0 6px">MNPSP Response Codes (9xxx)</h3><p class="small-note" style="margin:0 0 10px">Same as Transactional or Promotional means the reason is the same as the previous column.</p><div style="overflow:auto"><table class="a2p-tbl"><thead><tr><th>Code</th><th>Message</th><th>Reason (Transactional)</th><th>Reason (Promotional)</th><th>Reason (Proxy API)</th></tr></thead><tbody>'+D2.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+E(r[1])+'</td><td>'+E(r[2])+'</td><td>'+E(r[3]==="@"?r[2]:r[3])+'</td><td>'+E(r[4]==="@"?r[2]:r[4])+'</td></tr>').join("")+'</tbody></table></div>';
+  const tmp=document.createElement("div");tmp.innerHTML=h;
+  _a2pBuiltin={id:A2P_BUILTIN_ID,name:"A2P Error Analysis — Error Description (CP-ANS)",kind:"docx",html:h,blob:new Blob(["<!doctype html><meta charset=utf-8>"+h],{type:"text/html"}),size:h.length,savedAt:0,text:tmp.textContent,builtin:true};
+  return _a2pBuiltin;
+}
+(function(){
+  const orig=a2pAll;
+  a2pAll=async function(){let l=[];try{l=await orig()}catch(e){}return [a2pBuiltinItem()].concat(l.filter(x=>x.id!==A2P_BUILTIN_ID))};
+})();
+/* open the built-in PDF automatically every time the page is opened */
+(function(){const sp=showPage;showPage=function(k){const r=sp.apply(this,arguments);if(k==="a2pfaq"){setTimeout(()=>{try{if(!a2pOpenId||a2pOpenId===A2P_BUILTIN_ID)a2pView(A2P_BUILTIN_ID)}catch(e){}},60)}return r}})();
+
+/* ===== v3: MNP live counter ===== */
+(function(){const g=mpGenerate;mpGenerate=function(){const r=g.apply(this,arguments);document.querySelectorAll('#page-mnp .mp2-steps span').forEach((x,i)=>x.classList.toggle('on',i===1));return r};const c1=mpCopyText,c2=mpCopyImage;mpCopyText=function(){document.querySelectorAll('#page-mnp .mp2-steps span').forEach((x,i)=>x.classList.toggle('on',i===2));return c1.apply(this,arguments)};mpCopyImage=function(){document.querySelectorAll('#page-mnp .mp2-steps span').forEach((x,i)=>x.classList.toggle('on',i===2));return c2.apply(this,arguments)}})();
+function maintWmSync(){const t=document.getElementById("maintText"),w=document.getElementById("maintWm");if(t&&w)w.classList.toggle("has",!!t.value.trim())}
+setInterval(maintWmSync,600);
+function mp2Count(){const t=document.getElementById("mpInput"),c=document.getElementById("mp2Count");if(t&&c){const v=t.value;c.textContent=(v?v.split(/\r?\n/).length:0)+" lines · "+v.length+" chars"}}
+
+/* ===== v3: Central Control ===== */
+const CENTRAL_APPS_SCRIPT="/**\n * ITBL Central Control \u2014 Google Apps Script (Web App)  v3\n * Deploy: Extensions > Apps Script > paste > Deploy > New deployment > Web app\n *         Execute as: Me   |   Who has access: Anyone\n * After ANY change: Deploy > Manage deployments > Edit > Version: New version > Deploy.\n */\nvar VER = 3;\nvar DEFAULT_PW = 'fr';\nvar DEFAULT_SHEET_ID = '1ds7YKJJr_6doOgHAGEtLa9BotEh90_oCAI5Cpj2gUrs';\nvar KEEP_MS = 72 * 60 * 60 * 1000;\nvar CHUNK = 40000;\nvar TCOLS = ['t', 'ip', 'kind', 'local', 'location', 'isp', 'asn', 'device', 'browser', 'screen'];\nvar SCOLS = ['key', 'part', 'value', 'updated'];\n\nfunction P_() { return PropertiesService.getScriptProperties(); }\nfunction pw_() { return P_().getProperty('PW') || DEFAULT_PW; }\nfunction ss_() {\n  var id = P_().getProperty('SHEET_ID') || DEFAULT_SHEET_ID;\n  if (id) return SpreadsheetApp.openById(id);\n  var a = SpreadsheetApp.getActiveSpreadsheet();\n  if (a) return a;\n  var n = SpreadsheetApp.create('ITBL Central Control');\n  P_().setProperty('SHEET_ID', n.getId());\n  return n;\n}\nfunction tab_(name, cols) {\n  var s = ss_(), t = s.getSheetByName(name);\n  if (!t) t = s.insertSheet(name);\n  var h = t.getRange(1, 1, 1, cols.length);\n  h.setNumberFormat('@');\n  var cur = h.getValues()[0].join('|');\n  if (cur !== cols.join('|')) { h.setValues([cols]); t.setFrozenRows(1); }\n  return t;\n}\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\n\nfunction readSettings_() {\n  var t = tab_('Settings', SCOLS), n = t.getLastRow(), map = {}, items = {};\n  if (n < 2) return items;\n  var v = t.getRange(2, 1, n - 1, 4).getValues();\n  for (var i = 0; i < v.length; i++) {\n    var k = String(v[i][0]); if (!k) continue;\n    var e = map[k] || (map[k] = { parts: [], t: '' });\n    e.parts[Number(v[i][1]) || 0] = String(v[i][2]); e.t = String(v[i][3]);\n  }\n  Object.keys(map).forEach(function (k) { items[k] = { v: map[k].parts.join(''), t: map[k].t }; });\n  return items;\n}\nfunction writeSettings_(changes) {\n  var t = tab_('Settings', SCOLS), n = t.getLastRow(), keep = [], now = new Date().toISOString();\n  if (n >= 2) {\n    var v = t.getRange(2, 1, n - 1, 4).getValues();\n    for (var i = 0; i < v.length; i++) if (!Object.prototype.hasOwnProperty.call(changes, String(v[i][0]))) keep.push(v[i]);\n  }\n  Object.keys(changes).forEach(function (k) {\n    var val = String(changes[k]);\n    if (val === '') return;\n    for (var p = 0, c = 0; p < val.length; p += CHUNK, c++) keep.push([k, c, val.substr(p, CHUNK), now]);\n  });\n  if (n >= 2) t.getRange(2, 1, n - 1, 4).clearContent();\n  if (keep.length) { var r = t.getRange(2, 1, keep.length, 4); r.setNumberFormat('@'); r.setValues(keep.map(function (x) { return [String(x[0]), String(x[1]), String(x[2]), String(x[3])]; })); }\n}\nfunction trackRows_() {\n  var t = tab_('Tracking', TCOLS), n = t.getLastRow(), rows = [], cut = Date.now() - KEEP_MS, keep = [], changed = false;\n  if (n < 2) return rows;\n  var v = t.getRange(2, 1, n - 1, TCOLS.length).getDisplayValues();\n  for (var i = 0; i < v.length; i++) {\n    var r = {}; for (var c = 0; c < TCOLS.length; c++) r[TCOLS[c]] = String(v[i][c]);\n    var ts = new Date(r.t).getTime();\n    if (isNaN(ts) || ts >= cut) { rows.push(r); keep.push(v[i]); } else changed = true;\n  }\n  if (changed) {\n    t.getRange(2, 1, n - 1, TCOLS.length).clearContent();\n    if (keep.length) { var g = t.getRange(2, 1, keep.length, TCOLS.length); g.setNumberFormat('@'); g.setValues(keep); }\n  }\n  return rows;\n}\nfunction addTrack_(b) {\n  var t = tab_('Tracking', TCOLS), row = t.getLastRow() + 1;\n  var g = t.getRange(row, 1, 1, TCOLS.length);\n  g.setNumberFormat('@');\n  g.setValues([TCOLS.map(function (k) { return String(b[k] == null ? '' : b[k]); })]);\n  SpreadsheetApp.flush();\n}\n\nfunction doGet(e) {\n  var a = (e && e.parameter && e.parameter.action) || 'ping';\n  try {\n    if (a === 'settings') return out_({ success: true, ver: VER, items: readSettings_() });\n    if (a === 'list') { var r = trackRows_(); return out_({ success: true, ver: VER, rows: r }); }\n    var s = ss_(); tab_('Settings', SCOLS); var tt = tab_('Tracking', TCOLS);\n    return out_({ success: true, ping: true, ver: VER, sheetName: s.getName(), sheetUrl: s.getUrl(), sheetId: s.getId(), tracked: Math.max(0, tt.getLastRow() - 1) });\n  } catch (err) { return out_({ success: false, ver: VER, message: String(err) }); }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock(); lock.waitLock(20000);\n  try {\n    var b = JSON.parse((e.postData && e.postData.contents) || '{}');\n    if (!b.action) { addTrack_(b); return out_({ success: true, ver: VER }); }\n    if (b.pw !== pw_()) return out_({ success: false, wrong: true });\n    if (b.action === 'verify') return out_({ success: true });\n    if (b.action === 'setpw') { P_().setProperty('PW', String(b.newpw)); return out_({ success: true }); }\n    if (b.action === 'set') { writeSettings_(b.items || {}); return out_({ success: true }); }\n    if (b.action === 'setsheet') {\n      var m = String(b.sheet || '').match(/[-\\w]{25,}/); if (!m) return out_({ success: false, message: 'Invalid Google Sheet link / ID' });\n      var s = SpreadsheetApp.openById(m[0]); P_().setProperty('SHEET_ID', m[0]);\n      tab_('Settings', SCOLS); tab_('Tracking', TCOLS);\n      return out_({ success: true, sheetName: s.getName(), sheetUrl: s.getUrl(), sheetId: m[0] });\n    }\n    return out_({ success: false, message: 'Unknown action' });\n  } catch (err) { return out_({ success: false, message: String(err) }); }\n  finally { lock.releaseLock(); }\n}\n";
+const DEFAULT_SHEET_URL="https://docs.google.com/spreadsheets/d/1ds7YKJJr_6doOgHAGEtLa9BotEh90_oCAI5Cpj2gUrs/edit";
+let _ccOpen=false;
+function ccEsc(x){return escapeHTML(x)}
+function ccUnlock(){askSettingsPassword(()=>{_ccOpen=true;document.getElementById("ccLock").style.display="none";document.getElementById("ccBody").style.display="block";ccRefresh()})}
+function ccLock(){_ccOpen=false;const l=document.getElementById("ccLock"),b=document.getElementById("ccBody");if(l)l.style.display="";if(b)b.style.display="none";const c=document.getElementById("ccCode");if(c)c.value=""}
+function ccPaintStatus(){
+  const st=document.getElementById("ccStatus");if(!st)return;
+  st.className="cc-status "+_ccState;
+  document.getElementById("ccBadge").textContent=_ccState==="on"?"✓ Connected":_ccState==="pending"?"⏳ Pending":"✕ Not connected";
+  document.getElementById("ccStatusTxt").textContent=_ccState==="on"?"Central sync is active — settings and IP tracking are shared by every browser and device.":_ccState==="pending"?"Web App URL is saved but the server has not answered yet. Retrying automatically.":"Central sync is not connected. Add and test the Web App URL.";
+  let ls="";try{ls=localStorage.getItem("itblLastSync")||""}catch(e){}
+  document.getElementById("ccWhen").textContent=ls?"Last successful sync: "+trkBD(ls)+" (BD time)":"";
+}
+function ccRefresh(){
+  document.getElementById("ccUrl").value=ITBL_CENTRAL||"";
+  document.getElementById("ccSheet").value=lsGet("itblCentralSheet")||DEFAULT_SHEET_URL;
+  document.getElementById("ccCode").value=CENTRAL_APPS_SCRIPT;
+  let n=0;for(let i=0;i<localStorage.length;i++)if(isShared(localStorage.key(i)))n++;
+  document.getElementById("ccKeys").textContent=n+" setting item(s) are synchronised across devices.";
+  ccPaintStatus();if(ITBL_CENTRAL)ccTest(true);else setSyncStatus(false);
+  ccTrackInfo();
+}
+function ccValidUrl(u){return /^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[\w-]+\/exec$/i.test(u)}
+async function ccTest(quiet){
+  const m=document.getElementById("ccUrlMsg"),u=(document.getElementById("ccUrl").value||ITBL_CENTRAL||"").trim();
+  if(!u){m.className="small-note cc-bad";m.textContent="✕ Paste the Web App URL first.";setSyncStatus(false);return}
+  if(!ccValidUrl(u)){m.className="small-note cc-bad";m.textContent="✕ URL must look like https://script.google.com/macros/s/…/exec";return}
+  setSyncStatus("pending");m.className="small-note";m.textContent="⏳ Testing…";
+  try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
+    const r=await fetch(u+"?action=ping",{redirect:"follow",signal:c.signal});clearTimeout(tm);const j=await r.json();
+    if(j&&j.success){m.className="small-note cc-ok";m.textContent="✓ Web App reachable"+(j.sheetName?" · Sheet: "+j.sheetName:"");setSyncStatus(true);
+      if(j.sheetUrl){const i=document.getElementById("ccSheetInfo");i.innerHTML="Linked sheet: <a href=\""+ccEsc(j.sheetUrl)+"\" target=\"_blank\" rel=\"noopener\">"+ccEsc(j.sheetName||"open")+"</a> · tracking rows: "+(j.tracked||0);window.__ccSheetUrl=j.sheetUrl}
+      return true}
+    throw Error((j&&j.message)||"Unexpected reply")}
+  catch(e){m.className="small-note cc-bad";m.textContent="✕ Not reachable: "+e.message+" — check deployment access is “Anyone”.";setSyncStatus(ITBL_CENTRAL?null:false);return false}
+}
+function ccSaveUrl(){
+  const m=document.getElementById("ccUrlMsg"),u=document.getElementById("ccUrl").value.trim();
+  if(!ccValidUrl(u)){m.className="small-note cc-bad";m.textContent="✕ Enter a valid Apps Script /exec URL.";return}
+  lsRawSet("itblCentralUrl",u);ITBL_CENTRAL=u;m.className="small-note cc-ok";m.textContent="✓ Saved";setSyncStatus("pending");ccTest().then(ok=>{if(ok)syncShared(false).then(()=>ccRefreshKeys())});
+}
+function ccClearUrl(){if(!confirm("Disconnect central sync on this browser?"))return;try{localStorage.removeItem("itblCentralUrl")}catch(e){}ITBL_CENTRAL=CENTRAL_BAKED;document.getElementById("ccUrl").value=ITBL_CENTRAL;setSyncStatus(ITBL_CENTRAL?"pending":false);document.getElementById("ccUrlMsg").textContent="Disconnected on this browser."}
+function ccCopyBaked(){const u=(document.getElementById("ccUrl").value||ITBL_CENTRAL||"").trim();if(!ccValidUrl(u))return alert("Save a valid Web App URL first.");copyTextSmart('const CENTRAL_BAKED="'+u+'";').then(ok=>alert(ok?"Copied. Replace the existing CENTRAL_BAKED line in the HTML file with it.":"Copy failed."))}
+function ccCopyCode(){copyTextSmart(CENTRAL_APPS_SCRIPT).then(ok=>alert(ok?"Apps Script code copied.":"Copy failed."))}
+async function ccSaveSheet(){
+  const m=document.getElementById("ccSheetMsg"),v=document.getElementById("ccSheet").value.trim();
+  if(!ITBL_CENTRAL){m.className="small-note cc-bad";m.textContent="✕ Connect the Web App URL first.";return}
+  if(!/[-\w]{25,}/.test(v)){m.className="small-note cc-bad";m.textContent="✕ Enter a valid Google Sheet link or ID.";return}
+  m.className="small-note";m.textContent="⏳ Linking…";setSyncStatus("pending");
+  const r=await centralCall({action:"setsheet",pw:centralPw(),sheet:v});
+  if(r&&r.success){lsRawSet("itblCentralSheet",v);window.__ccSheetUrl=r.sheetUrl;m.className="small-note cc-ok";m.textContent="✓ Linked: "+(r.sheetName||"sheet");setSyncStatus(true);ccTest(true)}
+  else{m.className="small-note cc-bad";m.textContent="✕ "+((r&&(r.wrong?"Wrong password on server":r.message))||"Server not reachable");setSyncStatus(r?true:null)}
+}
+function ccOpenSheet(){const v=(document.getElementById("ccSheet").value||DEFAULT_SHEET_URL).trim(),m=v.match(/[-\w]{25,}/),u=window.__ccSheetUrl||(m?"https://docs.google.com/spreadsheets/d/"+m[0]+"/edit":"");if(!u)return alert("Link a Google Sheet first.");window.open(u,"_blank","noopener")}
+async function ccTestTracking(){
+  const m=document.getElementById("ccTrkTest");if(!ITBL_CENTRAL){m.className="small-note cc-bad";m.textContent="✕ Connect the Web App URL first.";return}
+  m.className="small-note";m.textContent="⏳ Writing test visit…";
+  const t=new Date().toISOString(),rec={t,ip:"TEST-"+Math.random().toString(36).slice(2,6),kind:"Test",local:"",location:"Central test",isp:"",asn:"",device:"Central Control test",browser:"",screen:""};
+  try{
+    await fetch(ITBL_CENTRAL,{method:"POST",mode:"cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)});
+    const r=await fetch(ITBL_CENTRAL+(ITBL_CENTRAL.includes("?")?"&":"?")+"action=list",{redirect:"follow"}),j=await r.json();
+    const ok=j&&j.success&&(j.rows||[]).some(x=>x.ip===rec.ip);
+    if(!ok&&!(j&&j.ver>=3)){m.className="small-note cc-bad";m.textContent="✕ The deployed Apps Script is OLD (version "+((j&&j.ver)||"unknown")+"). Paste the latest code, then Deploy → Manage deployments → Edit → New version → Deploy.";return}
+    if(ok){m.className="small-note cc-ok";m.textContent="✓ Test visit written to the Google Sheet and read back ("+j.rows.length+" row(s) in 72 h). Other devices will see this history.";setSyncStatus(true)}
+    else{m.className="small-note cc-bad";m.textContent="✕ Script v3 answered, but the test row was not found. Open the Sheet and check the Tracking tab; make sure the script can access this sheet (authorize again).";}
+    ccTrackInfo();
+  }catch(e){m.className="small-note cc-bad";m.textContent="✕ Failed: "+e.message+" — check deployment access “Anyone”.";}
+}
+function ccRefreshKeys(){let n=0;for(let i=0;i<localStorage.length;i++)if(isShared(localStorage.key(i)))n++;const k=document.getElementById("ccKeys");if(k)k.textContent=n+" setting item(s) are synchronised across devices."}
+async function ccPush(){const m=document.getElementById("ccSyncMsg");m.className="small-note";m.textContent="⏳ Pushing…";const ok=await syncPushAll();m.className="small-note "+(ok?"cc-ok":"cc-bad");m.textContent=ok?"✓ All settings saved for every device":"✕ Push failed (check URL / password / deployment)";ccPaintStatus()}
+async function ccPull(){const m=document.getElementById("ccSyncMsg");m.className="small-note";m.textContent="⏳ Pulling…";const ok=await syncShared(false);m.className="small-note "+(ok?"cc-ok":"cc-bad");m.textContent=ok?"✓ Latest central settings applied":"✕ Pull failed";ccRefreshKeys();ccPaintStatus()}
+async function ccTrackInfo(){
+  const el=document.getElementById("ccTrk");if(!el)return;
+  if(!ITBL_CENTRAL){el.innerHTML="<span class=\"cc-bad\">✕ Central tracking off</span> — connect the Web App URL to share the tracking history across all computers.";return}
+  try{await trkLoadCentral();const n=trkView?trkView.length:0;el.innerHTML=trkView?"<span class=\"cc-ok\">✓ Central tracking on</span> — "+n+" visit(s) in the last 72 hours across all computers.":"<span class=\"cc-bad\">⏳ Central tracking pending</span> — Web App not answering. Redeploy the script (access: Anyone), then Save URL and press Test."}catch(e){el.textContent="Tracking status unavailable."}
+}
+(function(){const sp=showPage;showPage=function(k){if(k!=="central")ccLock();const r=sp.apply(this,arguments);if(k==="central"&&!_ccOpen)setTimeout(ccUnlock,50);return r}})();
+window.addEventListener("load",()=>setTimeout(()=>{setSyncStatus(ITBL_CENTRAL?"pending":false)},50));
+window.addEventListener("load",mp2Count);
+</script>
 </body>
 </html>
