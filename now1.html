@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Report Operation - ITBL Report Regenerator</title>
+<style id="itblPreload">html{visibility:hidden}</style>
+<script>
+/* Anti-flash: keep the page hidden until it has fully built, and strip any stray "<!DOCTYPE html>" text first. */
+(function(){
+  var rv=function(){var s=document.getElementById("itblPreload");if(s)s.remove()};
+  var clean=function(){try{var w=document.createTreeWalker(document.body||document.documentElement,NodeFilter.SHOW_TEXT),bad=[];while(w.nextNode()){var n=w.currentNode,p=n.parentNode.nodeName;if(p!=="SCRIPT"&&p!=="STYLE"&&p!=="TEXTAREA"&&/doctype\s+html/i.test(n.nodeValue))bad.push(n)}bad.forEach(function(n){n.remove()})}catch(e){}};
+  document.addEventListener("DOMContentLoaded",function(){clean();requestAnimationFrame(function(){rv()})});
+  window.addEventListener("load",function(){clean();rv()});
+  setTimeout(rv,5000); /* failsafe: never leave the page hidden */
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
@@ -1231,8 +1242,9 @@ const LOGO_SRC="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAV4AAABmCAYAAACDdf
  * Password: fr  (small letters). Change SETTINGS_PASSWORD to update.
  * ============================================================ */
 /* Paste the deployed Web App URL of ITBL_Central_AppsScript.gs here (one time). Empty = this browser only. */
-const CENTRAL_BAKED="";  /* optional: paste the deployed /exec URL here so every device gets it with the file */
-let ITBL_CENTRAL=(function(){try{return (localStorage.getItem("itblCentralUrl")||"").trim()||CENTRAL_BAKED}catch(e){return CENTRAL_BAKED}})();
+const CENTRAL_BAKED="https://script.google.com/macros/s/AKfycby9gsFSor1SUpKgEQJ4somLkcyWArCG0JNXVlm502oa88D8NVBuYDJv1Asj7urAgyIcfg/exec";
+  /* optional: paste the deployed /exec URL here so every device gets it with the file */
+let ITBL_CENTRAL=CENTRAL_BAKED||(function(){try{return (localStorage.getItem("itblCentralUrl")||"").trim()}catch(e){return ""}})();
 const SETTINGS_PASSWORD="fr";
 const SETTINGS_PASSWORD_KEY="itblSettingsPassword";
 function getSettingsPassword(){return lsGet(SETTINGS_PASSWORD_KEY)||SETTINGS_PASSWORD;}
@@ -3162,7 +3174,7 @@ function trkRenderNow(){
 }
 function trkRenderHist(){
   const w=document.getElementById("trkHist");if(!w)return;const h=trkView||trkGet(),E=escapeHTML;
-  const src=document.getElementById("trkSource");if(src)src.textContent=ITBL_CENTRAL?(trkView?"Source: central history (all computers) · last 72 hours":"Source: this browser (central server not reachable) · last 72 hours"):"Source: this browser only · last 72 hours (central tracking not connected)";
+  const src=document.getElementById("trkSource");if(src){src.innerHTML=ITBL_CENTRAL?(trkView?'<span style="color:#16834a;font-weight:bold">\u2713 Connected</span> \u00b7 Source: central history (all devices, anywhere) \u00b7 last 72 hours':'<span style="color:#b45309;font-weight:bold">\u23f3 Not reachable</span> \u00b7 Source: this browser (central server not reachable) \u00b7 last 72 hours'):'<span style="color:#b91c1c;font-weight:bold">\u2715 Not connected</span> \u00b7 Source: this browser only \u00b7 last 72 hours (central tracking not connected)';}
   if(!h.length){w.innerHTML='<div class="file-status" style="padding:12px">No access history yet.</div>';return}
   w.innerHTML='<table class="trk-table"><thead><tr><th>#</th><th>Time (BD)</th><th>Public IP</th><th>Type</th><th>Local IP</th><th>Location</th><th>Service Provider</th><th>Device</th><th>Browser</th></tr></thead><tbody>'+
     h.map((r,i)=>`<tr><td>${h.length-i}</td><td>${E(trkBD(r.t))}</td><td>${E(r.ip)}</td><td>${E(r.kind)}</td><td>${E(r.local||"Hidden")}</td><td>${E(r.location||"—")}</td><td>${E(r.isp||"—")}</td><td>${E(r.device)}</td><td>${E(r.browser)}</td></tr>`).join("")+'</tbody></table>';
