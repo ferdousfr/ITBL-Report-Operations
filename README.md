@@ -525,6 +525,9 @@ mark{background:#fde68a}
 .x1 .x1-table small{display:block;font-weight:600;font-size:10px;color:#1f2937;max-width:150px;white-space:normal}
 .x1-foot{margin-top:18px;font:700 15px/1.9 ui-monospace,Menlo,Consolas,monospace;color:#000}.x1-status{color:#15803d;background:#dcfce7;border-radius:5px;padding:1px 8px;font-weight:800}
 
+/* 1xxx header: no rowspan (html2canvas dropped rowspan header text); cells are joined visually */
+#page-r1 .report.x1 .x1-table thead tr th.hd-top{border-bottom-color:#d9dffa!important}
+#page-r1 .report.x1 .x1-table thead tr:nth-child(2) th.hd-bot{background:#d9dffa!important;border-top-color:#d9dffa!important}
 /* ===== v5: compact preview cards ===== */
 #page-r1 .report.x1 .x1-table th,#page-r1 .report.x1 .x1-table td{padding:4px 8px!important;line-height:1.25!important;font-size:12px!important}
 #page-r1 .report.x1{padding:16px 18px!important}#page-r1 .report.x1 h2{font-size:24px!important;margin:4px 0!important}
@@ -2541,34 +2544,19 @@ function downloadBothR9Csv(){
  * Central CSV backup store (IndexedDB). Future report generators, including 1xxx, can call saveToDriveBackup(name, originalFile, "1xxx").
  */
 const DRIVE_BACKUP_DB="itbl-drive-backup-v1", DRIVE_BACKUP_STORE="csvFiles";
-/* Fresh website open => Drive Backup starts EMPTY. Files appear only after 9xxx/1xxx are generated in this session.
-   sessionStorage survives "Reset Page" (reload) but is cleared when the site is opened again in a new tab/window. */
-let _driveSessionClear=null;
-function driveBackupDb(){
- if(!_driveSessionClear){
-  _driveSessionClear=(async()=>{
-   let fresh=true;try{fresh=sessionStorage.getItem("itblDriveSession")!=="1"}catch(e){}
-   if(!fresh)return;
-   try{
-    const db=await driveBackupDbRaw();
-    await new Promise(r=>{const tx=db.transaction(DRIVE_BACKUP_STORE,"readwrite");tx.objectStore(DRIVE_BACKUP_STORE).clear();tx.oncomplete=r;tx.onerror=r;tx.onabort=r;});
-    db.close();
-    try{localStorage.removeItem("itblDriveDownloadedMap")}catch(e){}
-   }catch(e){}
-   try{sessionStorage.setItem("itblDriveSession","1")}catch(e){}
-  })();
- }
- return _driveSessionClear.then(()=>driveBackupDbRaw());
-}
-function driveBackupDbRaw(){return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(new Error("IndexedDB is not supported in this browser."));const req=indexedDB.open(DRIVE_BACKUP_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DRIVE_BACKUP_STORE))db.createObjectStore(DRIVE_BACKUP_STORE,{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("Could not open backup storage."));});}
+function driveBackupDb(){return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(new Error("IndexedDB is not supported in this browser."));const req=indexedDB.open(DRIVE_BACKUP_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DRIVE_BACKUP_STORE))db.createObjectStore(DRIVE_BACKUP_STORE,{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("Could not open backup storage."));});}
+/* Fresh start: old backup files from a previous session are removed once per browser tab session.
+   Reset Page (reload in same tab) keeps current files; a new tab/window starts empty until 9xxx/1xxx is uploaded & generated. */
+window.__driveBackupFresh=(async function(){try{if(sessionStorage.getItem("itblBackupSession"))return;sessionStorage.setItem("itblBackupSession","1");const db=await driveBackupDb();await new Promise(r=>{const tx=db.transaction(DRIVE_BACKUP_STORE,"readwrite");tx.objectStore(DRIVE_BACKUP_STORE).clear();tx.oncomplete=r;tx.onerror=r;tx.onabort=r;});db.close();}catch(e){console.warn("Backup fresh-start skipped:",e)}})();
 async function saveToDriveBackup(name,originalFile,reportType="Report",sourceId=""){
+ await window.__driveBackupFresh;
  // Store the uploaded CSV bytes directly. Never parse, serialize, or rebuild the original CSV.
  if(!name||!(originalFile instanceof Blob))return false;
  const exactBlob=originalFile.slice(0,originalFile.size,originalFile.type||"text/csv");
  const db=await driveBackupDb();const createdAt=Date.now();const item={id:sourceId||reportType+"::"+name+"::"+createdAt+"::"+Math.random().toString(36).slice(2),name,reportType,blob:exactBlob,createdAt};
  await new Promise((resolve,reject)=>{const tx=db.transaction(DRIVE_BACKUP_STORE,"readwrite");tx.objectStore(DRIVE_BACKUP_STORE).put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Could not save CSV."));});db.close();await refreshDriveBackup();return true;
 }
-async function getDriveBackupFiles(){const db=await driveBackupDb();const items=await new Promise((resolve,reject)=>{const tx=db.transaction(DRIVE_BACKUP_STORE,"readonly"),req=tx.objectStore(DRIVE_BACKUP_STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});db.close();const rank=name=>{const n=String(name||"").toUpperCase();if(/^X9_M_/.test(n))return 0;if(/^X9_I_/.test(n))return 1;if(/^X1_M_/.test(n))return 2;if(/^X1_I_/.test(n))return 3;return 4;};return items.sort((a,b)=>rank(a.name)-rank(b.name)||String(a.name).localeCompare(String(b.name))||a.createdAt-b.createdAt);}
+async function getDriveBackupFiles(){await window.__driveBackupFresh;const db=await driveBackupDb();const items=await new Promise((resolve,reject)=>{const tx=db.transaction(DRIVE_BACKUP_STORE,"readonly"),req=tx.objectStore(DRIVE_BACKUP_STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});db.close();const rank=name=>{const n=String(name||"").toUpperCase();if(/^X9_M_/.test(n))return 0;if(/^X9_I_/.test(n))return 1;if(/^X1_M_/.test(n))return 2;if(/^X1_I_/.test(n))return 3;return 4;};return items.sort((a,b)=>rank(a.name)-rank(b.name)||String(a.name).localeCompare(String(b.name))||a.createdAt-b.createdAt);}
 function driveDownloadedMap(){try{return JSON.parse(localStorage.getItem("itblDriveDownloadedMap")||"{}")}catch(e){return {}}}
 function markDriveBackupDownloaded(id){const m=driveDownloadedMap();m[id]=Date.now();try{localStorage.setItem("itblDriveDownloadedMap",JSON.stringify(m))}catch(e){}}
 function downloadDriveBackupItem(item){
@@ -2585,7 +2573,26 @@ const DRIVE_UPLOADED_KEY='itblDriveUploadedMap';
 const driveFpCache=new Map();
 function driveUploadedMap(){try{return JSON.parse(localStorage.getItem(DRIVE_UPLOADED_KEY)||'{}')}catch(e){return {}}}
 function driveMarkUploaded(fp){const m=driveUploadedMap();m[fp]=Date.now();try{localStorage.setItem(DRIVE_UPLOADED_KEY,JSON.stringify(m))}catch(e){}}
+/* Ask the Drive folder (via the Web App) which of these files already exist, so "Uploaded" shows in ANY browser. Needs the updated Apps Script (action "list"); silently skipped otherwise. */
+async function driveRemoteSync(items){
+  try{
+    const ep=(localStorage.getItem('itblDriveWebAppUrl')||'').trim(),fid=driveFolderIdFromUrl((localStorage.getItem('r9DriveFolderLink')||'').trim());
+    const list=items.filter(x=>x.blob instanceof Blob);
+    if(!ep||!fid||!list.length)return;
+    for(const x of list){const st=driveUploadStates.get(x.id);if(st&&(st.state==='pending'||st.state==='queued'))return;}
+    const key=fid+'|'+list.map(x=>x.name+':'+x.blob.size).join(',');
+    let hits;
+    if(window.__drvKey===key&&Date.now()-window.__drvAt<30000&&window.__drvHits)hits=window.__drvHits;
+    else{
+      const r=await Promise.race([drivePost(ep,{action:'list',folderId:fid,names:[...new Set(list.map(x=>x.name))]}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),9000))]);
+      if(!r||!r.success||!Array.isArray(r.files))return;
+      hits=new Set(r.files.map(f=>f.n+'|'+f.s));window.__drvKey=key;window.__drvAt=Date.now();window.__drvHits=hits;
+    }
+    for(const x of list){if(hits.has(x.name+'|'+x.blob.size))driveMarkUploaded(await driveFingerprint(x));}
+  }catch(e){/* offline / old script: keep local memory only */}
+}
 async function syncUploadedStates(items){
+  await driveRemoteSync(items);
   const m=driveUploadedMap();
   for(const item of items){
     if(!(item.blob instanceof Blob))continue;
@@ -2863,7 +2870,7 @@ function r1UpdateReporterDisplay(){const el=r1$("r1ReporterDisplay");if(el)el.te
 function r1SaveStatuses(){try{localStorage.setItem("r1Statuses",JSON.stringify({mno:r1$("r1MnoReportStatus").value,iptsp:r1$("r1IptspReportStatus").value}))}catch(e){}["mno","iptsp"].forEach(t=>{if(r1State[t])r1Render(t,false)})}
 function r1Name(type){const d=r1State[type],dt=d&&d.times.length?d.times[0]:new Date();const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(dt);const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));return `X1_${type==="mno"?"M":"I"}_${v.year}${v.month}${v.day}_${v.hour}.csv`}
 function r1UpdateAutoNames(){const el=r1$("r1AutoNames");if(!el)return;const lines=[];if(r1State.mno)lines.push(r1Name("mno"));if(r1State.iptsp)lines.push(r1Name("iptsp"));el.value=lines.join("\n");const link=r1$("r1DriveFolderLink");if(link)link.value=localStorage.getItem("r9DriveFolderLink")||""}
-function r1Load(type){const file=r1$(type==="mno"?"r1MnoFile":"r1IptspFile").files[0];if(!file)return;const status=r1$(type==="mno"?"r1MnoStatus":"r1IptspStatus"),out=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");status.textContent="Reading CSV…";const reader=new FileReader();reader.onerror=()=>status.textContent="Could not read file.";reader.onload=()=>{try{const rows=r9ParseCSV(reader.result);if(rows.length<2)throw Error("CSV has no data rows.");const headers=rows.shift().map(x=>String(x).trim().replace(/^\uFEFF/,"").toLowerCase()),cfg=r1GetCfg(),idx=n=>headers.findIndex(x=>x===String(n||"").trim().toLowerCase()),ci=idx(cfg.cClient),ri=idx(cfg.cCode),ti=idx(cfg.cTime),gi=idx(cfg.cGateway);if(ri<0)throw Error("Response code column '"+cfg.cCode+"' was not found.");if(ci<0)throw Error("Client column '"+cfg.cClient+"' was not found.");const mapping=r1ParseMap(cfg.mapping),selected=[],times=[];rows.forEach(row=>{const dt=ti>=0?r9Date(row[ti]):null;if(dt)times.push(dt);const raw=String(row[ri]??"").trim().replace(/\.0$/,""),code=raw.replace(/^0+(?=\d)/,"");if(code==="1000")return;const code2=code||"null";selected.push({client:String(row[ci]||"").trim()||"null",gateway:gi>=0?(String(row[gi]||"").trim()||"null"):"null",code:code2,message:mapping[code2]||"Unknown Error Code"})});if(!selected.length)throw Error("No error rows found in this CSV (code 1000 Success is excluded).");times.sort((a,b)=>a-b);const counts={},matrix={},groups={};selected.forEach(x=>{counts[x.code]=(counts[x.code]||0)+1;const key=x.client+"|||"+x.gateway;groups[key]=groups[key]||{client:x.client,gateway:x.gateway};matrix[key]=matrix[key]||{};matrix[key][x.code]=(matrix[key][x.code]||0)+1});const codes=Object.keys(counts).sort((a,b)=>a==="null"?1:b==="null"?-1:Number(a)-Number(b));r1State[type]={file,originalFile:file,raw:String(reader.result),total:selected.length,times,counts,matrix,groups,codes,mapping,selected,sourceRows:rows.length,backupId:"1xxx "+type.toUpperCase()+"::"+Date.now()+"::"+Math.random().toString(36).slice(2)};saveToDriveBackup(r1Name(type),file,"1xxx "+type.toUpperCase(),r1State[type].backupId).then(()=>refreshDriveBackup()).catch(e=>console.warn("Original 1xxx CSV backup failed:",e));const dl=r1$(type==="mno"?"r1MnoDownloadBtn":"r1IptspDownloadBtn");dl.disabled=false;dl.textContent="↓ Download Original CSV";status.textContent=`✓ Uploaded: ${file.name} · ${selected.length.toLocaleString()} matching 1xxx error rows`;status.className="file-status ok";out.textContent="CSV uploaded. Click Generate to create the report.";r1Flow[type]={up:true,gen:false,copied:false,csv:false,drive:false,name:file.name};try{renderFlow()}catch(e){}r1UpdateAutoNames();r1Render(type,false);try{logActivity("1xxx "+type.toUpperCase()+" CSV uploaded: "+file.name)}catch(e){}}catch(e){r1State[type]=null;status.textContent="Upload error";alert("1xxx "+type.toUpperCase()+" CSV error: "+e.message);r1UpdateAutoNames()}};reader.readAsText(file)}
+function r1Load(type){const file=r1$(type==="mno"?"r1MnoFile":"r1IptspFile").files[0];if(!file)return;const status=r1$(type==="mno"?"r1MnoStatus":"r1IptspStatus"),out=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");status.textContent="Reading CSV…";const reader=new FileReader();reader.onerror=()=>status.textContent="Could not read file.";reader.onload=()=>{try{const rows=r9ParseCSV(reader.result);if(rows.length<2)throw Error("CSV has no data rows.");const headers=rows.shift().map(x=>String(x).trim().replace(/^\uFEFF/,"").toLowerCase()),cfg=r1GetCfg(),idx=n=>headers.findIndex(x=>x===String(n||"").trim().toLowerCase()),ci=idx(cfg.cClient),ri=idx(cfg.cCode),ti=idx(cfg.cTime),gi=idx(cfg.cGateway);if(ri<0)throw Error("Response code column '"+cfg.cCode+"' was not found.");if(ci<0)throw Error("Client column '"+cfg.cClient+"' was not found.");const mapping=r1ParseMap(cfg.mapping),selected=[],times=[];rows.forEach(row=>{const dt=ti>=0?r9Date(row[ti]):null;if(dt)times.push(dt);const raw=String(row[ri]??"").trim().replace(/\.0$/,""),code=raw.replace(/^0+(?=\d)/,"");if(code.toLowerCase()===String(cfg.cCode||"").trim().toLowerCase())return;if(code==="1000")return;const code2=code||"null";selected.push({client:String(row[ci]||"").trim()||"null",gateway:gi>=0?(String(row[gi]||"").trim()||"null"):"null",code:code2,message:mapping[code2]||"Unknown Error Code"})});if(!selected.length)throw Error("No error rows found in this CSV (code 1000 Success is excluded).");times.sort((a,b)=>a-b);const counts={},matrix={},groups={};selected.forEach(x=>{counts[x.code]=(counts[x.code]||0)+1;const key=x.client+"|||"+x.gateway;groups[key]=groups[key]||{client:x.client,gateway:x.gateway};matrix[key]=matrix[key]||{};matrix[key][x.code]=(matrix[key][x.code]||0)+1});const codes=Object.keys(counts).sort((a,b)=>a==="null"?1:b==="null"?-1:Number(a)-Number(b));r1State[type]={file,originalFile:file,raw:String(reader.result),total:selected.length,times,counts,matrix,groups,codes,mapping,selected,sourceRows:rows.length,backupId:"1xxx "+type.toUpperCase()+"::"+Date.now()+"::"+Math.random().toString(36).slice(2)};saveToDriveBackup(r1Name(type),file,"1xxx "+type.toUpperCase(),r1State[type].backupId).then(()=>refreshDriveBackup()).catch(e=>console.warn("Original 1xxx CSV backup failed:",e));const dl=r1$(type==="mno"?"r1MnoDownloadBtn":"r1IptspDownloadBtn");dl.disabled=false;dl.textContent="↓ Download Original CSV";status.textContent=`✓ Uploaded: ${file.name} · ${selected.length.toLocaleString()} matching 1xxx error rows`;status.className="file-status ok";out.textContent="CSV uploaded. Click Generate to create the report.";r1Flow[type]={up:true,gen:false,copied:false,csv:false,drive:false,name:file.name};try{renderFlow()}catch(e){}r1UpdateAutoNames();r1Render(type,false);try{logActivity("1xxx "+type.toUpperCase()+" CSV uploaded: "+file.name)}catch(e){}}catch(e){r1State[type]=null;status.textContent="Upload error";alert("1xxx "+type.toUpperCase()+" CSV error: "+e.message);r1UpdateAutoNames()}};reader.readAsText(file)}
 function r1Render(type,generated=true){
   const d=r1State[type];if(!d)return;
   const cfg=r1GetCfg(),mapping=r1ParseMap(cfg.mapping),label=type.toUpperCase(),status=r9Esc(r1$(type==="mno"?"r1MnoReportStatus":"r1IptspReportStatus").value||"Normal"),rep=r1GetReporter();
@@ -2880,8 +2887,8 @@ function r1Render(type,generated=true){
     d.selected.forEach(x=>{const g=nm(x.gateway),c=nm(x.client),k=x.code;gwSet[g]=1;(gwCodes[g]=gwCodes[g]||{})[k]=1;clients[c]=1;((cnt[c]=cnt[c]||{})[g]=cnt[c][g]||{})[k]=(cnt[c][g][k]||0)+1});
     const gws=Object.keys(gwSet).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())),cl=Object.keys(clients).sort(),
       codesOf=g=>Object.keys(gwCodes[g]).sort((a,b)=>a==="null"?1:b==="null"?-1:Number(a)-Number(b)),desc=cfg.showDesc==="yes";
-    h+='<div class="dy-scroll"><table class="x1-table"><thead><tr><th rowspan="2" class="corner">Count of ansResponseCode</th>'+gws.map(g=>'<th colspan="'+(codesOf(g).length+1)+'">'+r9Esc(g)+'</th>').join("")+'<th rowspan="2">Grand Total</th></tr><tr>'
-      +gws.map(g=>codesOf(g).map(c=>'<th class="sub">'+r9Esc(c)+(desc&&mapping[c]?'<small>'+r9Esc(mapping[c])+'</small>':'')+'</th>').join("")+'<th class="sub">'+r9Esc(g)+' Total</th>').join("")+'</tr></thead><tbody>';
+    h+='<div class="dy-scroll"><table class="x1-table"><thead><tr><th class="corner hd-top">Count of ansResponseCode</th>'+gws.map(g=>'<th colspan="'+(codesOf(g).length+1)+'">'+r9Esc(g)+'</th>').join("")+'<th class="hd-top"></th></tr><tr><th class="hd-bot"></th>'
+      +gws.map(g=>codesOf(g).map(c=>'<th class="sub">'+r9Esc(c)+(desc&&mapping[c]?'<small>'+r9Esc(mapping[c])+'</small>':'')+'</th>').join("")+'<th class="sub">'+r9Esc(g)+' Total</th>').join("")+'<th class="hd-bot">Grand Total</th></tr></thead><tbody>';
     const colSum={},gwSum={};let grand=0;
     cl.forEach(c=>{let rt=0;h+='<tr><th>'+r9Esc(c)+'</th>';
       gws.forEach(g=>{let gt=0;codesOf(g).forEach(k=>{const n=(cnt[c][g]||{})[k]||0;gt+=n;colSum[g+"|"+k]=(colSum[g+"|"+k]||0)+n;h+='<td class="n">'+(n||"")+'</td>'});gwSum[g]=(gwSum[g]||0)+gt;rt+=gt;h+='<td class="n gt">'+(gt||"")+'</td>'});
@@ -2899,7 +2906,8 @@ async function r1Generate(type){const d=r1State[type];if(!d)return alert("Upload
 function r1DownloadCSV(type){const d=r1State[type];if(!d)return alert("Upload the "+type.toUpperCase()+" CSV first.");const name=r1Name(type),url=URL.createObjectURL(d.file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1200);const b=r1$(type==="mno"?"r1MnoDownloadBtn":"r1IptspDownloadBtn");b.textContent="✓ Original CSV Downloaded";b.classList.add("done")}
 function r1SetCopied(type,kind,label){const id="r1"+(type==="mno"?"Mno":"Iptsp")+(kind==="image"?"CopyImageBtn":"CopyTextBtn"),b=r1$(id);if(!b)return;if(!b.dataset.originalLabel)b.dataset.originalLabel=b.textContent;b.textContent=label;b.classList.add("done");}
 function r1CopyText(type){const d=r1State[type];if(!d)return alert("Upload the "+type.toUpperCase()+" CSV first.");if(!d.times.length)return alert("No valid timestamp found in the CSV.");const prefix=type.toUpperCase(),fmt=dt=>{const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],p=n=>String(n).padStart(2,"0");return months[dt.getMonth()]+" "+p(dt.getDate())+", "+dt.getFullYear()+" @ "+p(dt.getHours())+":"+p(dt.getMinutes())+":"+p(dt.getSeconds())+"."+String(dt.getMilliseconds()).padStart(3,"0")},reporter=r1GetReporter()==="Not specified"?"":r1GetReporter(),status=(r1$(type==="mno"?"r1MnoReportStatus":"r1IptspReportStatus").value||"Normal").trim(),content=prefix+",\n"+fmt(d.times[0])+" - "+fmt(d.times[d.times.length-1])+"\n\nReport Prepared By: "+reporter+"\nStatus  : "+status;copyTextSmart(content).then(ok=>{const st=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");if(ok){r1SetCopied(type,"text","✅ Copied!");st.textContent="✓ "+prefix+" text copied.";}else st.textContent="Could not copy text.";});}
-async function r1CopyImage(type){const preview=r1$(type==="mno"?"r1MnoPreview":"r1IptspPreview"),el=preview&&preview.querySelector(".report"),st=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");if(!el)return alert("Generate the "+type.toUpperCase()+" report first.");try{if(!window.html2canvas||!navigator.clipboard||!window.ClipboardItem||!navigator.clipboard.write||!window.isSecureContext)throw Error("Image clipboard requires HTTPS or localhost and browser permission.");const captureWidth=Math.max(1,Math.ceil(el.getBoundingClientRect().width),el.scrollWidth);const canvas=await html2canvas(el,{backgroundColor:"#ffffff",scale:2,useCORS:true,windowWidth:Math.max(document.documentElement.clientWidth,captureWidth),width:captureWidth,scrollX:0,scrollY:0,onclone:(doc)=>{const cloned=doc.querySelector("#"+preview.id+" .report");if(cloned){cloned.style.display="block";cloned.style.width=captureWidth+"px";cloned.style.minWidth=captureWidth+"px";cloned.style.maxWidth="none";cloned.style.margin="0";cloned.style.boxSizing="border-box";cloned.style.overflow="visible";const table=cloned.querySelector("table");if(table){table.style.width="100%";table.style.minWidth="100%";table.style.maxWidth="none";}}}}),blob=await new Promise((resolve,reject)=>brightenCanvas(canvas).toBlob(b=>b?resolve(b):reject(Error("Could not create image.")),"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);r1SetCopied(type,"image","✅ Copied!");st.textContent="✓ "+type.toUpperCase()+" image copied in full width. Press Ctrl+V now.";}catch(e){st.textContent="Image copy failed: "+e.message;alert("Image copy failed: "+e.message)}}
+async function r1CopyImage(type){const preview=r1$(type==="mno"?"r1MnoPreview":"r1IptspPreview"),el=preview&&preview.querySelector(".report"),st=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");if(!el)return alert("Generate the "+type.toUpperCase()+" report first.");try{if(!window.html2canvas||!navigator.clipboard||!window.ClipboardItem||!navigator.clipboard.write||!window.isSecureContext)throw Error("Image clipboard requires HTTPS or localhost and browser permission.");const captureWidth=Math.max(1,Math.ceil(el.getBoundingClientRect().width),el.scrollWidth);const canvas=await html2canvas(el,{backgroundColor:"#ffffff",scale:r1ImgScale(el),useCORS:true,windowWidth:Math.max(document.documentElement.clientWidth,captureWidth),width:captureWidth,scrollX:0,scrollY:0,onclone:(doc)=>{const cloned=doc.querySelector("#"+preview.id+" .report");if(cloned){cloned.style.display="block";cloned.style.width=captureWidth+"px";cloned.style.minWidth=captureWidth+"px";cloned.style.maxWidth="none";cloned.style.margin="0";cloned.style.boxSizing="border-box";cloned.style.overflow="visible";const table=cloned.querySelector("table");if(table){table.style.width="100%";table.style.minWidth="100%";table.style.maxWidth="none";}}}}),blob=await new Promise((resolve,reject)=>brightenCanvas(canvas).toBlob(b=>b?resolve(b):reject(Error("Could not create image.")),"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);r1SetCopied(type,"image","✅ Copied!");st.textContent="✓ "+type.toUpperCase()+" image copied in full width. Press Ctrl+V now.";}catch(e){st.textContent="Image copy failed: "+e.message;alert("Image copy failed: "+e.message)}}
+function r1ImgScale(el){try{const t=el.querySelector("table"),W=Math.max(el.scrollWidth,(t?t.offsetWidth:0)+60,1),H=Math.max(el.offsetHeight,1)+40;return Math.max(1.5,Math.min(4,12000/W,Math.sqrt(80e6/(W*H))))}catch(e){return 3}}
 function r1FolderUrl(){const v=(localStorage.getItem("r9DriveFolderLink")||"").trim();return /^https:\/\//i.test(v)?v:""}
 function r1OpenFolder(){const url=r1FolderUrl();if(!url)return alert("Set the Google Drive folder link from the Drive Tool first.");window.open(url,"_blank","noopener")}
 function r1UploadBoth(){const missing=["mno","iptsp"].filter(t=>!r1State[t]||!r1State[t].file);if(missing.length)return alert("Please upload both 1xxx MNO and IPTSP CSV files first. Missing: "+missing.map(x=>x.toUpperCase()).join(" and ")+".");const folder=r1FolderUrl();if(folder)window.open(folder,"_blank","noopener");const download=(type)=>{const d=r1State[type],name=r1Name(type),url=URL.createObjectURL(d.file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1500);return name};const first=download("mno");setTimeout(()=>{const second=download("iptsp");r1$("r1BothStatus").textContent=(folder?"Google Drive folder opened. ":"⚠ Set the Drive folder link in Drive Tool. ")+"Downloaded: "+first+" and "+second+". Drop both files into the opened folder."},350)}
@@ -3167,7 +3175,7 @@ function brightenCanvas(c){try{const o=document.createElement("canvas");o.width=
 /* Any change needs the security password (kept unlocked for 5 minutes after a correct entry). */
 function needPerm(fn){const ok=window.__itblPwAt&&Date.now()-window.__itblPwAt<300000&&window.__itblPw&&window.__itblPw===getSettingsPassword();if(ok)return fn();askSettingsPassword(fn)}
 function loadLib(url,test){return new Promise((res,rej)=>{if(test())return res();const s=document.createElement("script");s.src=url;s.onload=()=>test()?res():rej(Error("Library failed to start"));s.onerror=()=>rej(Error("Could not load library (check internet): "+url));document.head.appendChild(s)})}
-/* Reset Backup needs no password. */
+/* Reset Backup: no password required */
 
 /* ---------------- FAST GOOGLE DRIVE UPLOAD (chunked + parallel) ---------------- */
 const DRIVE_LEGACY_MAX=7*1048576, DRIVE_CHUNK=8*1048576, DRIVE_PARALLEL=1;
@@ -3185,6 +3193,11 @@ function doPost(e){
       var h=r.getAllHeaders(),loc=h['Location']||h['location'];
       if(!loc)return out({success:false,message:'Could not start upload: '+r.getContentText().slice(0,200)});
       return out({success:true,sessionUrl:loc});
+    }
+    if(d.action==='list'){
+      var found=[],names=d.names||[],fo=DriveApp.getFolderById(d.folderId);
+      for(var i=0;i<names.length;i++){var it=fo.getFilesByName(names[i]);while(it.hasNext()){var f=it.next();found.push({n:f.getName(),s:f.getSize()});}}
+      return out({success:true,files:found});
     }
     if(d.action==='chunk'){
       var bytes=Utilities.base64Decode(d.base64);
