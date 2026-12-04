@@ -159,6 +159,11 @@ body{font-size:13px}
 .http-report-text{font-size:12px;padding:14px;line-height:1.5}
 .reporter-item input[type=text]{font-size:11px;padding:4px}
 .home-dashboard{padding:clamp(14px,3vw,36px)}
+.ht-card{width:100%;max-width:900px;background:#fff;border:1px solid #e1e7f0;border-radius:12px;padding:12px 14px;text-align:left;box-shadow:0 1px 4px rgba(32,43,69,.06)}
+.ht-top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px}
+.ht-chips{display:flex;flex-wrap:wrap;gap:8px}.ht-chip{background:#fff8d9;border:1px solid #facc15;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;color:#202b45}
+.ht-table{width:100%;border-collapse:collapse;font-size:12px}.ht-table th,.ht-table td{padding:5px 7px;border-bottom:1px solid #eef1f6;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}.ht-table th{color:#718096;font-weight:700;font-size:11px}
+.ht-wrap{overflow-x:auto}.ht-more{margin-top:8px;font-size:12px}.ht-more a{color:#8c6a00;font-weight:700;cursor:pointer;text-decoration:underline}
 .home-branding h1{font-size:clamp(20px,2.2vw,30px)}
 .home-welcome{font-size:clamp(16px,1.8vw,22px);margin:20px 0 0}
 /* ===== OFF-WHITE THEME: off-white background, black text, green = OK, red = error ===== */
@@ -545,6 +550,10 @@ mark{background:#fde68a}
 #page-r1 .x1 .dy-logo{height:40px}#page-r1 .x1 .dy-head{margin-bottom:6px}#page-r1 .x1 .dy-head strong{font-size:14px}#page-r1 .x1 .dy-head span{font-size:10px}
 #page-r1 .x1-period{font-size:12px;padding:3px 8px;margin-bottom:8px}.x1 .x1-table small{font-size:9px;max-width:110px}
 #page-r1 .x1-foot{margin-top:8px;font-size:13px;line-height:1.5}
+/* v6: header cells are joined without rowspan so the text always renders in the copied image */
+#page-r1 .report.x1 .x1-table thead th.x1-top{border-bottom:0!important}
+#page-r1 .report.x1 .x1-table thead th.x1-bot{border-top:0!important}
+#page-r1 .report.x1 .x1-table thead tr:nth-child(2) th.x1-c,#page-r1 .report.x1 .x1-table thead tr:nth-child(2) th.x1-gt{background:#d9dffa!important;vertical-align:middle;font-size:13px!important}
 #page-r9 .report th,#page-r9 .report td{padding:4px 8px!important;line-height:1.25!important;font-size:12px!important}
 #page-r9 .report{padding:14px 16px!important}#page-r9 .report h2{font-size:22px!important;margin:4px 0!important}
 #page-r9 .report-meta{margin-top:8px!important;line-height:1.5!important}
@@ -656,6 +665,8 @@ mark{background:#fde68a}
   <div class="cc" style="--a:#7c3aed" id="homeAnalysis"></div>
   <div class="sect-title">Workflow Status</div>
   <div class="home-flow" id="flowHome" style="margin-top:0"></div>
+  <div class="sect-title">Live Tracking<span class="livedot">● LIVE</span></div>
+  <div id="homeTracking" class="ht-card"></div>
   <footer class="home-footer">© 2027 Ferdous Rahman, Senior Engineer, Service Assurance Department · Infozillion Teletech BD Ltd.</footer>
 </section>
 
@@ -902,7 +913,7 @@ mark{background:#fde68a}
     <div class="card-title"><span>Access History</span><span><button class="btn small secondary" onclick="trackExport()">↓ Export CSV</button> <button class="btn small secondary" onclick="trackClear()">🧹 Clear History 🔒</button></span></div>
     <div class="card-body">
       <div class="trk-wrap" id="trkHist"></div>
-      <p class="small-note">Every visit is logged with BD time, public IP, IP type, local/private IP (when the browser allows it), approximate location, service provider and device. Records are kept for 72 hours and then deleted automatically.</p><p class="small-note" id="trkSource"></p>
+      <p class="small-note">Every visit is logged with BD time, public IP, IP type, local/private IP (when the browser allows it), approximate location, service provider and device. Records are kept for 72 hours and then deleted automatically.</p><p class="small-note" id="trkClock" style="font-weight:700"></p><p class="small-note" id="trkSource"></p>
     </div>
   </section>
 </main>
@@ -1439,10 +1450,13 @@ const FAQ_V3=`<div class="faq-section-title">Getting Started</div>
 
 <div class="faq-section-title">Troubleshooting</div>
 <details class="faq-item"><summary>Why is my report not generating?</summary><div class="faq-answer"><ul><li>Confirm the file is a valid CSV that belongs to the report you opened.</li><li>Check that the time, status-code, client or response-code columns exist.</li><li>Open View Settings and verify column names if the headers differ.</li><li>Upload again and wait for the upload status before clicking Generate.</li></ul></div></details>
-<details class="faq-item"><summary>Why is Copy Image not pasting, or the pasted image incomplete?</summary><div class="faq-answer"><ul><li>Open the file on HTTPS or localhost in Chrome / Edge and allow clipboard access.</li><li>Wait for <b>Copied</b> before pressing Ctrl+V.</li><li>Copy Image copies the full report regardless of preview size or zoom. If it still fails, right-click the preview and use <b>Copy image</b>.</li></ul></div></details>
+<details class="faq-item"><summary>Why is Copy Image not pasting, or the pasted image incomplete?</summary><div class="faq-answer"><ul><li>Open the file on HTTPS or localhost in Chrome / Edge and allow clipboard access.</li><li>Wait for <b>Copied</b> before pressing Ctrl+V.</li><li>Copy Image copies the full report regardless of preview size or zoom. The image is cropped tightly to the table, so there is no blank space on the left or right.</li><li>If it still fails, a window opens with the finished image: click <b>Copy Image</b>, <b>Download PNG</b>, or right-click the image and choose <b>Copy image</b>.</li></ul></div></details>
+<details class="faq-item"><summary>"Image copy failed: Document is not focused" – what does it mean?</summary><div class="faq-answer"><ul><li>The browser only lets a page write to the clipboard while its window is focused (for example not while DevTools or another window is active).</li><li>The tool now retries automatically. If the browser still blocks it, click inside the page and use the <b>Copy Image</b> button in the window that opens.</li></ul></div></details>
+<details class="faq-item"><summary>Why did the 1xxx image header show blank "Grand Total" and "Count of ansResponseCode" cells?</summary><div class="faq-answer"><p>Merged (rowspan) header cells were dropped when the image was drawn. The 1xxx header is now built from two joined rows, so <b>Count of ansResponseCode</b> and <b>Grand Total</b> always appear in the copied image.</p></div></details>
+<details class="faq-item"><summary>What is the Live Tracking card on the Dashboard?</summary><div class="faq-answer"><p>It shows the last 5 visits, total visits and unique IPs in the last 72 hours, and refreshes every 30 seconds. A green <b>\u2713 Connected</b> means the central history from all devices is being read. Open the <b>Tracking</b> page for the full list and CSV export.</p></div></details>
 <details class="faq-item"><summary>The preview is too small or too large – what can I do?</summary><div class="faq-answer"><p>Use the zoom controls in the preview title (− / 100% / + / ⛶) or double-click the preview. Click <b>100%</b> to return to normal size.</p></div></details>
 `;
-const FAQ_VER="v10";
+const FAQ_VER="v11";
 function faqInit(){
   const ed=document.getElementById("faqEditor");if(!ed)return;
   let content=lsGet(FAQ_KEY);
@@ -2785,23 +2799,14 @@ function r9CopyText(type){
  catch(_){fallback()}
 }
 async function r9CopyImage(type){
- const preview=r9$(type==='mno'?'r9MnoPreview':'r9IptspPreview');
- const el=preview&&preview.querySelector('.report');
- if(!el)return alert('আগে '+type.toUpperCase()+' Generate করুন।');
- const st=r9$(type==='mno'?'r9MnoUploadStatus':'r9IptspUploadStatus');
- try{
-  if(!window.html2canvas)throw new Error('html2canvas library পাওয়া যায়নি।');
-  if(!window.isSecureContext||!navigator.clipboard||!window.ClipboardItem||!navigator.clipboard.write)throw new Error('Browser clipboard permission নেই। HTTPS-এ Chrome/Edge দিয়ে ফাইলটি খুলুন।');
-  const canvas=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true});
-  const blob=await new Promise((resolve,reject)=>brightenCanvas(canvas).toBlob(b=>b?resolve(b):reject(new Error('Image তৈরি করা যায়নি।')),'image/png'));
-  await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+ const preview=r9$(type==='mno'?'r9MnoPreview':'r9IptspPreview'),st=r9$(type==='mno'?'r9MnoUploadStatus':'r9IptspUploadStatus');
+ await itblCopyReport('9xxx '+type.toUpperCase(),preview,st,function(){
   if(st)st.textContent='✓ '+type.toUpperCase()+' image copied. এখন Ctrl+V চাপুন।';
   if(r9MarkBtn)r9MarkBtn(type,'copy','Copied ✓');
   if(r9Flow[type])r9Flow[type].copied=true;
   try{logActivity('9xxx '+type.toUpperCase()+' image copied');renderFlow()}catch(_){}
- }catch(e){if(st)st.textContent='Image copy failed: '+e.message;alert('Image copy হয়নি। '+e.message+'\nপ্রয়োজনে Preview-এর উপর right-click করে Copy image ব্যবহার করুন।')}
+ });
 }
-
 async function r9Generate(type){if(!r9State[type])return alert('Upload the '+type.toUpperCase()+' CSV first.');r9State[type].noted=true;r9Render(type);r9MarkBtn(type,'gen','Generated ✓');r9Flow[type].gen=true;const generatedDlBtn=r9$(type==='mno'?'r9MnoDownloadGeneratedBtn':'r9IptspDownloadGeneratedBtn');if(generatedDlBtn){generatedDlBtn.disabled=false;generatedDlBtn.textContent='↓ Download Original CSV';}const backupName=r9RenamedFileName(type);if(backupName){try{await saveToDriveBackup(backupName,r9State[type].file,'9xxx '+type.toUpperCase(),r9State[type].backupId);}catch(e){console.warn('Drive Backup save failed:',e);}}try{logActivity('9xxx '+type.toUpperCase()+' report generated');renderFlow()}catch(_){};const st=r9$(type==='mno'?'r9MnoUploadStatus':'r9IptspUploadStatus');if(st)st.textContent='Report generated ✓ · Original CSV remains unchanged'+(backupName?' · Original CSV saved to Drive Backup':'');await refreshDriveBackup()}
 
 function r9AutoStatus(type){
@@ -2993,8 +2998,8 @@ function r1Render(type,generated=true){
     d.selected.forEach(x=>{const g=nm(x.gateway),c=nm(x.client),k=x.code;gwSet[g]=1;(gwCodes[g]=gwCodes[g]||{})[k]=1;clients[c]=1;((cnt[c]=cnt[c]||{})[g]=cnt[c][g]||{})[k]=(cnt[c][g][k]||0)+1});
     const gws=Object.keys(gwSet).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())),cl=Object.keys(clients).sort(),
       codesOf=g=>Object.keys(gwCodes[g]).sort((a,b)=>a==="null"?1:b==="null"?-1:Number(a)-Number(b)),desc=cfg.showDesc==="yes";
-    h+='<div class="dy-scroll"><table class="x1-table"><thead><tr><th class="corner x1-c" rowspan="2">Count of ansResponseCode</th>'+gws.map(g=>'<th colspan="'+(codesOf(g).length+1)+'">'+r9Esc(g)+'</th>').join("")+'<th class="x1-gt" rowspan="2">Grand Total</th></tr><tr>'
-      +gws.map(g=>codesOf(g).map(c=>'<th class="sub">'+r9Esc(c)+(desc&&mapping[c]?'<small>'+r9Esc(mapping[c])+'</small>':'')+'</th>').join("")+'<th class="sub">'+r9Esc(g)+' Total</th>').join("")+'</tr></thead><tbody>';
+    h+='<div class="dy-scroll"><table class="x1-table"><thead><tr><th class="corner x1-c x1-top"></th>'+gws.map(g=>'<th colspan="'+(codesOf(g).length+1)+'">'+r9Esc(g)+'</th>').join("")+'<th class="x1-gt x1-top"></th></tr><tr>'
+      +'<th class="corner x1-c x1-bot">Count of ansResponseCode</th>'+gws.map(g=>codesOf(g).map(c=>'<th class="sub">'+r9Esc(c)+(desc&&mapping[c]?'<small>'+r9Esc(mapping[c])+'</small>':'')+'</th>').join("")+'<th class="sub">'+r9Esc(g)+' Total</th>').join("")+'<th class="x1-gt x1-bot">Grand Total</th></tr></thead><tbody>';
     const colSum={},gwSum={};let grand=0;
     cl.forEach(c=>{let rt=0;h+='<tr><th>'+r9Esc(c)+'</th>';
       gws.forEach(g=>{let gt=0;codesOf(g).forEach(k=>{const n=(cnt[c][g]||{})[k]||0;gt+=n;colSum[g+"|"+k]=(colSum[g+"|"+k]||0)+n;h+='<td class="n">'+(n||"")+'</td>'});gwSum[g]=(gwSum[g]||0)+gt;rt+=gt;h+='<td class="n gt">'+(gt||"")+'</td>'});
@@ -3012,7 +3017,74 @@ async function r1Generate(type){const d=r1State[type];if(!d)return alert("Upload
 function r1DownloadCSV(type){const d=r1State[type];if(!d)return alert("Upload the "+type.toUpperCase()+" CSV first.");const name=r1Name(type),url=URL.createObjectURL(d.file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1200);const b=r1$(type==="mno"?"r1MnoDownloadBtn":"r1IptspDownloadBtn");b.textContent="✓ Original CSV Downloaded";b.classList.add("done")}
 function r1SetCopied(type,kind,label){const id="r1"+(type==="mno"?"Mno":"Iptsp")+(kind==="image"?"CopyImageBtn":"CopyTextBtn"),b=r1$(id);if(!b)return;if(!b.dataset.originalLabel)b.dataset.originalLabel=b.textContent;b.textContent=label;b.classList.add("done");}
 function r1CopyText(type){const d=r1State[type];if(!d)return alert("Upload the "+type.toUpperCase()+" CSV first.");if(!d.times.length)return alert("No valid timestamp found in the CSV.");const prefix=type.toUpperCase(),fmt=dt=>{const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],p=n=>String(n).padStart(2,"0");return months[dt.getMonth()]+" "+p(dt.getDate())+", "+dt.getFullYear()+" @ "+p(dt.getHours())+":"+p(dt.getMinutes())+":"+p(dt.getSeconds())+"."+String(dt.getMilliseconds()).padStart(3,"0")},reporter=r1GetReporter()==="Not specified"?"":r1GetReporter(),status=(r1$(type==="mno"?"r1MnoReportStatus":"r1IptspReportStatus").value||"Normal").trim(),content=prefix+",\n"+fmt(d.times[0])+" - "+fmt(d.times[d.times.length-1])+"\n\nReport Prepared By: "+reporter+"\nStatus  : "+status;copyTextSmart(content).then(ok=>{const st=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");if(ok){r1SetCopied(type,"text","✅ Copied!");st.textContent="✓ "+prefix+" text copied.";}else st.textContent="Could not copy text.";});}
-async function r1CopyImage(type){const preview=r1$(type==="mno"?"r1MnoPreview":"r1IptspPreview"),el=preview&&preview.querySelector(".report"),st=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");if(!el)return alert("Generate the "+type.toUpperCase()+" report first.");try{if(!window.html2canvas||!navigator.clipboard||!window.ClipboardItem||!navigator.clipboard.write||!window.isSecureContext)throw Error("Image clipboard requires HTTPS or localhost and browser permission.");const captureWidth=Math.max(1,Math.ceil(el.getBoundingClientRect().width),el.scrollWidth);const canvas=await html2canvas(el,{backgroundColor:"#ffffff",scale:r1ImgScale(el),useCORS:true,windowWidth:Math.max(document.documentElement.clientWidth,captureWidth),width:captureWidth,scrollX:0,scrollY:0,onclone:(doc)=>{const cloned=doc.querySelector("#"+preview.id+" .report");if(cloned){cloned.style.display="block";cloned.style.width=captureWidth+"px";cloned.style.minWidth=captureWidth+"px";cloned.style.maxWidth="none";cloned.style.margin="0";cloned.style.boxSizing="border-box";cloned.style.overflow="visible";const table=cloned.querySelector("table");if(table){table.style.width="100%";table.style.minWidth="100%";table.style.maxWidth="none";}}}}),blob=await new Promise((resolve,reject)=>brightenCanvas(canvas).toBlob(b=>b?resolve(b):reject(Error("Could not create image.")),"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);r1SetCopied(type,"image","✅ Copied!");st.textContent="✓ "+type.toUpperCase()+" image copied in full width. Press Ctrl+V now.";}catch(e){st.textContent="Image copy failed: "+e.message;alert("Image copy failed: "+e.message)}}
+/* ===== Shared report-image helpers: tight crop (no blank sides), sane size, focus-safe clipboard ===== */
+function itblReportWidth(el){
+  try{const t=el.querySelector("table"),cs=getComputedStyle(el),pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+    return Math.max(760,Math.ceil((t?t.offsetWidth:0)+pad+2))}catch(e){return Math.max(760,el.scrollWidth||760)}
+}
+async function itblCaptureReport(el,preview){
+  const W=itblReportWidth(el),H=Math.max(el.offsetHeight,1)+40,
+    scale=Math.max(1.25,Math.min(3,4000/W,Math.sqrt(16e6/(W*H))));
+  const canvas=await html2canvas(el,{backgroundColor:"#ffffff",scale:scale,useCORS:true,width:W,windowWidth:Math.max(document.documentElement.clientWidth,W),scrollX:0,scrollY:0,
+    onclone:function(doc){
+      const c=doc.querySelector("#"+preview.id+" .report");if(!c)return;
+      c.style.cssText+=";display:block;width:"+W+"px;min-width:"+W+"px;max-width:none;margin:0;box-sizing:border-box;overflow:visible;transform:none;zoom:1";
+      c.querySelectorAll(".dy-scroll").forEach(function(x){x.style.overflow="visible";x.style.maxWidth="none"});
+    }});
+  return canvas;
+}
+function itblWaitFocus(ms){
+  return new Promise(function(res){
+    if(document.hasFocus())return res(true);
+    let t;const done=function(v){clearTimeout(t);window.removeEventListener("focus",f);document.removeEventListener("pointerdown",f,true);res(v)};
+    const f=function(){setTimeout(function(){done(document.hasFocus())},60)};
+    window.addEventListener("focus",f);document.addEventListener("pointerdown",f,true);
+    t=setTimeout(function(){done(document.hasFocus())},ms);
+  });
+}
+async function itblClipWrite(blob){
+  if(!window.isSecureContext||!navigator.clipboard||!window.ClipboardItem||!navigator.clipboard.write)throw Error("Image clipboard needs HTTPS or localhost in Chrome / Edge.");
+  let last;
+  for(let i=0;i<3;i++){
+    try{window.focus()}catch(e){}
+    if(!document.hasFocus())await itblWaitFocus(i?4000:1500);
+    try{await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);return true}
+    catch(e){last=e;if(!/focus/i.test((e&&e.message)||""))break;await new Promise(function(r){setTimeout(r,250)})}
+  }
+  throw last;
+}
+function itblImgFallback(canvas,title,why,onOk){
+  const old=document.getElementById("itblImgFb");if(old)old.remove();
+  const ov=document.createElement("div");ov.id="itblImgFb";ov.className="imgfb";
+  const url=canvas.toDataURL("image/png"),focusIssue=/focus/i.test(why||"");
+  ov.innerHTML='<div><b>'+escapeHTML(title)+' image is ready</b><div style="font-size:12px;color:#b45309;margin-top:4px">'+escapeHTML(focusIssue?"The browser window was not focused, so it blocked the automatic copy. Click Copy Image below.":(why||""))+'</div><img src="'+url+'" alt="report"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="itblFbCopy">Copy Image</button><a class="btn small secondary" style="text-decoration:none" download="'+escapeHTML(title.replace(/\s+/g,"-"))+'.png" href="'+url+'">Download PNG</a><button class="btn small secondary" id="itblFbClose">Close</button></div><div id="itblFbMsg" style="font-size:12px;margin-top:6px;min-height:16px">You can also right-click the image and choose Copy image.</div></div>';
+  document.body.appendChild(ov);
+  document.getElementById("itblFbClose").onclick=function(){ov.remove()};
+  document.getElementById("itblFbCopy").onclick=async function(){
+    const m=document.getElementById("itblFbMsg");
+    try{const blob=await new Promise(function(res,rej){canvas.toBlob(function(b){b?res(b):rej(Error("Could not create image."))},"image/png")});await itblClipWrite(blob);ov.remove();if(onOk)onOk()}
+    catch(e){m.style.color="#dc2626";m.textContent="Still blocked. Right-click the image and choose Copy image, or use Download PNG."}
+  };
+}
+async function itblCopyReport(label,preview,st,onOk){
+  const el=preview&&preview.querySelector(".report");let canvas=null;
+  if(!el){alert("Generate the "+label+" report first.");return}
+  try{
+    if(!window.html2canvas)throw Error("The image library did not load. Check the internet connection and reload.");
+    if(st)st.textContent="Preparing image…";
+    canvas=brightenCanvas(await itblCaptureReport(el,preview));
+    const blob=await new Promise(function(res,rej){canvas.toBlob(function(b){b?res(b):rej(Error("Could not create image."))},"image/png")});
+    await itblClipWrite(blob);
+    onOk();
+  }catch(e){
+    if(canvas){if(st)st.textContent="Image is ready but the browser blocked auto-copy. Use the Copy Image button in the window that opened.";itblImgFallback(canvas,label,(e&&e.message)||"",onOk)}
+    else{if(st)st.textContent="Image copy failed: "+((e&&e.message)||e);alert("Image copy failed: "+((e&&e.message)||e))}
+  }
+}
+async function r1CopyImage(type){
+  const preview=r1$(type==="mno"?"r1MnoPreview":"r1IptspPreview"),st=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");
+  await itblCopyReport("1xxx "+type.toUpperCase(),preview,st,function(){r1SetCopied(type,"image","✅ Copied!");st.textContent="✓ "+type.toUpperCase()+" image copied (tight crop, no blank sides). Press Ctrl+V now."});
+}
 function r1ImgScale(el){try{const t=el.querySelector("table"),W=Math.max(el.scrollWidth,(t?t.offsetWidth:0)+60,1),H=Math.max(el.offsetHeight,1)+40;return Math.max(1.5,Math.min(4,12000/W,Math.sqrt(80e6/(W*H))))}catch(e){return 3}}
 function r1FolderUrl(){const v=(localStorage.getItem("r9DriveFolderLink")||"").trim();return /^https:\/\//i.test(v)?v:""}
 function r1OpenFolder(){const url=r1FolderUrl();if(!url)return alert("Set the Google Drive folder link from the Drive Tool first.");window.open(url,"_blank","noopener")}
@@ -3163,7 +3235,9 @@ async function trkLookup(){
   try{const j=await getJ("https://api.ipify.org?format=json");if(j&&j.ip)return {ip:j.ip,city:"",region:"",country:"",isp:"",asn:""}}catch(e){}
   return null;
 }
-function trkBD(iso){try{return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",dateStyle:"medium",timeStyle:"medium"}).format(new Date(iso))}catch(e){return iso}}
+function trkBD(iso){try{const d=new Date(iso);if(isNaN(d.getTime()))return iso;const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).formatToParts(d).forEach(x=>{p[x.type]=x.value});return p.day+" "+p.month+" "+p.year+", "+p.hour+":"+p.minute+":"+p.second+" "+String(p.dayPeriod||"").toUpperCase()}catch(e){return iso}}
+function trkClockTick(){const e=document.getElementById("trkClock");if(e)e.innerHTML="\ud83d\udd52 Bangladesh time (UTC+6) \u00b7 live: <b>"+trkBD(new Date().toISOString())+"</b>";const h=document.getElementById("homeTrkClock");if(h)h.textContent="BD time: "+trkBD(new Date().toISOString())}
+setInterval(trkClockTick,1000);window.addEventListener("load",trkClockTick);
 function trkRenderNow(){
   const box=document.getElementById("trkNow");if(!box)return;const r=trkLast;if(!r){box.innerHTML='<div class="file-status">Detecting…</div>';return}
   const E=escapeHTML,tag=k=>k==="Unknown"?"":`<span class="trk-tag ${k==="Private"?"priv":""}">${k}</span>`;
@@ -3185,7 +3259,7 @@ async function trackRefresh(log){
   const dev=trkDevice();let model="";
   try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){model=(await navigator.userAgentData.getHighEntropyValues(["model"])).model||""}}catch(e){}
   const rec={t:new Date().toISOString(),ip:geo?geo.ip:"Unavailable",kind:geo?ipKind(geo.ip):"Unknown",local:locals.join(", "),city:geo?geo.city:"",region:geo?geo.region:"",country:geo?geo.country:"",
-    location:geo?[geo.city,geo.region,geo.country].filter(Boolean).join(", "):"",isp:geo?geo.isp:"",asn:geo?geo.asn:"",device:dev.type+" · "+dev.os+(model?" · "+model:""),browser:dev.br,screen:dev.screen};
+    location:geo?[geo.city,geo.region,geo.country].filter(Boolean).join(", "):"",isp:geo?geo.isp:"",asn:geo?geo.asn:"",device:dev.type+" · "+dev.os+(model?" · "+model:""),browser:dev.br,screen:dev.screen};rec.bdTime=trkBD(rec.t)+" (BDT, UTC+6)";
   trkLast=rec;
   if(log){const h=trkGet();h.unshift(rec);lsSet(TRK_KEY,JSON.stringify(h.slice(0,2000)));if(ITBL_CENTRAL){try{await fetch(ITBL_CENTRAL,{method:"POST",mode:"cors",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)})}catch(e){}}}
   if(log){try{sessionStorage.setItem("itblTrkLogged","1")}catch(e){}}
@@ -3202,8 +3276,8 @@ async function trkLoadCentral(){
 function trackRender(){trkRenderNow();trkRenderHist();if(!trkLast)trackRefresh(false)}
 function trackExport(){
   const h=trkView||trkGet();if(!h.length)return alert("No history to export.");
-  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',cols=["t","ip","kind","local","location","isp","asn","device","browser","screen"];
-  const csv="\ufeff"+cols.join(",")+"\n"+h.map(r=>cols.map(c=>q(r[c])).join(",")).join("\n");
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',cols=["t","bdTime","ip","kind","local","location","isp","asn","device","browser","screen"];
+  const csv="\ufeff"+cols.join(",")+"\n"+h.map(r=>cols.map(c=>q(c==="bdTime"?trkBD(r.t)+" (BDT, UTC+6)":r[c])).join(",")).join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="ITBL_Tracking_History.csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1200);
 }
 function trackClear(){askSettingsPassword(()=>{if(!confirm("Clear the tracking history saved in this browser?"))return;lsSet(TRK_KEY,"[]");trkRenderHist();if(ITBL_CENTRAL)alert("Central history is not cleared here. It is deleted automatically after 72 hours.")})}
@@ -3803,7 +3877,7 @@ setInterval(maintWmSync,600);
 function mp2Count(){const t=document.getElementById("mpInput"),c=document.getElementById("mp2Count");if(t&&c){const v=t.value;c.textContent=(v?v.split(/\r?\n/).length:0)+" lines · "+v.length+" chars"}}
 
 /* ===== v3: Central Control ===== */
-const CENTRAL_APPS_SCRIPT="/**\n * ITBL Central Control \u2014 Google Apps Script (Web App)  v3\n * Deploy: Extensions > Apps Script > paste > Deploy > New deployment > Web app\n *         Execute as: Me   |   Who has access: Anyone\n * After ANY change: Deploy > Manage deployments > Edit > Version: New version > Deploy.\n */\nvar VER = 3;\nvar DEFAULT_PW = 'fr';\nvar DEFAULT_SHEET_ID = '1ds7YKJJr_6doOgHAGEtLa9BotEh90_oCAI5Cpj2gUrs';\nvar KEEP_MS = 72 * 60 * 60 * 1000;\nvar CHUNK = 40000;\nvar TCOLS = ['t', 'ip', 'kind', 'local', 'location', 'isp', 'asn', 'device', 'browser', 'screen'];\nvar SCOLS = ['key', 'part', 'value', 'updated'];\n\nfunction P_() { return PropertiesService.getScriptProperties(); }\nfunction pw_() { return P_().getProperty('PW') || DEFAULT_PW; }\nfunction ss_() {\n  var id = P_().getProperty('SHEET_ID') || DEFAULT_SHEET_ID;\n  if (id) return SpreadsheetApp.openById(id);\n  var a = SpreadsheetApp.getActiveSpreadsheet();\n  if (a) return a;\n  var n = SpreadsheetApp.create('ITBL Central Control');\n  P_().setProperty('SHEET_ID', n.getId());\n  return n;\n}\nfunction tab_(name, cols) {\n  var s = ss_(), t = s.getSheetByName(name);\n  if (!t) t = s.insertSheet(name);\n  var h = t.getRange(1, 1, 1, cols.length);\n  h.setNumberFormat('@');\n  var cur = h.getValues()[0].join('|');\n  if (cur !== cols.join('|')) { h.setValues([cols]); t.setFrozenRows(1); }\n  return t;\n}\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\n\nfunction readSettings_() {\n  var t = tab_('Settings', SCOLS), n = t.getLastRow(), map = {}, items = {};\n  if (n < 2) return items;\n  var v = t.getRange(2, 1, n - 1, 4).getValues();\n  for (var i = 0; i < v.length; i++) {\n    var k = String(v[i][0]); if (!k) continue;\n    var e = map[k] || (map[k] = { parts: [], t: '' });\n    e.parts[Number(v[i][1]) || 0] = String(v[i][2]); e.t = String(v[i][3]);\n  }\n  Object.keys(map).forEach(function (k) { items[k] = { v: map[k].parts.join(''), t: map[k].t }; });\n  return items;\n}\nfunction writeSettings_(changes) {\n  var t = tab_('Settings', SCOLS), n = t.getLastRow(), keep = [], now = new Date().toISOString();\n  if (n >= 2) {\n    var v = t.getRange(2, 1, n - 1, 4).getValues();\n    for (var i = 0; i < v.length; i++) if (!Object.prototype.hasOwnProperty.call(changes, String(v[i][0]))) keep.push(v[i]);\n  }\n  Object.keys(changes).forEach(function (k) {\n    var val = String(changes[k]);\n    if (val === '') return;\n    for (var p = 0, c = 0; p < val.length; p += CHUNK, c++) keep.push([k, c, val.substr(p, CHUNK), now]);\n  });\n  if (n >= 2) t.getRange(2, 1, n - 1, 4).clearContent();\n  if (keep.length) { var r = t.getRange(2, 1, keep.length, 4); r.setNumberFormat('@'); r.setValues(keep.map(function (x) { return [String(x[0]), String(x[1]), String(x[2]), String(x[3])]; })); }\n}\nfunction trackRows_() {\n  var t = tab_('Tracking', TCOLS), n = t.getLastRow(), rows = [], cut = Date.now() - KEEP_MS, keep = [], changed = false;\n  if (n < 2) return rows;\n  var v = t.getRange(2, 1, n - 1, TCOLS.length).getDisplayValues();\n  for (var i = 0; i < v.length; i++) {\n    var r = {}; for (var c = 0; c < TCOLS.length; c++) r[TCOLS[c]] = String(v[i][c]);\n    var ts = new Date(r.t).getTime();\n    if (isNaN(ts) || ts >= cut) { rows.push(r); keep.push(v[i]); } else changed = true;\n  }\n  if (changed) {\n    t.getRange(2, 1, n - 1, TCOLS.length).clearContent();\n    if (keep.length) { var g = t.getRange(2, 1, keep.length, TCOLS.length); g.setNumberFormat('@'); g.setValues(keep); }\n  }\n  return rows;\n}\nfunction addTrack_(b) {\n  var t = tab_('Tracking', TCOLS), row = t.getLastRow() + 1;\n  var g = t.getRange(row, 1, 1, TCOLS.length);\n  g.setNumberFormat('@');\n  g.setValues([TCOLS.map(function (k) { return String(b[k] == null ? '' : b[k]); })]);\n  SpreadsheetApp.flush();\n}\n\nfunction doGet(e) {\n  var a = (e && e.parameter && e.parameter.action) || 'ping';\n  try {\n    if (a === 'settings') return out_({ success: true, ver: VER, items: readSettings_() });\n    if (a === 'list') { var r = trackRows_(); return out_({ success: true, ver: VER, rows: r }); }\n    var s = ss_(); tab_('Settings', SCOLS); var tt = tab_('Tracking', TCOLS);\n    return out_({ success: true, ping: true, ver: VER, sheetName: s.getName(), sheetUrl: s.getUrl(), sheetId: s.getId(), tracked: Math.max(0, tt.getLastRow() - 1) });\n  } catch (err) { return out_({ success: false, ver: VER, message: String(err) }); }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock(); lock.waitLock(20000);\n  try {\n    var b = JSON.parse((e.postData && e.postData.contents) || '{}');\n    if (!b.action) { addTrack_(b); return out_({ success: true, ver: VER }); }\n    if (b.pw !== pw_()) return out_({ success: false, wrong: true });\n    if (b.action === 'verify') return out_({ success: true });\n    if (b.action === 'setpw') { P_().setProperty('PW', String(b.newpw)); return out_({ success: true }); }\n    if (b.action === 'set') { writeSettings_(b.items || {}); return out_({ success: true }); }\n    if (b.action === 'setsheet') {\n      var m = String(b.sheet || '').match(/[-\\w]{25,}/); if (!m) return out_({ success: false, message: 'Invalid Google Sheet link / ID' });\n      var s = SpreadsheetApp.openById(m[0]); P_().setProperty('SHEET_ID', m[0]);\n      tab_('Settings', SCOLS); tab_('Tracking', TCOLS);\n      return out_({ success: true, sheetName: s.getName(), sheetUrl: s.getUrl(), sheetId: m[0] });\n    }\n    return out_({ success: false, message: 'Unknown action' });\n  } catch (err) { return out_({ success: false, message: String(err) }); }\n  finally { lock.releaseLock(); }\n}\n";
+const CENTRAL_APPS_SCRIPT="/**\n * ITBL Central Control \u2014 Google Apps Script (Web App)  v3\n * Deploy: Extensions > Apps Script > paste > Deploy > New deployment > Web app\n *         Execute as: Me   |   Who has access: Anyone\n * After ANY change: Deploy > Manage deployments > Edit > Version: New version > Deploy.\n */\nvar VER = 4;\nvar DEFAULT_PW = 'fr';\nvar DEFAULT_SHEET_ID = '1ds7YKJJr_6doOgHAGEtLa9BotEh90_oCAI5Cpj2gUrs';\nvar KEEP_MS = 72 * 60 * 60 * 1000;\nvar CHUNK = 40000;\nvar TCOLS = ['t', 'ip', 'kind', 'local', 'location', 'isp', 'asn', 'device', 'browser', 'screen', 'bdTime'];\nvar SCOLS = ['key', 'part', 'value', 'updated'];\n\nfunction P_() { return PropertiesService.getScriptProperties(); }\nfunction pw_() { return P_().getProperty('PW') || DEFAULT_PW; }\nfunction ss_() {\n  var id = P_().getProperty('SHEET_ID') || DEFAULT_SHEET_ID;\n  if (id) return SpreadsheetApp.openById(id);\n  var a = SpreadsheetApp.getActiveSpreadsheet();\n  if (a) return a;\n  var n = SpreadsheetApp.create('ITBL Central Control');\n  P_().setProperty('SHEET_ID', n.getId());\n  return n;\n}\nfunction tab_(name, cols) {\n  var s = ss_(), t = s.getSheetByName(name);\n  if (!t) t = s.insertSheet(name);\n  var h = t.getRange(1, 1, 1, cols.length);\n  h.setNumberFormat('@');\n  var cur = h.getValues()[0].join('|');\n  if (cur !== cols.join('|')) { h.setValues([cols]); t.setFrozenRows(1); }\n  return t;\n}\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\n\nfunction readSettings_() {\n  var t = tab_('Settings', SCOLS), n = t.getLastRow(), map = {}, items = {};\n  if (n < 2) return items;\n  var v = t.getRange(2, 1, n - 1, 4).getValues();\n  for (var i = 0; i < v.length; i++) {\n    var k = String(v[i][0]); if (!k) continue;\n    var e = map[k] || (map[k] = { parts: [], t: '' });\n    e.parts[Number(v[i][1]) || 0] = String(v[i][2]); e.t = String(v[i][3]);\n  }\n  Object.keys(map).forEach(function (k) { items[k] = { v: map[k].parts.join(''), t: map[k].t }; });\n  return items;\n}\nfunction writeSettings_(changes) {\n  var t = tab_('Settings', SCOLS), n = t.getLastRow(), keep = [], now = new Date().toISOString();\n  if (n >= 2) {\n    var v = t.getRange(2, 1, n - 1, 4).getValues();\n    for (var i = 0; i < v.length; i++) if (!Object.prototype.hasOwnProperty.call(changes, String(v[i][0]))) keep.push(v[i]);\n  }\n  Object.keys(changes).forEach(function (k) {\n    var val = String(changes[k]);\n    if (val === '') return;\n    for (var p = 0, c = 0; p < val.length; p += CHUNK, c++) keep.push([k, c, val.substr(p, CHUNK), now]);\n  });\n  if (n >= 2) t.getRange(2, 1, n - 1, 4).clearContent();\n  if (keep.length) { var r = t.getRange(2, 1, keep.length, 4); r.setNumberFormat('@'); r.setValues(keep.map(function (x) { return [String(x[0]), String(x[1]), String(x[2]), String(x[3])]; })); }\n}\nfunction trackRows_() {\n  var t = tab_('Tracking', TCOLS), n = t.getLastRow(), rows = [], cut = Date.now() - KEEP_MS, keep = [], changed = false;\n  if (n < 2) return rows;\n  var v = t.getRange(2, 1, n - 1, TCOLS.length).getDisplayValues();\n  for (var i = 0; i < v.length; i++) {\n    var r = {}; for (var c = 0; c < TCOLS.length; c++) r[TCOLS[c]] = String(v[i][c]);\n    var ts = new Date(r.t).getTime();\n    if (isNaN(ts) || ts >= cut) { rows.push(r); keep.push(v[i]); } else changed = true;\n  }\n  if (changed) {\n    t.getRange(2, 1, n - 1, TCOLS.length).clearContent();\n    if (keep.length) { var g = t.getRange(2, 1, keep.length, TCOLS.length); g.setNumberFormat('@'); g.setValues(keep); }\n  }\n  return rows;\n}\nfunction bdFmt_(iso) {\n  var d = new Date(iso); if (isNaN(d.getTime())) d = new Date();\n  return Utilities.formatDate(d, 'Asia/Dhaka', 'dd MMM yyyy, hh:mm:ss a') + ' (BDT, UTC+6)';\n}\nfunction addTrack_(b) {\n  b.bdTime = bdFmt_(b.t);\n  var t = tab_('Tracking', TCOLS), row = t.getLastRow() + 1;\n  var g = t.getRange(row, 1, 1, TCOLS.length);\n  g.setNumberFormat('@');\n  g.setValues([TCOLS.map(function (k) { return String(b[k] == null ? '' : b[k]); })]);\n  SpreadsheetApp.flush();\n}\n\nfunction doGet(e) {\n  var a = (e && e.parameter && e.parameter.action) || 'ping';\n  try {\n    if (a === 'settings') return out_({ success: true, ver: VER, items: readSettings_() });\n    if (a === 'list') { var r = trackRows_(); return out_({ success: true, ver: VER, rows: r }); }\n    var s = ss_(); tab_('Settings', SCOLS); var tt = tab_('Tracking', TCOLS);\n    return out_({ success: true, ping: true, ver: VER, sheetName: s.getName(), sheetUrl: s.getUrl(), sheetId: s.getId(), tracked: Math.max(0, tt.getLastRow() - 1) });\n  } catch (err) { return out_({ success: false, ver: VER, message: String(err) }); }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock(); lock.waitLock(20000);\n  try {\n    var b = JSON.parse((e.postData && e.postData.contents) || '{}');\n    if (!b.action) { addTrack_(b); return out_({ success: true, ver: VER }); }\n    if (b.pw !== pw_()) return out_({ success: false, wrong: true });\n    if (b.action === 'verify') return out_({ success: true });\n    if (b.action === 'setpw') { P_().setProperty('PW', String(b.newpw)); return out_({ success: true }); }\n    if (b.action === 'set') { writeSettings_(b.items || {}); return out_({ success: true }); }\n    if (b.action === 'setsheet') {\n      var m = String(b.sheet || '').match(/[-\\w]{25,}/); if (!m) return out_({ success: false, message: 'Invalid Google Sheet link / ID' });\n      var s = SpreadsheetApp.openById(m[0]); P_().setProperty('SHEET_ID', m[0]);\n      tab_('Settings', SCOLS); tab_('Tracking', TCOLS);\n      return out_({ success: true, sheetName: s.getName(), sheetUrl: s.getUrl(), sheetId: m[0] });\n    }\n    return out_({ success: false, message: 'Unknown action' });\n  } catch (err) { return out_({ success: false, message: String(err) }); }\n  finally { lock.releaseLock(); }\n}\n";
 const DEFAULT_SHEET_URL="https://docs.google.com/spreadsheets/d/1ds7YKJJr_6doOgHAGEtLa9BotEh90_oCAI5Cpj2gUrs/edit";
 let _ccOpen=false;
 function ccEsc(x){return escapeHTML(x)}
@@ -3883,6 +3957,27 @@ async function ccTrackInfo(){
 (function(){const sp=showPage;showPage=function(k){if(k!=="central")ccLock();const r=sp.apply(this,arguments);if(k==="central"&&!_ccOpen)setTimeout(ccUnlock,50);return r}})();
 window.addEventListener("load",()=>setTimeout(()=>{setSyncStatus(ITBL_CENTRAL?"pending":false)},50));
 window.addEventListener("load",mp2Count);
+
+/* ===== Dashboard: short LIVE tracking card (refreshes every 30 s) ===== */
+function homeTrkAgo(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000));return m<1?"just now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" h ago":Math.floor(m/1440)+" d ago"}
+function homeTrkRender(){
+  const box=document.getElementById("homeTracking");if(!box)return;
+  let h=[];try{h=trkView||trkGet()||[]}catch(e){}
+  const E=escapeHTML,uniq=new Set(h.map(r=>r.ip)).size;
+  const conn=ITBL_CENTRAL?(trkView?'<span style="color:#16834a">\u2713 Connected \u00b7 all devices, anywhere</span>':'<span style="color:#b45309">\u23f3 Central not reachable \u00b7 this browser only</span>'):'<span style="color:#b91c1c">\u2715 Not connected \u00b7 this browser only</span>';
+  let html='<div class="ht-top"><div>\ud83d\udce1 '+conn+'</div><div class="ht-chips"><span class="ht-chip" id="homeTrkClock">BD time: \u2026</span><span class="ht-chip">Visits (72 h): '+h.length+'</span><span class="ht-chip">Unique IPs: '+uniq+'</span><span class="ht-chip">Last: '+(h.length?E(homeTrkAgo(h[0].t)):"\u2014")+'</span></div></div>';
+  if(!h.length)html+='<div class="file-status" style="padding:8px">No access history yet.</div>';
+  else html+='<div class="ht-wrap"><table class="ht-table"><thead><tr><th>Time (BD)</th><th>Public IP</th><th>Location</th><th>Device</th><th>Browser</th></tr></thead><tbody>'+h.slice(0,5).map(r=>'<tr><td>'+E(trkBD(r.t))+'</td><td>'+E(r.ip||"")+'</td><td>'+E(r.location||"\u2014")+'</td><td>'+E(r.device||"")+'</td><td>'+E(r.browser||"")+'</td></tr>').join("")+'</tbody></table></div>';
+  html+='<div class="ht-more"><a onclick="showPage(\'tracking\')">Open full Tracking history \u2192</a></div>';
+  box.innerHTML=html;
+}
+async function homeTrkRefresh(){try{await trkLoadCentral()}catch(e){}homeTrkRender()}
+(function(){
+  const sd=window.showDashboard;
+  if(typeof sd==="function")window.showDashboard=function(){const r=sd.apply(this,arguments);try{homeTrkRender();homeTrkRefresh()}catch(e){}return r};
+  window.addEventListener("load",function(){setTimeout(function(){homeTrkRender();homeTrkRefresh()},1500)});
+  setInterval(function(){const d=document.getElementById("homeDashboard");if(d&&d.style.display!=="none"&&!document.hidden)homeTrkRefresh()},30000);
+})();
 </script>
 </body>
 </html>
