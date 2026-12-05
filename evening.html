@@ -2201,41 +2201,15 @@ function showImageFallback(canvas,type,why){
         }catch(e){m.style.color="#dc2626";m.textContent="Browser still blocks it. Please right-click the image and choose Copy image.";}
     };
 }
-async function copyImage(type){
+function copyImage(type){
     const msg=$("message");
-    try{
-        if(!reportData[type])throw new Error("Please generate the "+type.toUpperCase()+" report first.");
-        updateReportInformation();
-        msg.textContent="Copying "+type.toUpperCase()+" image ...";
-        let canvas=null;
-        const blobPromise=createReportCanvas(type).then(c=>{canvas=c;return canvasToBlob(c);}).then(bl=>{
-            if(!bl||bl.size<3000)throw new Error("Image was created empty. Please click Generate again, then Copy.");
-            return bl;
-        });
-        let done=false,why="";
-        /* Real image copy = Clipboard API only. (The old execCommand trick copies HTML, not an image, so paste showed nothing - removed.) */
-        if(!window.isSecureContext){
-            why="This page is opened over plain http. Browsers block image copy on http; open it with https:// (e.g. GitHub Pages) or localhost.";
-        }else if(!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)){
-            why="This browser does not support image copy. Please update Chrome/Edge.";
-        }else{
-            try{await navigator.clipboard.write([new ClipboardItem({"image/png":blobPromise})]);done=true;}
-            catch(e){
-                if(e&&/empty/i.test(e.message||""))throw e;
-                try{const bl=await blobPromise;await navigator.clipboard.write([new ClipboardItem({"image/png":bl})]);done=true;}
-                catch(e2){why="Browser refused clipboard access ("+((e2&&e2.name)||"error")+"). If this page is inside another page (iframe/embed), open it directly in its own tab.";}
-            }
-        }
-        await blobPromise;
-        if(!done){
-            showImageFallback(canvas,type,why);
-            msg.textContent="Image NOT copied. "+why;
-            return;
-        }
+    if(!reportData[type]){msg.textContent="Error: Please generate the "+type.toUpperCase()+" report first.";return}
+    updateReportInformation();
+    return itblCopyReport("DLR "+type.toUpperCase(),$(type+"Report").parentElement,msg,()=>{
         flow[type].copied=true;setCopyBtn(type);renderFlow();
         msg.textContent=type.toUpperCase()+" report image copied. Now paste (Ctrl+V).";
         logActivity(type.toUpperCase()+" report image copied");
-    }catch(error){msg.textContent="Error: "+error.message;}
+    });
 }
 
 /* ============================================================
@@ -3121,47 +3095,72 @@ function itblImgFallback(canvas,title,why,onOk){
     catch(e){m.style.color="#dc2626";m.textContent="Still blocked. Right-click the image and choose Copy image, or use Download PNG."}
   };
 }
-const ITBL_REPORT=".report,.dy-report,.mp-report", _imgCache=new WeakMap();
-function itblImage(el,preview){
-  const key=el.outerHTML;let job=_imgCache.get(el);
-  if(job&&job.key===key)return job;
-  job={key,ready:false};
-  job.p=(async()=>{
-    if(!window.html2canvas)throw Error("The image library did not load. Check the internet connection and reload.");
-    const canvas=brightenCanvas(await itblCaptureReport(el,preview));
+const ITBL_REPORT=".report,.dy-report,.mp-report";
+/* The picture is drawn by the browser itself from the preview's final styles, so it matches the preview.
+   No external library and no cache: every click captures what is on screen now. */
+const SHOT_PROPS=("display position top left right bottom float clear box-sizing width height min-width min-height max-width max-height "+
+"margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left "+
+"border-top-width border-right-width border-bottom-width border-left-width border-top-style border-right-style border-bottom-style border-left-style "+
+"border-top-color border-right-color border-bottom-color border-left-color border-top-left-radius border-top-right-radius border-bottom-left-radius border-bottom-right-radius border-collapse border-spacing "+
+"table-layout caption-side empty-cells vertical-align background-color background-image background-size background-position background-repeat box-shadow opacity filter "+
+"color font-family font-size font-weight font-style font-variant-numeric line-height letter-spacing word-spacing text-align text-transform text-decoration-line text-indent text-shadow white-space word-break overflow-wrap "+
+"flex-direction flex-wrap flex-grow flex-shrink flex-basis justify-content align-items align-self align-content row-gap column-gap order grid-template-columns grid-template-rows grid-column-start grid-column-end "+
+"list-style-type object-fit object-position transform transform-origin z-index visibility").split(" ");
+function itblShot(el){
+  /* widen for the moment of reading, so nothing that scrolls sideways gets cut off */
+  const touched=[el,...el.querySelectorAll("*")].filter(n=>n===el||n.scrollWidth>n.clientWidth+1), old=touched.map(n=>n.getAttribute("style"));
+  const table=el.querySelector("table"),cs=getComputedStyle(el);
+  const W=Math.ceil(Math.max(el.offsetWidth,el.scrollWidth,table?table.scrollWidth+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2:0));
+  if(!W)throw Error("Open the report page so the preview is visible, then copy.");
+  let clone,H;
+  try{
+    touched.forEach(n=>{n.style.overflow="visible";n.style.maxWidth="none";n.style.maxHeight="none"});
+    el.style.width=W+"px";
+    H=Math.ceil(el.offsetHeight);
+    clone=el.cloneNode(true);
+    const src=[el,...el.querySelectorAll("*")],dst=[clone,...clone.querySelectorAll("*")];
+    src.forEach((n,i)=>{const c=getComputedStyle(n);dst[i].setAttribute("style",SHOT_PROPS.map(p=>p+":"+c.getPropertyValue(p)).join(";"));dst[i].removeAttribute("class");dst[i].removeAttribute("id")});
+  }finally{
+    touched.forEach((n,i)=>old[i]===null?n.removeAttribute("style"):n.setAttribute("style",old[i]));
+  }
+  clone.style.margin="0";
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%">'+new XMLSerializer().serializeToString(clone)+'</foreignObject></svg>';
+  const scale=Math.min(2,16000/W,16000/H,Math.sqrt(32e6/(W*H)));
+  return (async()=>{
+    const img=new Image();
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    await img.decode();
+    const canvas=document.createElement("canvas");canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
+    const g=canvas.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,canvas.width,canvas.height);g.drawImage(img,0,0,canvas.width,canvas.height);
     const blob=await new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(Error("Could not create image.")),"image/png"));
-    job.ready=true;return {canvas,blob};
+    return {canvas,blob};
   })();
-  job.p.catch(()=>_imgCache.delete(el));
-  _imgCache.set(el,job);return job;
 }
 /* Must stay synchronous up to clipboard.write: the browser only allows it directly from the click. */
 function itblCopyReport(label,preview,st,onOk){
   const el=preview&&preview.querySelector(ITBL_REPORT);
   if(!el){alert("Generate the "+label+" report first.");return Promise.resolve()}
-  const job=itblImage(el,preview);
-  if(!job.ready&&st)st.textContent="Copying…";
+  const btn=window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button");
+  const done=()=>{onOk();
+    /* second copy of the same report: double tick */
+    el._copies=(el._copies||0)+1;if(btn&&el._copies>1)btn.textContent="✔✔ Copied!"};
+  const fail=e=>{const m="Image copy failed: "+((e&&e.message)||e);if(st)st.textContent=m;alert(m)};
+  let job;
+  try{job=itblShot(el)}catch(e){fail(e);return Promise.resolve()}
+  job.catch(()=>{});
+  if(st)st.textContent="Copying…";
   let write;
   try{
     if(!window.isSecureContext)throw Error("Image clipboard needs HTTPS or localhost in Chrome / Edge.");
-    write=navigator.clipboard.write([new ClipboardItem({"image/png":job.p.then(r=>r.blob)})]);
+    write=navigator.clipboard.write([new ClipboardItem({"image/png":job.then(r=>r.blob)})]);
   }catch(e){write=Promise.reject(e)}
-  return write.then(onOk).catch(async e=>{
+  return write.then(done).catch(async()=>{
     let r;
-    try{r=await job.p}catch(x){if(st)st.textContent="Image copy failed: "+x.message;alert("Image copy failed: "+x.message);return}
-    try{await itblClipWrite(r.blob);onOk()}
-    catch(x){if(st)st.textContent="Browser blocked auto-copy. Use the Copy Image button in the window.";itblImgFallback(r.canvas,label,(x&&x.message)||"",onOk)}
+    try{r=await job}catch(x){return fail(x)}
+    try{await itblClipWrite(r.blob);done()}
+    catch(x){if(st)st.textContent="Browser blocked auto-copy. Use the Copy Image button in the window.";itblImgFallback(r.canvas,label,(x&&x.message)||"",done)}
   });
 }
-window.addEventListener("load",()=>{
-  ["r9MnoPreview","r9IptspPreview","r1MnoPreview","r1IptspPreview","dyMnoPreview","dyIptspPreview","mpOut"].forEach(id=>{
-    const box=document.getElementById(id);if(!box)return;let timer;
-    new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>{
-      const el=box.querySelector(ITBL_REPORT);
-      if(el&&el.offsetWidth&&window.html2canvas)itblImage(el,box);
-    },250)}).observe(box,{childList:true,subtree:true,characterData:true});
-  });
-});
 async function r1CopyImage(type){
   const preview=r1$(type==="mno"?"r1MnoPreview":"r1IptspPreview"),st=r1$(type==="mno"?"r1MnoUploadStatus":"r1IptspUploadStatus");
   await itblCopyReport("1xxx "+type.toUpperCase(),preview,st,function(){r1SetCopied(type,"image","✅ Copied!");st.textContent="✓ "+type.toUpperCase()+" image copied (tight crop, no blank sides). Press Ctrl+V now."});
